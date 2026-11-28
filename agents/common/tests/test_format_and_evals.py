@@ -16,8 +16,8 @@ def good(agent: str, qid: str, cid: str) -> str:
     return (
         f"{fc.HEADERS[agent]}\n"
         "### 분석\n"
-        f"- 관련 원칙과 사례를 먼저 확인했어요 ({qid}, {cid}).\n"
-        "- 점검표 숫자가 없어 판단 근거가 부족하고, 틀릴 수 있는 조건은 이익 추세가 바뀌는 경우예요.\n"
+        f"관련 원칙과 사례를 먼저 확인했어요 ({qid}, {cid}).\n"
+        "점검표 숫자가 없어 판단 근거가 부족하고, 틀릴 수 있는 조건은 이익 추세가 바뀌는 경우예요.\n"
         "### 쉬운 요약\n"
         f"지금은 정보가 더 필요해 보여요(추정) ({qid}).\n"
         f"숫자 하나가 기준 안으로 들어오면 살펴볼 만해요(추정) ({cid}).\n"
@@ -106,3 +106,11 @@ def test_price_amounts_are_flagged_but_ratios_pass(agent):
     assert any("도달 조건" in p for p in fc.check_answer(agent, ok.replace("숫자 하나가", "지금보다 35% 위인 200일선을 되찾는 게")))
     assert fc.check_answer(agent, ok.replace("숫자 하나가", "출렁임이 평소의 1.57배보다 커지는 게")) == []
     assert "가격 수준을 조건으로 쓰지 않습니다" in (ROOT / agent / "persona" / "system_prompt.md").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("agent", AGENTS)
+def test_bullets_in_analysis_are_flagged(agent):
+    q, c = ids(agent)
+    bad = good(agent, q, c).replace("관련 원칙", "- 관련 원칙", 1)
+    assert any("분석 1번째 줄에 목록" in p for p in fc.check_answer(agent, bad))
+    assert "개수·횟수·퍼센트는 도구가" in (ROOT / agent / "persona" / "system_prompt.md").read_text(encoding="utf-8")

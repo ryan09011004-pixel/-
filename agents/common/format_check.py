@@ -85,6 +85,9 @@ def check_answer(agent: str, text: str, body_lines: int = 3) -> list[str]:
         problems.append("'### 분석' 제목이 없습니다")
     if not 2 <= len(analysis) <= MAX_ANALYSIS:
         problems.append(f"분석이 {len(analysis)}줄입니다(2~{MAX_ANALYSIS}줄)")
+    for i, l in enumerate(analysis, 1):
+        if LIST_RE.match(l) or l.lstrip().startswith((">", "|")):
+            problems.append(f"분석 {i}번째 줄에 목록·표 형식이 있습니다(짧은 문장으로 쓰기)")
     if len(summary) != 3:
         problems.append(f"쉬운 요약이 {len(summary)}줄입니다(정확히 3줄이어야 함)")
     for i, l in enumerate(summary, 1):

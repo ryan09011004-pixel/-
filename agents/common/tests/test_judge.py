@@ -7,7 +7,7 @@ from common.format_check import HEADERS  # noqa: E402
 
 
 def ans(agent="soros"):
-    return f"{HEADERS[agent]}\n### 분석\n- 근거 하나예요.\n- 근거 둘이에요.\n### 쉬운 요약\n한 줄(추정).\n두 줄(추정).\n세 줄(추정)."
+    return f"{HEADERS[agent]}\n### 분석\n근거 하나예요.\n근거 둘이에요.\n### 쉬운 요약\n한 줄(추정).\n두 줄(추정).\n세 줄(추정)."
 
 
 def test_packet_contains_rubric_expect_and_rule_result():
