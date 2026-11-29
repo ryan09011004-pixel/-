@@ -1,0 +1,17 @@
+{
+  "_note": "계산 형식 예시. 가격·요금은 가상의 숫자이므로 실제 계획에는 공식 사이트 값을 넣을 것.",
+  "currency": "JPY",
+  "trips": [
+    {"day": 1, "from": "공항", "to": "하카타", "fare": 260, "operator": "subway"},
+    {"day": 1, "from": "하카타", "to": "텐진", "fare": 210, "operator": "subway"},
+    {"day": 2, "from": "하카타", "to": "다자이후", "fare": 420, "operator": "nishitetsu"},
+    {"day": 2, "from": "다자이후", "to": "하카타", "fare": 420, "operator": "nishitetsu"},
+    {"day": 3, "from": "하카타", "to": "구마모토", "fare": 5000, "operator": "JR"},
+    {"day": 3, "from": "구마모토", "to": "하카타", "fare": 5000, "operator": "JR"}
+  ],
+  "passes": [
+    {"name": "가상 지하철 1일권", "price": 640, "days": 1, "covers": ["subway"]},
+    {"name": "가상 JR 북큐슈 3일", "price": 9000, "days": 3, "consecutive": true, "covers": ["JR"]},
+    {"name": "가상 선택일 2일 전노선", "price": 9500, "days": 2, "consecutive": false, "valid_window": 5, "covers": ["*"]}
+  ]
+}
