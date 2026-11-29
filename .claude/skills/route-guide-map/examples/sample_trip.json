@@ -1,0 +1,24 @@
+{
+  "_note": "형식 예시용 샘플. 장소 이름은 가상이며 좌표는 후쿠오카 주요 지점 근처.",
+  "hotel": {"name": "숙소 (하카타역 근처)", "lat": 33.5897, "lng": 130.4207, "category": "hotel"},
+  "travel": {"mode": "transit"},
+  "days": [
+    {"day": 1, "date": "2026-12-02", "title": "하카타·나카스", "start_time": "09:30",
+     "places": [
+       {"name": "예시 라멘집", "category": "food", "lat": 33.5915, "lng": 130.4120,
+        "fixed": true, "time": "11:30", "stay_min": 40, "queue_min": 20,
+        "hours": "11:00-15:00", "closed": ["Wed"], "budget": "¥1,200"},
+       {"name": "예시 신사", "category": "sight", "lat": 33.5930, "lng": 130.4106, "stay_min": 40},
+       {"name": "예시 디저트 카페", "category": "cafe", "lat": 33.5911, "lng": 130.3989, "stay_min": 40},
+       {"name": "예시 공원", "category": "sight", "lat": 33.5862, "lng": 130.3764, "stay_min": 60},
+       {"name": "예시 야타이", "category": "night", "lat": 33.5928, "lng": 130.4045,
+        "fixed": true, "time": "19:00", "stay_min": 60, "hours": "18:00-23:59"},
+       {"name": "좌표 미확인 가게", "category": "food"}
+     ]},
+    {"day": 2, "date": "2026-12-03", "title": "다자이후", "start_time": "09:00",
+     "places": [
+       {"name": "예시 텐만구", "category": "sight", "lat": 33.5196, "lng": 130.5349, "stay_min": 90},
+       {"name": "예시 우메가에모치", "category": "food", "lat": 33.5203, "lng": 130.5330, "stay_min": 20}
+     ]}
+  ]
+}
