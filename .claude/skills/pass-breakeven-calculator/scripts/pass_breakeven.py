@@ -110,7 +110,8 @@ def main():
         print(f"- {p['name']}: 가격 {p['price']:,} vs 최대 커버 요금 {best_cov:,} ({where}) → {verdict} "
               f"({best_cov - p['price']:+,} {cur})")
 
-    if baseline and abs(best_total - baseline) / baseline <= 0.05:
+    with_pass = [r[0] for r in ranked if r[1]]
+    if baseline and with_pass and abs(min(with_pass) - baseline) / baseline <= 0.05:
         print()
         print("※ 차이가 5% 이내 — 비용은 비슷하니 편의성(표 구매 시간, 좌석 지정)으로 결정하세요.")
 
