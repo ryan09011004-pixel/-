@@ -27,6 +27,8 @@ import chart  # noqa: E402
 WINDOW, HOLD, EXPIRE = 5, 10, 40
 FIB = (0.382, 0.5, 0.618)
 CONTROL = (0.30, 0.44, 0.56, 0.70)
+GOLD = (0.5, 0.618)  # 영상 2의 "골드존"
+CONFIRM_WITHIN = 3
 LEVELS = (0.236, 0.382, 0.5, 0.618, 0.786)  # 레벨별 따로 보기(영상들이 말하는 레벨)
 COST = 0.0010
 
@@ -94,6 +96,15 @@ def collect(o, h, l, c, window=WINDOW):
                 for t in range(conf + 1, min(conf + EXPIRE, len(c) - 1, nxt + window)):
                     touched = l[t] <= lvl if up_swing else h[t] >= lvl
                     if touched:
+                        if kind in ("fib", "control") and (kind == "control" or r in GOLD):
+                            for k in range(t, min(t + CONFIRM_WITHIN + 1, len(c) - 1)):  # 접촉 후 3봉 안에 반전 캔들
+                                ok = (c[k] > o[k] and c[k] > h[k - 1]) if up_swing else (c[k] < o[k] and c[k] < l[k - 1])
+                                if ok:
+                                    events.append((k, "fibc" if kind == "fib" else "ctrlc", outcome(h, l, c, a, k, c[k], up=up_swing)))
+                                    break
+                        if kind == "fib" and t >= 50 and a[t] and not math.isnan(a[t]):  # 이동평균(50봉)과 겹치는지(영상 2·3의 '겹침')
+                            near_ma = abs(lvl - c[t - 49:t + 1].mean()) <= 0.5 * a[t]
+                            events.append((t, "fibconf" if near_ma else "fibnoconf", outcome(h, l, c, a, t, c[t], up=up_swing)))
                         events.append((t, f"lv{r}" if kind == "lv" else kind, outcome(h, l, c, a, t, c[t], up=up_swing)))  # 반등 = 스윙 방향 재개(상승 스윙 뒤 되돌림이면 위로, 하락 스윙이면 아래로)
                         break
     # 2) 지지 추세선: 확정 저점 3~4개 (미래 정보 없이 t 시점에 확정된 것만)
@@ -109,7 +120,26 @@ def collect(o, h, l, c, window=WINDOW):
         if l[t] <= line + 0.25 * a[t] and c[t] >= line - 0.25 * a[t] and t - last_event >= 5:
             events.append((t, "trend", outcome(h, l, c, a, t, c[t], up=True)))
             last_event = t
+    # 3) 추세선 돌파(영상 4): 확정 고점·저점 3~4개로 만든 선을 처음 0.25 ATR 넘게 종가가 벗어난 봉
+    last_dn = last_up = -99
+    for t in range(61, len(c) - HOLD - 1):
+        if not a[t] or math.isnan(a[t]):
+            continue
+        lows = [p for p in pv_all if p.kind == "low" and p.index + window <= t][-4:]
+        highs = [p for p in pv_all if p.kind == "high" and p.index + window <= t][-4:]
+        if len(lows) >= 3:
+            sl, ic = np.polyfit([p.index for p in lows], [p.price for p in lows], 1)
+            if sl > 0 and c[t] < sl * t + ic - 0.25 * a[t] and c[t - 1] >= sl * (t - 1) + ic - 0.25 * a[t] and t - last_dn >= 5:  # 상승 추세선 이탈 -> 하락 기대
+                events.append((t, "brk_dn", outcome(h, l, c, a, t, c[t], up=False)))
+                last_dn = t
+        if len(highs) >= 3:
+            sl, ic = np.polyfit([p.index for p in highs], [p.price for p in highs], 1)
+            if sl < 0 and c[t] > sl * t + ic + 0.25 * a[t] and c[t - 1] <= sl * (t - 1) + ic + 0.25 * a[t] and t - last_up >= 5:  # 하락 추세선 돌파 -> 상승 기대
+                events.append((t, "brk_up", outcome(h, l, c, a, t, c[t], up=True)))
+                last_up = t
+    events += [(t, "alld", outcome(h, l, c, a, t, c[t], up=False)) for t in range(30, len(c) - HOLD - 1)]
     events += [(t, "all", outcome(h, l, c, a, t, c[t], up=True)) for t in range(30, len(c) - HOLD - 1)]
+    events += [(k, "allc", outcome(h, l, c, a, k, c[k], up=True)) for k in range(30, len(c) - HOLD - 1) if c[k] > o[k] and c[k] > h[k - 1]]  # 같은 반전 캔들을 아무 데서나
     return events, a
 
 
@@ -180,6 +210,9 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("ticker")
     ap.add_argument("--pool", nargs="*", default=[])
+    ap.add_argument("--trendbreak", action="store_true", help="추세선 돌파 진입 규칙 검증(영상 4)")
+    ap.add_argument("--confluence", action="store_true", help="피보나치 구간이 50봉 이동평균과 겹칠 때 vs 아닐 때")
+    ap.add_argument("--confirm", action="store_true", help="골드존(50·61.8%)+반전 캔들 확인 규칙 검증")
     ap.add_argument("--levels", action="store_true", help="23.6·38.2·50·61.8·78.6% 레벨별 반등률도 출력")
     ap.add_argument("--all-windows", action="store_true", help="1·2·3년을 모두 출력(기본은 검증에서 가장 믿을 만했던 3년만)")
     a = ap.parse_args()
@@ -191,6 +224,29 @@ def main() -> int:
         if a.pool:
             print(f"\n#### 합친 표본({len(res)}종목) {label}\n| 구분 | 사건 수 | 반등률(95% 구간) | 기대수익(ATR, 비용 반영) |\n|---|---|---|---|")
             print("\n".join(fmt(pooled(res, w), float(np.mean([r['cost_atr'] for r in res])))))
+    if a.trendbreak:
+        for label, groups in [("NVDA", res[0]["windows"][756])] + ([(f"합친 표본({len(res)}종목)", pooled(res, 756))] if a.pool else []):
+            print(f"\n### {label} 3년, 추세선 돌파 진입\n| 구분 | 사건 수 | 기대 방향 반등률(95% 구간) | 기준선 |\n|---|---|---|---|")
+            for k, name, base in (("brk_dn", "상승 추세선 이탈 후 하락 기대", "alld"), ("brk_up", "하락 추세선 돌파 후 상승 기대", "all"), ("trend", "지지선 접촉 후 반등(바운스)", "all")):
+                g, b = groups.get(k, Group()), groups.get(base, Group())
+                lo, hi = wilson(g)
+                print(f"| {name} | {g.n} | {g.rate * 100:.1f}% ({lo * 100:.0f}~{hi * 100:.0f}) | {b.rate * 100:.1f}% (p {z_pvalue(g, b):.2f}) |" if g.n else f"| {name} | 0 | - | - |")
+    if a.confluence:
+        for label, groups in [("NVDA", res[0]["windows"][756])] + ([(f"합친 표본({len(res)}종목)", pooled(res, 756))] if a.pool else []):
+            print(f"\n### {label} 3년, 피보나치 + 이동평균(50봉) 겹침\n| 구분 | 사건 수 | 반등률(95% 구간) |\n|---|---|---|")
+            for k, name in (("fibconf", "피보나치 구간이 50봉 이동평균과 겹침(0.5 ATR 이내)"), ("fibnoconf", "겹치지 않음"), ("all", "아무 봉(기준선)")):
+                g = groups.get(k, Group())
+                lo, hi = wilson(g)
+                print(f"| {name} | {g.n} | {g.rate * 100:.1f}% ({lo * 100:.0f}~{hi * 100:.0f}) |" if g.n else f"| {name} | 0 | - |")
+            print(f"겹침 vs 안 겹침 p값 {z_pvalue(groups['fibconf'], groups['fibnoconf']):.2f}, 겹침 vs 기준선 p값 {z_pvalue(groups['fibconf'], groups['all']):.2f}")
+    if a.confirm:
+        for label, groups in [("NVDA", res[0]["windows"][756])] + ([(f"합친 표본({len(res)}종목)", pooled(res, 756))] if a.pool else []):
+            print(f"\n### {label} 3년, 골드존 + 반전 캔들 확인\n| 구분 | 사건 수 | 반등률(95% 구간) |\n|---|---|---|")
+            for k, name in (("fibc", "골드존(50·61.8%) 접촉 후 반전 캔들"), ("ctrlc", "통제 구간 접촉 후 같은 반전 캔들"), ("allc", "같은 반전 캔들을 아무 데서나"), ("lv0.5", "50% 접촉만(확인 없음)"), ("lv0.618", "61.8% 접촉만(확인 없음)")):
+                g = groups.get(k, Group())
+                lo, hi = wilson(g)
+                print(f"| {name} | {g.n} | {g.rate * 100:.1f}% ({lo * 100:.0f}~{hi * 100:.0f}) |" if g.n else f"| {name} | 0 | - |")
+            print(f"골드존+확인 vs 통제+확인 p값 {z_pvalue(groups['fibc'], groups['ctrlc']):.2f}, 골드존+확인 vs 아무 데서나 p값 {z_pvalue(groups['fibc'], groups['allc']):.2f}")
     if a.levels:
         for label, groups, cost in [("NVDA", res[0]["windows"][756], res[0]["cost_atr"])] + ([(f"합친 표본({len(res)}종목)", pooled(res, 756), float(np.mean([r["cost_atr"] for r in res])))] if a.pool else []):
             print(f"\n### {label} 3년, 레벨별\n| 레벨 | 사건 수 | 반등률(95% 구간) | 아무 봉 대비 p값 |\n|---|---|---|---|")

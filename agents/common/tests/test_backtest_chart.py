@@ -44,3 +44,34 @@ def test_random_walk_shows_no_fib_edge_and_uses_only_confirmed_pivots():
     assert g["fib"].n > 100 and g["control"].n > 100
     assert abs(g["fib"].rate - g["control"].rate) < 0.12  # 무작위 가격에서는 피보나치와 통제가 비슷하다
     assert bt.z_pvalue(g["fib"], g["control"]) > 0.01
+
+
+def test_confirmation_events_are_tagged_and_count_not_exceed_touches():
+    rng = np.random.default_rng(11)
+    c = 100 * np.exp(np.cumsum(rng.normal(0, 0.015, 1500)))
+    h, l, o = c * 1.006, c * 0.994, np.r_[c[0], c[:-1]]
+    ev, _ = bt.collect(o, h, l, c)
+    kinds = {k for _, k, _ in ev}
+    assert {"fibc", "ctrlc", "allc"} <= kinds
+    g = bt.summarize(ev, len(c), len(c))
+    assert 0 < g["fibc"].n <= g["lv0.5"].n + g["lv0.618"].n  # 확인 사건은 접촉 사건보다 많을 수 없다
+
+
+def test_confluence_events_partition_fib_touches():
+    rng = np.random.default_rng(5)
+    c = 100 * np.exp(np.cumsum(rng.normal(0, 0.015, 1500)))
+    h, l, o = c * 1.006, c * 0.994, np.r_[c[0], c[:-1]]
+    ev, _ = bt.collect(o, h, l, c)
+    g = bt.summarize(ev, len(c), len(c))
+    assert g["fibconf"].n > 0 and g["fibnoconf"].n > 0
+    assert g["fibconf"].n + g["fibnoconf"].n <= g["fib"].n  # 50봉이 모자란 초반 사건은 제외되므로 같거나 적다
+
+
+def test_trend_break_events_and_down_baseline_exist():
+    rng = np.random.default_rng(3)
+    c = 100 * np.exp(np.cumsum(rng.normal(0, 0.015, 2000)))
+    h, l, o = c * 1.006, c * 0.994, np.r_[c[0], c[:-1]]
+    ev, _ = bt.collect(o, h, l, c)
+    g = bt.summarize(ev, len(c), len(c))
+    assert g["brk_dn"].n > 0 and g["brk_up"].n > 0 and g["alld"].n > 1000
+    assert 0.3 < g["alld"].rate < 0.7  # 무작위 가격의 하락 기준선은 50% 근처
