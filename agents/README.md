@@ -30,3 +30,5 @@ Claude Code 대화에서 "소로스는 NVDA 어떻게 봐?"처럼 물으면 `.cl
 - **v0.4 (비교)**: `compare.py` — 한 티커를 다섯 점검표에 모두 대어 나란히 표로 보여 줌(무료 Yahoo, 한 에이전트가 실패해도 계속). 다섯 에이전트 모두 1~5단계 완료(소로스 추가).
 - **v0.5 (채점 반영·패널)**: GPT 교차 채점(`common/judge.py`, 소로스 1.4→1.8 통과) 결과로 다섯 지침에 표현 규칙 추가, 가격 금액 대신 현재가 대비 비율(도구에 `..._vs_price_pct` 추가, 형식 검사가 금액을 잡음), 시장 참여 폭 배경(`common/market_context.py`, market-breadth-analyzer 스킬 재사용, 매매 지침은 제거), 근거 묶음 CLI `panel.py`와 패널 스킬 `investor-panel`.
 - **v0.6 (차트)**: 스킬 4개 설치(SKE-Labs/agent-trading-skills, Apache-2.0: fibonacci-trading, channel-trading, triangle-patterns, supply-demand-zones)와 `chart.py`(확인된 피벗 기준 피보나치·지지/저항선, 접점 수와 R² 표시)·스킬 `stock-chart-drawer`. 예시: `examples/nvda_chart_example.png`.
+- **v0.7 (찬성·반대)**: 답변 맨 아래에 `### 찬성·반대`(✅ 관심 둘 근거 1~2줄, ❌ 조심할 근거 1~2줄)를 추가하고 쉬운 요약 줄마다 1~2문장(300자)을 허용. 형식 검사·채점·GPT 묶음에 반영(옛 답변 재채점은 `--legacy`), `panel.py report`와 `common/report.py`가 5명 답을 찬성/반대 한눈표로 묶음.
+

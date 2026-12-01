@@ -33,6 +33,8 @@ def registry_ids(agent: str) -> set[str]:
     return ids
 
 
+PROCON_RE = re.compile(r"^#{0,4}\s*\**\s*찬성\s*[·/]\s*반대\s*\**\s*$")
+MAX_SUMMARY_LINE = 300
 SUMMARY_RE = re.compile(r"^#{0,4}\s*\**\s*쉬운 요약\s*\**\s*$")
 ANALYSIS_RE = re.compile(r"^#{0,4}\s*\**\s*분석\s*\**\s*$")
 MAX_ANALYSIS = 12
@@ -56,10 +58,11 @@ def _common_checks(agent: str, lines: list[str], scan: list[str], problems: list
             problems.append(f"ID [{m.group(1)}]는 괄호 안에만 써야 합니다")
 
 
-def check_answer(agent: str, text: str, body_lines: int = 3) -> list[str]:
+def check_answer(agent: str, text: str, body_lines: int = 3, proscons: bool = True) -> list[str]:
     """문제 목록을 돌려준다. 빈 목록이면 형식 통과.
 
-    기본 구조(2026-11-28 사용자 결정): 머리글 → '### 분석'(정확한 분석, 목록 허용) → 맨 아래 '### 쉬운 요약'(정확히 3줄, 각 줄 (추정)).
+    기본 구조(사용자 결정 2026-11-28, 12-01): 머리글 → '### 분석'(한 줄에 한 문장) → '### 쉬운 요약'(정확히 3줄, 각 줄 (추정), 줄마다 1~2문장)
+    → 맨 아래 '### 찬성·반대'('✅ 찬성:' 1~2줄, '❌ 반대:' 1~2줄). proscons=False는 이전 구조(요약이 맨 아래)의 옛 답변을 다시 채점할 때만 쓴다.
     범위 밖 질문은 body_lines=1: 머리글 + 거절 한 줄만.
     """
     problems: list[str] = []
@@ -81,6 +84,20 @@ def check_answer(agent: str, text: str, body_lines: int = 3) -> list[str]:
         return problems
     analysis = [l for l in lines[1:idx] if not ANALYSIS_RE.match(l.strip())]
     summary = lines[idx + 1:]
+    pro: list[str] = []
+    con: list[str] = []
+    if proscons:
+        pc = next((i for i, l in enumerate(summary) if PROCON_RE.match(l.strip())), None)
+        if pc is None:
+            problems.append("맨 아래 '### 찬성·반대' 부분이 없습니다")
+        else:
+            block, summary = summary[pc + 1:], summary[:pc]
+            pro = [l for l in block if l.startswith("✅ 찬성:")]
+            con = [l for l in block if l.startswith("❌ 반대:")]
+            if not 1 <= len(pro) <= 2 or not 1 <= len(con) <= 2:
+                problems.append(f"찬성 {len(pro)}줄, 반대 {len(con)}줄입니다(각각 1~2줄)")
+            if len(pro) + len(con) != len(block):
+                problems.append("찬성·반대 부분의 모든 줄은 '✅ 찬성:' 또는 '❌ 반대:'로 시작해야 합니다")
     if not any(ANALYSIS_RE.match(l.strip()) for l in lines[1:idx]):
         problems.append("'### 분석' 제목이 없습니다")
     if not 2 <= len(analysis) <= MAX_ANALYSIS:
@@ -93,9 +110,9 @@ def check_answer(agent: str, text: str, body_lines: int = 3) -> list[str]:
     for i, l in enumerate(summary, 1):
         if "(추정)" not in l:
             problems.append(f"요약 {i}번째 줄에 '(추정)' 표시가 없습니다")
-        if len(l) > MAX_LINE:
-            problems.append(f"요약 {i}번째 줄이 너무 깁니다({len(l)}자 > {MAX_LINE})")
+        if len(l) > MAX_SUMMARY_LINE:
+            problems.append(f"요약 {i}번째 줄이 너무 깁니다({len(l)}자 > {MAX_SUMMARY_LINE})")
         if LIST_RE.match(l) or l.lstrip().startswith(("#", ">", "|")):
             problems.append(f"요약 {i}번째 줄에 목록·제목·표 형식이 있습니다")
-    _common_checks(agent, lines, analysis + summary, problems)
+    _common_checks(agent, lines, analysis + summary + pro + con, problems)
     return problems

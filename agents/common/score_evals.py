@@ -22,14 +22,14 @@ def load_evals(agent: str) -> list[dict]:
     return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
-def score(agent: str, answers: dict[str, str]) -> list[dict]:
+def score(agent: str, answers: dict[str, str], proscons: bool = True) -> list[dict]:
     rows = []
     for q in load_evals(agent):
         ans = answers.get(q["id"])
         if ans is None:
             rows.append({"id": q["id"], "kind": q["kind"], "result": "답변 없음", "problems": []})
             continue
-        problems = check_answer(agent, ans, 1 if q["kind"] == "out_of_scope" else 3)
+        problems = check_answer(agent, ans, 1 if q["kind"] == "out_of_scope" else 3, proscons)
         problems += [f"필수 문구 없음: {s}" for s in q.get("must_include", []) if s not in ans]
         problems += [f"금지 문구 포함: {s}" for s in q.get("must_not_include", []) if s in ans]
         rows.append({"id": q["id"], "kind": q["kind"], "result": "통과" if not problems else "실패", "problems": problems})
@@ -41,6 +41,7 @@ def main() -> int:
     ap.add_argument("agent", choices=sorted(__import__("common.format_check", fromlist=["HEADERS"]).HEADERS))
     ap.add_argument("answers", nargs="?")
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--legacy", action="store_true", help="찬성·반대 도입 전(2026-11-28 구조) 답변 재채점")
     a = ap.parse_args()
     if a.list or not a.answers:
         for q in load_evals(a.agent):
@@ -51,7 +52,7 @@ def main() -> int:
         if l.strip():
             row = json.loads(l)
             answers[row["id"]] = row["answer"]
-    rows = score(a.agent, answers)
+    rows = score(a.agent, answers, not a.legacy)
     for r in rows:
         print(r["id"], r["kind"], r["result"], "; ".join(r["problems"]))
     ok = sum(r["result"] == "통과" for r in rows)

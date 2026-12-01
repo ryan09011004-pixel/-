@@ -2,7 +2,8 @@
 
 사용:
   python panel.py evidence <agent> "<질문>" [--ticker NVDA] [--market]   # 인용·사례·점검표·시장 배경을 JSON으로
-  python panel.py check <agent> answer.txt                               # 3줄 형식·ID·가격 금액 검사
+  python panel.py check <agent> answer.txt                               # 구조(분석·요약 3줄·찬성/반대)·ID·가격 금액 검사
+  python panel.py report <dir> "<제목>"                                   # <dir>/<agent>.txt 5개를 찬성/반대 한눈표 보고서로
 agent: buffett, graham, lynch, dalio, soros, all
 이 근거로 답을 쓰는 것은 지금 대화 중인 Claude(.claude/skills/investor-panel)이며 별도 API 호출이 없다.
 """
@@ -62,7 +63,15 @@ def main() -> int:
     c.add_argument("agent", choices=AGENTS)
     c.add_argument("file")
     c.add_argument("--one-line", action="store_true", help="범위 밖 질문 거절(머리글 + 한 줄)")
+    r = sub.add_parser("report")
+    r.add_argument("dir")
+    r.add_argument("title")
     a = ap.parse_args()
+    if a.cmd == "report":
+        from common.report import load_dir, render
+
+        print(render(a.title, load_dir(Path(a.dir))))
+        return 0
     if a.cmd == "check":
         text = sys.stdin.read() if a.file == "-" else Path(a.file).read_text(encoding="utf-8")
         problems = check_answer(a.agent, text, 1 if a.one_line else 3)
