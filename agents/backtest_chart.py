@@ -27,6 +27,7 @@ import chart  # noqa: E402
 WINDOW, HOLD, EXPIRE = 5, 10, 40
 FIB = (0.382, 0.5, 0.618)
 CONTROL = (0.30, 0.44, 0.56, 0.70)
+LEVELS = (0.236, 0.382, 0.5, 0.618, 0.786)  # 레벨별 따로 보기(영상들이 말하는 레벨)
 COST = 0.0010
 
 
@@ -87,13 +88,13 @@ def collect(o, h, l, c, window=WINDOW):
         rng = abs(p0.price - prev.price)
         up_swing = p0.price > prev.price  # 저점→고점이면 이후 되돌림은 아래로
         nxt = next((q.index for q in pv_all[j + 1:] if q.kind != p0.kind), len(c))
-        for ratios, kind in ((FIB, "fib"), (CONTROL, "control")):
+        for ratios, kind in ((FIB, "fib"), (CONTROL, "control"), (LEVELS, "lv")):
             for r in ratios:
                 lvl = p0.price - rng * r if up_swing else p0.price + rng * r
                 for t in range(conf + 1, min(conf + EXPIRE, len(c) - 1, nxt + window)):
                     touched = l[t] <= lvl if up_swing else h[t] >= lvl
                     if touched:
-                        events.append((t, kind, outcome(h, l, c, a, t, c[t], up=up_swing)))  # 반등 = 스윙 방향 재개(상승 스윙 뒤 되돌림이면 위로, 하락 스윙이면 아래로)
+                        events.append((t, f"lv{r}" if kind == "lv" else kind, outcome(h, l, c, a, t, c[t], up=up_swing)))  # 반등 = 스윙 방향 재개(상승 스윙 뒤 되돌림이면 위로, 하락 스윙이면 아래로)
                         break
     # 2) 지지 추세선: 확정 저점 3~4개 (미래 정보 없이 t 시점에 확정된 것만)
     last_event = -99
@@ -138,7 +139,7 @@ def summarize(events, n_bars: int, window_bars: int) -> dict[str, Group]:
     groups = {k: Group() for k in ("fib", "control", "trend", "all")}
     for t, kind, r in events:
         if t >= lo:
-            groups[kind].add(r)
+            groups.setdefault(kind, Group()).add(r)
     return groups
 
 
@@ -155,11 +156,12 @@ def run_ticker(ticker: str, windows=(252, 504, 756)) -> dict:
 
 
 def pooled(results: list[dict], w: int) -> dict[str, Group]:
-    out = {k: Group() for k in ("fib", "control", "trend", "all")}
+    out: dict[str, Group] = {}
     for r in results:
         for k, g in r["windows"][w].items():
-            out[k].n += g.n
-            out[k].wins += g.wins
+            o = out.setdefault(k, Group())
+            o.n += g.n
+            o.wins += g.wins
     return out
 
 
@@ -178,6 +180,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("ticker")
     ap.add_argument("--pool", nargs="*", default=[])
+    ap.add_argument("--levels", action="store_true", help="23.6·38.2·50·61.8·78.6% 레벨별 반등률도 출력")
     ap.add_argument("--all-windows", action="store_true", help="1·2·3년을 모두 출력(기본은 검증에서 가장 믿을 만했던 3년만)")
     a = ap.parse_args()
     res = [run_ticker(a.ticker.upper())] + [run_ticker(t.upper()) for t in a.pool]
@@ -188,6 +191,13 @@ def main() -> int:
         if a.pool:
             print(f"\n#### 합친 표본({len(res)}종목) {label}\n| 구분 | 사건 수 | 반등률(95% 구간) | 기대수익(ATR, 비용 반영) |\n|---|---|---|---|")
             print("\n".join(fmt(pooled(res, w), float(np.mean([r['cost_atr'] for r in res])))))
+    if a.levels:
+        for label, groups, cost in [("NVDA", res[0]["windows"][756], res[0]["cost_atr"])] + ([(f"합친 표본({len(res)}종목)", pooled(res, 756), float(np.mean([r["cost_atr"] for r in res])))] if a.pool else []):
+            print(f"\n### {label} 3년, 레벨별\n| 레벨 | 사건 수 | 반등률(95% 구간) | 아무 봉 대비 p값 |\n|---|---|---|---|")
+            for r_ in LEVELS:
+                g = groups.get(f"lv{r_}", Group())
+                lo, hi = wilson(g)
+                print(f"| {r_ * 100:.1f}% | {g.n} | {g.rate * 100:.1f}% ({lo * 100:.0f}~{hi * 100:.0f}) | {z_pvalue(g, groups['all']):.2f} |")
     return 0
 
 
