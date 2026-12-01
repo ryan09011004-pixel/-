@@ -1,0 +1,3 @@
+Source: https://github.com/SKE-Labs/agent-trading-skills (Apache-2.0)
+Copied 2026-12-01: fibonacci-trading, channel-trading, triangle-patterns, supply-demand-zones (unmodified).
+Note: these SKILL.md reference platform tools (draw_chart_analysis, get_candles_around_date) that do not exist here; use agents/chart.py instead.

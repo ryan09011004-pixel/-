@@ -29,3 +29,4 @@ Claude Code 대화에서 "소로스는 NVDA 어떻게 봐?"처럼 물으면 `.cl
 - **v0.3 (검색)**: `common/aliases.py` 질문 확장(엔비디아·AI·반도체→기술, 코카콜라→브랜드 등)과 불용어 처리를 다섯 에이전트에 적용, 사전에 없는 말(비트코인)은 그대로 '사례 없음'. 버핏에 기술을 피하는 규칙(C16 1993, C17 2014) 추가로 기술주 질문이 애플 한쪽으로 쏠리던 문제 해결.
 - **v0.4 (비교)**: `compare.py` — 한 티커를 다섯 점검표에 모두 대어 나란히 표로 보여 줌(무료 Yahoo, 한 에이전트가 실패해도 계속). 다섯 에이전트 모두 1~5단계 완료(소로스 추가).
 - **v0.5 (채점 반영·패널)**: GPT 교차 채점(`common/judge.py`, 소로스 1.4→1.8 통과) 결과로 다섯 지침에 표현 규칙 추가, 가격 금액 대신 현재가 대비 비율(도구에 `..._vs_price_pct` 추가, 형식 검사가 금액을 잡음), 시장 참여 폭 배경(`common/market_context.py`, market-breadth-analyzer 스킬 재사용, 매매 지침은 제거), 근거 묶음 CLI `panel.py`와 패널 스킬 `investor-panel`.
+- **v0.6 (차트)**: 스킬 4개 설치(SKE-Labs/agent-trading-skills, Apache-2.0: fibonacci-trading, channel-trading, triangle-patterns, supply-demand-zones)와 `chart.py`(확인된 피벗 기준 피보나치·지지/저항선, 접점 수와 R² 표시)·스킬 `stock-chart-drawer`. 예시: `examples/nvda_chart_example.png`.
