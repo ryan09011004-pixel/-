@@ -1,6 +1,6 @@
 """주식 차트에 피보나치 되돌림·추세선(지지·저항)을 객관적 규칙으로 긋는 도구(무료 Yahoo Finance, matplotlib, 모델 호출 없음).
 
-사용: python chart.py NVDA [--months 12] [--out nvda.png] [--no-fib] [--no-trend]
+사용: python chart.py NVDA [--months 36] [--out nvda.png] [--no-fib] [--no-trend]
 규칙(재현 가능, 설치된 fibonacci-trading·channel-trading 스킬의 원칙):
 - 스윙은 좌우 N봉보다 높거나 낮은 '확인된 피벗'만 쓴다(마지막 N봉은 아직 미확인이라 제외).
 - 피보나치는 가장 최근에 확인된 반대 방향 피벗 두 개 사이에 긋는다. 되돌림 좌표는 예측이 아니라 참고용 좌표다.
@@ -150,7 +150,7 @@ def load(ticker: str, months: int):
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("ticker")
-    ap.add_argument("--months", type=int, default=12)
+    ap.add_argument("--months", type=int, default=36, help="기본 36개월(3년): 기간별 검증에서 가장 믿을 만했던 길이")
     ap.add_argument("--window", type=int, default=5)
     ap.add_argument("--out", default=None)
     ap.add_argument("--no-fib", action="store_true")

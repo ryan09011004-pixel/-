@@ -7,9 +7,11 @@ description: 주식 일봉 차트를 그리고 피보나치 되돌림과 추세�
 
 ## 실행
 ```bash
-python agents/chart.py <TICKER> --months 12 --out <경로>.png   # --no-fib, --no-trend, --window 5
+python agents/chart.py <TICKER> --months 36 --out <경로>.png   # --no-fib, --no-trend, --window 5
 ```
 필요한 패키지: `pip install yfinance matplotlib numpy`(무료). 결과 PNG는 `SendUserFile`로 전달한다(`display: render`).
+
+기본 기간은 **3년(36개월)**입니다. 1·2·3년 검증에서 3년이 사건 수가 가장 많고 결과 방향이 같아 가장 믿을 만했습니다(`agents/backtest_chart.py`).
 
 ## 긋는 규칙 (설치된 fibonacci-trading, channel-trading, supply-demand-zones, triangle-patterns 스킬의 원칙)
 - **스윙은 확인된 피벗만**: 좌우 N봉(기본 5)보다 높거나 낮은 봉. 마지막 N봉은 아직 미확인이라 쓰지 않는다. 결과를 본 뒤에 스윙을 고르지 않는다.

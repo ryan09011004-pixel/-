@@ -1,6 +1,7 @@
 """차트 도구(피보나치 구간, 지지 추세선)가 '그냥 아무 곳'보다 반등을 더 잘 만드는지 과거 데이터로 검증한다(무료 Yahoo, 모델 호출 없음).
 
-사용: python backtest_chart.py NVDA                     # 최근 1·2·3년 비교
+사용: python backtest_chart.py NVDA                     # 기본: 최근 3년(가장 믿을 만한 기간)
+      python backtest_chart.py NVDA --all-windows        # 1·2·3년 비교
       python backtest_chart.py NVDA --pool AAPL MSFT ... # 같은 방식으로 여러 종목을 합친 표본도 같이 본다
 설계(미리 고정, 결과를 보고 바꾸지 않음):
 - 피벗은 좌우 5봉으로 확정되고, 확정된 뒤의 봉에서만 쓴다(미래 정보 사용 금지).
@@ -177,9 +178,11 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("ticker")
     ap.add_argument("--pool", nargs="*", default=[])
+    ap.add_argument("--all-windows", action="store_true", help="1·2·3년을 모두 출력(기본은 검증에서 가장 믿을 만했던 3년만)")
     a = ap.parse_args()
     res = [run_ticker(a.ticker.upper())] + [run_ticker(t.upper()) for t in a.pool]
-    for w, label in ((252, "최근 1년"), (504, "최근 2년"), (756, "최근 3년")):
+    wins = ((252, "최근 1년"), (504, "최근 2년"), (756, "최근 3년")) if a.all_windows else ((756, "최근 3년"),)
+    for w, label in wins:
         print(f"\n### {a.ticker.upper()} {label}\n| 구분 | 사건 수 | 반등률(95% 구간) | 기대수익(ATR, 비용 반영) |\n|---|---|---|---|")
         print("\n".join(fmt(res[0]["windows"][w], res[0]["cost_atr"])))
         if a.pool:
