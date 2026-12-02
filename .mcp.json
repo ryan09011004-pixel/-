@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "korea-stock-mcp": {
+      "command": "npx",
+      "args": ["-y", "korea-stock-mcp@1.4.2"],
+      "env": {
+        "DART_API_KEY": "${DART_API_KEY}",
+        "KRX_API_KEY": "${KRX_API_KEY}"
+      }
+    }
+  }
+}
