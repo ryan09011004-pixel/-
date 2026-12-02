@@ -35,5 +35,5 @@ Claude Code 대화에서 "소로스는 NVDA 어떻게 봐?"처럼 물으면 `.cl
 - **v0.9 (자막 수집)**: `research/fetch_captions.py` — 영상 링크·ID를 주면 자막(수동 우선, 자동 포함)을 텍스트로 저장. 유튜브가 클라우드 IP를 막으므로 사용자 컴퓨터에서 실행(`python agents/research/fetch_captions.py --file agents/research/video_ids_2026-12-01.txt`). 원문 자막은 커밋하지 않음.
 - 학습 노트: `research/chart_video_lessons.md`에 사용자가 붙여 준 영상 스크립트를 영상별로 정리하고 `backtest_chart.py --levels` 검증과 비교(영상 1: 피보나치 레벨 효과 확인 안 됨).
 - **v1.0 (추세선 영상 검증)**: `backtest_trendlines.py` — 추세선 영상 3개 전략(스토캐스틱 바운스, 구조 약화 돌파, 재시험, 스윙 추적 손절)을 손절·목표가 있는 거래의 R로 검증하고 방향 비율을 맞춘 무작위 진입과 비교(결과: 어느 것도 기준선보다 낫지 않음). 학습 노트 `research/chart_video_lessons.md`에 영상 1~7 반영.
-- **v1.1 (지지·저항·구조·캔들 검증)**: `backtest_levels.py`(거절 횟수·기준 점수·지지→저항·3중 확인·이중 바닥 거래), `backtest_structure.py`(구조 돌파 진입), `backtest_candles.py`(캔들 모멘텀 신호), 영상 1~14 학습 노트와 종합. 공통 결과: 검증한 어떤 규칙도 같은 방향의 아무 곳보다 낫지 않았다.
+- **v1.1 (지지·저항·구조·캔들 검증)**: `backtest_levels.py`(거절 횟수·기준 점수·지지→저항·3중 확인·이중 바닥 거래), `backtest_structure.py`(구조 돌파 진입), `backtest_candles.py`(캔들 모멘텀 신호, `--patterns`로 캔들 패턴 12개와 눌림 거래), 영상 1~15 학습 노트와 종합. 공통 결과: 검증한 어떤 규칙도 같은 방향의 아무 곳보다 낫지 않았다.
 
