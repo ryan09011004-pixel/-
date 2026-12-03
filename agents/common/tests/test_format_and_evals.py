@@ -10,6 +10,8 @@ from common import format_check as fc  # noqa: E402
 from common import score_evals as se  # noqa: E402
 
 AGENTS = sorted(fc.HEADERS)
+# 인용·사례·평가 세트가 있는 실존 인물 재현 에이전트(김재원은 가상 인물이라 제외, 형식 검사는 kimjaewon/tests)
+PERSONAS = [a for a in AGENTS if (ROOT / a / "persona" / "quotes.jsonl").read_text(encoding="utf-8").strip()]
 
 
 def good(agent: str, qid: str, cid: str) -> str:
@@ -28,20 +30,20 @@ def good(agent: str, qid: str, cid: str) -> str:
     )
 
 
-FIRST = {a: {j: next(l for l in (ROOT / a / "persona" / n).read_text(encoding="utf-8").splitlines() if l.strip()) for j, n in (("q", "quotes.jsonl"), ("c", "cases.jsonl"))} for a in AGENTS}
+FIRST = {a: {j: next(l for l in (ROOT / a / "persona" / n).read_text(encoding="utf-8").splitlines() if l.strip()) for j, n in (("q", "quotes.jsonl"), ("c", "cases.jsonl"))} for a in PERSONAS}
 
 
 def ids(agent):
     return json.loads(FIRST[agent]["q"])["id"], json.loads(FIRST[agent]["c"])["id"]
 
 
-@pytest.mark.parametrize("agent", AGENTS)
+@pytest.mark.parametrize("agent", PERSONAS)
 def test_good_answer_passes(agent):
     q, c = ids(agent)
     assert fc.check_answer(agent, good(agent, q, c)) == []
 
 
-@pytest.mark.parametrize("agent", AGENTS)
+@pytest.mark.parametrize("agent", PERSONAS)
 def test_bad_answers_are_caught(agent):
     q, c = ids(agent)
     ok = good(agent, q, c)
@@ -65,7 +67,7 @@ def test_header_matches_system_prompt(agent):
     assert fc.HEADERS[agent] in prompt
 
 
-@pytest.mark.parametrize("agent", AGENTS)
+@pytest.mark.parametrize("agent", PERSONAS)
 def test_eval_set_is_complete_and_scoreable(agent):
     rows = se.load_evals(agent)
     assert len(rows) >= 10 and len({r["id"] for r in rows}) == len(rows)
@@ -96,13 +98,13 @@ def test_out_of_scope_allows_single_refusal_line():
     assert r["result"] == "통과"
 
 
-@pytest.mark.parametrize("agent", AGENTS)
+@pytest.mark.parametrize("agent", PERSONAS)
 def test_prompts_have_grading_feedback_rules(agent):
     p = (ROOT / agent / "persona" / "system_prompt.md").read_text(encoding="utf-8")
     assert "표현 규칙 (2026-11-28" in p and "다시 따져 볼 신호" in p and "점검표 기준" in p and "도달 조건" in p
 
 
-@pytest.mark.parametrize("agent", AGENTS)
+@pytest.mark.parametrize("agent", PERSONAS)
 def test_price_amounts_are_flagged_but_ratios_pass(agent):
     q, c = ids(agent)
     ok = good(agent, q, c)
@@ -113,7 +115,7 @@ def test_price_amounts_are_flagged_but_ratios_pass(agent):
     assert "가격 수준을 조건으로 쓰지 않습니다" in (ROOT / agent / "persona" / "system_prompt.md").read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("agent", AGENTS)
+@pytest.mark.parametrize("agent", PERSONAS)
 def test_bullets_in_analysis_are_flagged(agent):
     q, c = ids(agent)
     bad = good(agent, q, c).replace("관련 원칙", "- 관련 원칙", 1)
@@ -121,7 +123,7 @@ def test_bullets_in_analysis_are_flagged(agent):
     assert "개수·횟수·퍼센트는 도구가" in (ROOT / agent / "persona" / "system_prompt.md").read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("agent", AGENTS)
+@pytest.mark.parametrize("agent", PERSONAS)
 def test_pros_and_cons_section_is_required_and_shaped(agent):
     q, c = ids(agent)
     ok = good(agent, q, c)

@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 ROOT = Path(__file__).resolve().parent
-AGENTS = [("buffett", "🎩 워런 버핏"), ("graham", "📘 벤저민 그레이엄"), ("lynch", "🛒 피터 린치"), ("dalio", "🧭 레이 달리오"), ("soros", "🌐 조지 소로스")]
+AGENTS = [("buffett", "🎩 워런 버핏"), ("graham", "📘 벤저민 그레이엄"), ("lynch", "🛒 피터 린치"), ("dalio", "🧭 레이 달리오"), ("soros", "🌐 조지 소로스"), ("kimjaewon", "📐 김재원")]
 
 
 def load_runner(agent: str) -> Callable[[str], dict[str, Any]]:
@@ -39,7 +39,7 @@ def compare(ticker: str, runners: dict[str, Callable[[str], dict[str, Any]]] | N
 
 
 def render(ticker: str, rows: list[dict[str, Any]]) -> str:
-    lines = [f"## {ticker.upper()} — 다섯 점검표 비교 (기준값은 프로젝트 기본값, 결론 아님)", "", "| 에이전트 | 통과 | 미달 | 확인 불가 | 미달 항목 |", "|---|---|---|---|---|"]
+    lines = [f"## {ticker.upper()} — 점검표 비교 (기준값은 프로젝트 기본값, 결론 아님)", "", "| 에이전트 | 통과 | 미달 | 확인 불가 | 미달 항목 |", "|---|---|---|---|---|"]
     for r in rows:
         if r["error"]:
             lines.append(f'| {r["label"]} | - | - | - | 점검 실패: {r["error"]} |')

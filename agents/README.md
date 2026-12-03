@@ -11,7 +11,7 @@
 | 5 | 조지 소로스 | 재귀성, 붐-버스트 | **1~5단계 완료** ([soros/](soros/)) |
 
 ## 보조 도구
-- [common/](common/), [check_all.py](check_all.py), [compare.py](compare.py): 답변 형식 검사·평가 채점·전체 점검·다섯 점검표 비교(모두 모델 호출 없음).
+- [common/](common/), [check_all.py](check_all.py), [compare.py](compare.py): 답변 형식 검사·평가 채점·전체 점검·점검표 비교(모두 모델 호출 없음).
 - [pelosi/](pelosi/): 하원 STOCK Act 공시에서 펠로시 의원의 거래를 정리하는 추적기(페르소나 아님, 비용·키 없음).
 
 ## 모든 에이전트가 따르는 설계 원칙

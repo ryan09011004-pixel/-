@@ -15,9 +15,9 @@ def boom(t):
 
 
 def test_compare_tolerates_one_failing_agent_and_renders_table():
-    runners = {"buffett": fake(5, 2, ids=("pe", "debt")), "graham": fake(3, 4, ids=("a", "b", "c", "d")), "lynch": boom, "dalio": fake(6, 0), "soros": fake(4, 2, ids=("vol_regime", "drawdown_now"))}
+    runners = {"buffett": fake(5, 2, ids=("pe", "debt")), "graham": fake(3, 4, ids=("a", "b", "c", "d")), "lynch": boom, "dalio": fake(6, 0), "soros": fake(4, 2, ids=("vol_regime", "drawdown_now")), "kimjaewon": fake(3, 1, ids=("swing_age",))}
     rows = cmp.compare("nvda", runners)
-    assert [r["agent"] for r in rows] == ["buffett", "graham", "lynch", "dalio", "soros"]
+    assert [r["agent"] for r in rows] == ["buffett", "graham", "lynch", "dalio", "soros", "kimjaewon"]
     assert rows[2]["error"] and rows[0]["failed"] == ["pe", "debt"]
     text = cmp.render("nvda", rows)
     assert "NVDA" in text and "점검 실패" in text and "투자 조언이 아닙니다" in text
@@ -27,4 +27,4 @@ def test_compare_tolerates_one_failing_agent_and_renders_table():
 def test_all_failing_does_not_crash():
     runners = {a: boom for a, _ in cmp.AGENTS}
     text = cmp.render("x", cmp.compare("x", runners))
-    assert text.count("점검 실패") == 5 and "미달이 가장 많은" not in text
+    assert text.count("점검 실패") == len(cmp.AGENTS) and "미달이 가장 많은" not in text

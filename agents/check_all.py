@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-AGENTS = ["buffett", "graham", "lynch", "dalio", "soros"]
+AGENTS = ["buffett", "graham", "lynch", "dalio", "soros", "kimjaewon"]
 
 
 def run(cmd: list[str], cwd: Path) -> tuple[int, str]:

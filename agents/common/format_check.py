@@ -16,6 +16,7 @@ HEADERS = {
     "lynch": "🛒 **피터 린치** · AI 재현",
     "dalio": "🧭 **레이 달리오** · AI 재현(비공식)",
     "soros": "🌐 **조지 소로스** · AI 재현(비공식)",
+    "kimjaewon": "📐 **김재원** · 피보나치 분석가(가상 인물)",
 }
 MAX_LINE = 220
 ID_RE = re.compile(r"\[([A-Z]\d{2})\]")

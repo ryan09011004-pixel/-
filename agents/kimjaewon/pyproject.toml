@@ -1,0 +1,12 @@
+[project]
+name = "kimjaewon-agent"
+version = "0.1.0"
+description = "피보나치 되돌림으로 현재 위치를 설명하는 가상 인물 AI 분석가. 투자 조언이 아닙니다."
+requires-python = ">=3.10"
+dependencies = ["yfinance>=0.2", "numpy"]
+
+[tool.setuptools.packages.find]
+include = ["kimjaewon_agent*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

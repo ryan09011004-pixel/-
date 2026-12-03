@@ -7,8 +7,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-NAMES = {"buffett": "🎩 워런 버핏", "graham": "📘 벤저민 그레이엄", "lynch": "🛒 피터 린치", "dalio": "🧭 레이 달리오", "soros": "🌐 조지 소로스"}
-ORDER = ["buffett", "graham", "lynch", "dalio", "soros"]
+NAMES = {"buffett": "🎩 워런 버핏", "graham": "📘 벤저민 그레이엄", "lynch": "🛒 피터 린치", "dalio": "🧭 레이 달리오", "soros": "🌐 조지 소로스", "kimjaewon": "📐 김재원"}
+ORDER = ["buffett", "graham", "lynch", "dalio", "soros", "kimjaewon"]
 
 
 def parse_answer(text: str) -> dict:

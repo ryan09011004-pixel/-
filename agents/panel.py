@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 from common.format_check import HEADERS, check_answer  # noqa: E402
 from common.market_context import PERSONA_USE  # noqa: E402
 
-AGENTS = ["buffett", "graham", "lynch", "dalio", "soros"]
+AGENTS = ["buffett", "graham", "lynch", "dalio", "soros", "kimjaewon"]
 
 
 def tools_of(agent: str):
