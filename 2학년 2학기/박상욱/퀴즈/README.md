@@ -12,3 +12,9 @@
 1. 풀고 나서 **틀린 번호**를 알려주면 `progress.json`에 기록
 2. 다음 30문제 = 지난 오답 전부 + 한 번도 안 나온 새 문제 (맞힌 문제는 제외)
 3. 새 문제는 빨간 박스·필기·파란 글씨 우선, CAD는 명령어 위주
+
+## 퀴즈 앱
+- 앱: https://claude.ai/artifact/DCSUukZZYugDrZWUi7z8gm (`quiz.html`)
+- 문제는 파일 안에 들어 있고, 풀이 기록(오답)은 열어 본 브라우저에만 저장됨
+- 결과 화면의 "틀린 번호"를 Claude에게 알려주면 `progress.json`에 기록하고 다음 회차를 만듦
+- 새 회차 추가: `bank.json`에 문제를 더하고 `quiz.html`의 `ROUNDS`에 회차를 추가한 뒤 재게시
