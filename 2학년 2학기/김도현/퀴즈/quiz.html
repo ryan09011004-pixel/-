@@ -1,0 +1,233 @@
+<title>항공법규 퀴즈</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* Layout: one narrow column, one question per screen, like a flight checklist card. */
+:root{
+  --bg:#eef2f4; --card:#ffffff; --fg:#14232b; --muted:#5d7079; --line:#d5dde1;
+  --accent:#0b5d8a; --accent-fg:#ffffff; --accent-soft:#dcecf5;
+  --good:#1c7c4d; --good-soft:#dff2e8; --bad:#b4372f; --bad-soft:#f9e1de;
+  --font:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1a20; --card:#17262e; --fg:#e6eef2; --muted:#92a6b0; --line:#2a3d47;
+  --accent:#5fb3e0; --accent-fg:#06222f; --accent-soft:#1c3a4b;
+  --good:#5cc790; --good-soft:#173a2a; --bad:#f08a80; --bad-soft:#40201d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1a20; --card:#17262e; --fg:#e6eef2; --muted:#92a6b0; --line:#2a3d47;
+  --accent:#5fb3e0; --accent-fg:#06222f; --accent-soft:#1c3a4b;
+  --good:#5cc790; --good-soft:#173a2a; --bad:#f08a80; --bad-soft:#40201d; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.6;
+  padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3,p{margin:0}
+h1{font-size:1.5rem;line-height:1.3;text-wrap:balance}
+.sub{color:var(--muted);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{background:var(--accent);color:var(--accent-fg);border:0;border-radius:8px;padding:11px 18px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.rounds{display:flex;flex-direction:column;gap:10px}
+.round{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.round>div{min-width:0}
+.pill{font-size:.8rem;border-radius:99px;padding:2px 10px;background:var(--accent-soft);color:var(--accent);font-weight:700}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:.85rem;flex-wrap:wrap}
+.q{font-size:1.15rem;font-weight:500;line-height:1.55;text-wrap:pretty}
+.choices{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.choice{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:12px 14px}
+.choice:hover:not(:disabled){border-color:var(--accent)}
+.choice .n{font-family:var(--mono);font-weight:600;color:var(--muted);flex:none}
+.choice span:last-child{min-width:0;overflow-wrap:anywhere}
+.choice.right{border-color:var(--good);background:var(--good-soft)}
+.choice.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.choice:disabled{cursor:default;color:var(--fg)}
+.expl{margin-top:14px;padding:12px 14px;border-radius:8px;background:var(--accent-soft);font-size:.95rem}
+.expl b{display:block;margin-bottom:2px}
+.score{font-size:3rem;font-weight:700;line-height:1;font-family:var(--mono)}
+.wl{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.wl .card{padding:14px}
+.wl .a{font-size:.9rem;margin-top:6px}
+.star{color:var(--bad);font-weight:700}
+.note{font-size:.85rem;color:var(--muted)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.link{background:none;border:0;color:var(--accent);padding:4px 0;font-weight:700}
+</style>
+<main id="app" aria-live="polite"><p class="sub">불러오는 중…</p></main>
+<script>
+(function(){
+const app=document.getElementById('app');
+const CIRC=['①','②','③','④'];
+let db=null, rounds=[{"id": "round01", "round": 1, "title": "1회차", "questions": [{"id": "Q001", "topic": "공항시설법 장애물 제한표면", "star": true, "question": "공항시설법 시행령상 장애물 제한표면(5가지)에 해당하지 않는 것은?", "choices": ["수평표면", "원추표면", "착륙복행표면", "이륙상승표면"], "answer": 4, "explanation": "5가지: 수평표면, 원추표면, 진입표면(내부진입), 전이표면(내부전이), 착륙복행표면."}, {"id": "Q002", "topic": "장애물 제한표면 수치", "star": false, "question": "전이표면은 기본표면 양측으로 몇 분의 1 경사도로, 외측 상방 몇 m 높이까지 확장된 표면인가?", "choices": ["1/5, 30m", "1/7, 45m", "1/20, 45m", "1/40, 60m"], "answer": 2, "explanation": "전이표면: 1/7 경사, 45m 높이까지."}, {"id": "Q003", "topic": "장애물 제한표면 수치", "star": false, "question": "수평표면의 범위로 옳은 것은?", "choices": ["반경 2km 이하 원형, 수직 상방 30m", "반경 4km 이하 타원형, 수직 상방 45m", "반경 4km 이하 원형, 수직 상방 60m", "반경 6km 이하 타원형, 수직 상방 45m"], "answer": 2, "explanation": "수평표면: 전이표면 외곽 반경 4km 이하 타원형, 착륙대 최고점에서 수직 상방 45m까지."}, {"id": "Q004", "topic": "장애물 제한표면 수치", "star": false, "question": "원추표면은 수평표면 외측경계선으로부터 외측 상방 몇 분의 1 경사도로 몇 m 범위 안에 설정되는가?", "choices": ["1/7, 450m", "1/20, 1,100m", "1/40, 1,100m", "1/50, 3,000m"], "answer": 2, "explanation": "원추표면: 1/20 경사, 1,100m 범위."}, {"id": "Q005", "topic": "장애물 제한표면 수치", "star": false, "question": "진입표면의 경사도로 옳은 것은?", "choices": ["활주로 끝에서 3,000m까지 1/40, 3,000~15,000m까지 1/50", "3,000m까지 1/50, 3,000~15,000m까지 1/40", "3,000m까지 1/20, 이후 1/40", "15,000m까지 1/7"], "answer": 2, "explanation": "진입표면: 3,000m까지 1/50, 3,000m~15,000m까지 1/40."}, {"id": "Q006", "topic": "ILS", "star": false, "question": "계기착륙시설(ILS)에서 활공각제공시설(GP, Glide Path)의 신호 정보로 옳은 것은?", "choices": ["90(좌)/150(우) Hz", "90(상)/150(하) Hz", "90(상)/150(좌) Hz", "150(상)/90(하) Hz"], "answer": 2, "explanation": "LLZ(방위각)=90(좌)/150(우)Hz, GP(활공각)=90(상)/150(하)Hz."}, {"id": "Q007", "topic": "항공정보통신시설", "star": true, "question": "항공정보통신시설 중 '항공고정통신시설'에 해당하지 않는 것은?", "choices": ["항공고정통신시스템(AFTN/MHS)", "항공관제정보교환시스템(AIDC)", "관제사·조종사간 데이터링크 통신시설(CPDLC)", "항공종합통신시스템(ATN)"], "answer": 3, "explanation": "고정통신: AFTN/MHS, AIDC, AMHS, ATN. CPDLC는 항공이동통신시설."}, {"id": "Q008", "topic": "공항시설법 저당권", "star": true, "question": "공항시설관리권에 저당권을 설정할 수 없는 '중요 공항시설'에 해당하지 않는 것은?", "choices": ["활주로·유도로·계류장·착륙대 등 이착륙시설", "항행안전시설", "기상관측시설", "여객터미널"], "answer": 4, "explanation": "5가지: 이착륙시설, 항행안전시설, 관제소·송수신소·통신소 등 통신시설, 기상관측시설, 경비보안시설."}, {"id": "Q009", "topic": "공항시설법 금지행위", "star": true, "question": "공항시설법 시행령 제50조에 따른 금지행위(5가지)에 해당하지 않는 것은?", "choices": ["노숙하는 행위", "폭언 또는 고성방가 등 소란을 피우는 행위", "광고물을 설치·부착하거나 배포하는 행위", "사진을 촬영하는 행위"], "answer": 4, "explanation": "노숙, 폭언·고성방가, 광고물 설치·부착·배포, 기부 요청·물품 배부·권유, 그 밖 항공안전 확보 행위."}, {"id": "Q010", "topic": "항공장애 표시등", "star": false, "question": "장애물 제한표면 밖의 지역에서 지표면이나 수면으로부터 높이 몇 m 이상 구조물을 설치하는 자는 항공장애 표시등 및 표지를 설치해야 하는가?(공항시설법 제36조 제2항)", "choices": ["30m", "45m", "60m", "150m"], "answer": 3, "explanation": "제36조 제2항: 높이 60m 이상."}, {"id": "Q011", "topic": "공역", "star": true, "question": "항공안전법 제78조에 따른 공역의 구분에 해당하지 않는 것은?", "choices": ["관제공역", "비관제공역", "통제공역", "위험공역"], "answer": 4, "explanation": "관제·비관제·통제·주의공역 4가지. 위험구역은 주의공역에 속함."}, {"id": "Q012", "topic": "공역", "star": false, "question": "다음 중 통제공역에 속하지 않는 구역은?", "choices": ["비행금지구역", "비행제한구역", "초경량비행장치 비행제한구역", "경계구역"], "answer": 4, "explanation": "경계구역은 주의공역(훈련·군작전·위험·경계구역)."}, {"id": "Q013", "topic": "SMS", "star": true, "question": "항공안전관리시스템(SMS) 승인 시 '국토교통부령으로 정하는 중요사항'에 해당하지 않는 것은?", "choices": ["안전목표에 관한 사항", "안전조직에 관한 사항", "안전평가에 관한 사항", "안전교육에 관한 사항"], "answer": 4, "explanation": "중요사항 4가지: 안전목표, 안전조직, 안전장애 등 보고체계, 안전평가."}, {"id": "Q014", "topic": "예항", "star": false, "question": "항공기가 활공기를 예항하는 경우 예항줄의 길이 기준은?", "choices": ["20m 이상 40m 이하", "30m 이상 60m 이하", "40m 이상 80m 이하", "50m 이상 100m 이하"], "answer": 3, "explanation": "예항줄 길이: 40m 이상 80m 이하. 줄 길이의 80% 고도 이상에서 이탈."}, {"id": "Q015", "topic": "시계비행 금지", "star": false, "question": "시계비행방식 항공기가 관제권 안 비행장에서 이륙·착륙·진입할 수 없는 기상 조건은?", "choices": ["운고 300m 미만 또는 시정 3km 미만", "운고 450m 미만 또는 지상시정 5km 미만", "운고 600m 미만 또는 시정 8km 미만", "운고 150m 미만 또는 시정 1.5km 미만"], "answer": 2, "explanation": "운고(Ceiling) 450m(1,500ft) 미만 또는 지상시정 5km 미만."}, {"id": "Q016", "topic": "특별시계비행", "star": true, "question": "특별시계비행허가를 받은 항공기의 비행 기준으로 옳지 않은 것은?", "choices": ["허가받은 관제권 안을 비행할 것", "구름을 피하여 비행할 것", "비행시정 1,500m 이상을 유지할 것", "모든 항공기는 야간에도 비행할 수 있다"], "answer": 4, "explanation": "계기비행 자격이 없거나 계기 미구비 항공기는 주간에만 비행(헬리콥터는 야간도 가능)."}, {"id": "Q017", "topic": "통행 우선순위", "star": true, "question": "같은 고도에서 교차·접근하는 항공기의 진로 양보에 대한 설명으로 옳은 것은?(시규 제166조)", "choices": ["기구류는 활공기에 진로를 양보한다", "활공기는 비행선에 진로를 양보한다", "활공기는 기구류에 진로를 양보한다", "활공기는 헬리콥터에 진로를 양보한다"], "answer": 3, "explanation": "비행기·헬기→비행선·활공기·기구류에 양보, 비행선→활공기·기구류, 활공기→기구류. 그 외는 우측에 보는 항공기가 양보."}, {"id": "Q018", "topic": "주류", "star": false, "question": "항공업무 정상 수행 불가 상태의 기준 중 혈중알코올농도 기준은?", "choices": ["0.01% 이상", "0.02% 이상", "0.03% 이상", "0.05% 이상"], "answer": 2, "explanation": "혈중알코올농도 0.02% 이상, 마약류·환각물질 사용."}, {"id": "Q019", "topic": "ELT", "star": false, "question": "비상위치지시용 무선표지설비(ELT)가 송신해야 하는 주파수는?", "choices": ["121.5MHz 및 243MHz", "121.5MHz 및 406MHz", "243MHz 및 406MHz", "118MHz 및 406MHz"], "answer": 2, "explanation": "121.5MHz 및 406MHz."}, {"id": "Q020", "topic": "객실승무원", "star": false, "question": "좌석 수가 130석인 여객기에 탑승시켜야 하는 객실승무원 수는?", "choices": ["2명", "3명", "4명", "5명"], "answer": 2, "explanation": "20~50석 1명, 51~100석 2명, 101~150석 3명, 151~200석 4명, 201석 이상 5명(50석 추가마다 1명)."}, {"id": "Q021", "topic": "긴급항공기", "star": false, "question": "긴급항공기를 사용할 수 있는 긴급한 업무(시규 제207조)에 해당하지 않는 것은?", "choices": ["재난·재해 등으로 인한 수색·구조", "응급환자를 위한 장기(臟器) 이송", "화재의 진화", "관광 목적의 항공촬영"], "answer": 4, "explanation": "6가지: 수색·구조, 응급환자 수송 등 구조·구급, 화재 진화, 화재 예방 감시, 장기 이송, 자연재해 긴급복구."}, {"id": "Q022", "topic": "긴급항공기", "star": false, "question": "긴급항공기 지정이 취소된 자는 취소처분을 받은 날부터 몇 년 이내에 재지정을 받을 수 없는가?", "choices": ["6개월", "1년", "2년", "3년"], "answer": 3, "explanation": "2년 이내 지정 불가."}, {"id": "Q023", "topic": "출발 전 확인", "star": true, "question": "시행규칙 제136조에 따라 기장이 출발 전 점검해야 하는 사항이 아닌 것은?", "choices": ["항공일지 및 정비 기록 점검", "항공기 외부 점검", "발동기 지상 시운전 점검", "객실 청소 상태 점검"], "answer": 4, "explanation": "점검: 항공일지·정비기록, 외부 점검, 발동기 지상 시운전, 그 밖 작동사항."}, {"id": "Q024", "topic": "항공일지", "star": false, "question": "항공기 소유자가 갖추어 두어야 하는 항공일지의 종류가 아닌 것은?", "choices": ["탑재용 항공일지", "지상 비치용 발동기 항공일지", "지상 비치용 프로펠러 항공일지", "지상 비치용 기체 항공일지"], "answer": 4, "explanation": "탑재용, 지상 비치용 발동기, 지상 비치용 프로펠러 항공일지."}, {"id": "Q025", "topic": "과징금", "star": false, "question": "운항 정지처분을 갈음하는 과징금의 상한으로 옳은 것은?", "choices": ["운송사업자 100억원 / 사용사업자 3억원", "운송사업자 50억원 / 사용사업자 3억원", "운송사업자 100억원 / 사용사업자 10억원", "운송사업자 10억원 / 사용사업자 1억원"], "answer": 1, "explanation": "항공운송사업자 100억원 이하(제92조), 항공기사용사업자 3억원 이하(제95조)."}, {"id": "Q026", "topic": "정비조직인증", "star": false, "question": "정비조직인증 취소 시 반드시 취소해야 하는 경우는?", "choices": ["안전관리시스템을 마련하지 않은 경우", "거짓이나 부정한 방법으로 인증을 받은 경우", "정당한 사유 없이 인증기준을 위반한 경우", "고의 또는 중과실로 항공기사고를 일으킨 경우"], "answer": 2, "explanation": "필수 취소: 거짓·부정 인증(제1호), 효력정지 기간 중 업무(제5호)."}, {"id": "Q027", "topic": "항공정보", "star": true, "question": "항공정보의 제공 방법에 해당하지 않는 것은?", "choices": ["항공정보간행물(AIP)", "항공고시보(NOTAM)", "항공정보회람(AIC)", "정기 기상보고(METAR)"], "answer": 4, "explanation": "AIP, NOTAM, AIC, 비행 전·후 정보."}, {"id": "Q028", "topic": "항공교통업무 목적", "star": true, "question": "항공교통업무의 목적(5가지)에 해당하지 않는 것은?", "choices": ["항공기 간의 충돌 방지", "항공교통흐름의 질서유지 및 촉진", "수색·구조 필요 항공기에 대한 관계기관 통보", "항공기 운임·요금의 징수"], "answer": 4, "explanation": "충돌 방지, 기동지역 내 항공기·장애물 충돌 방지, 흐름 질서유지, 조언·정보 제공, 수색·구조 통보."}, {"id": "Q029", "topic": "항공사업법 사업계획", "star": true, "question": "항공운송사업자가 사업계획대로 운항하지 않아도 되는 예외 사유에 해당하지 않는 것은?", "choices": ["기상악화", "예견하지 못한 정비", "천재지변", "경영상 수익성 악화"], "answer": 4, "explanation": "기상악화, 예견 못한 정비, 천재지변, 항공기 접속관계, 준하는 부득이한 사유."}, {"id": "Q030", "topic": "의무보고", "star": false, "question": "항공기사고 및 준사고 발생 시 의무보고 시기는?", "choices": ["즉시", "24시간 이내", "72시간 이내", "96시간 이내"], "answer": 1, "explanation": "사고·준사고: 즉시. 안전장애: 72시간(별표3 제5호는 96시간) 이내."}]}], attempts={}, loaded=true, loadNote='';
+let S=null; // quiz session
+let view='home';
+
+function h(tag,props,...kids){
+  const e=document.createElement(tag);
+  for(const k in (props||{})){
+    if(k==='class')e.className=props[k];
+    else if(k.startsWith('on'))e.addEventListener(k.slice(2),props[k]);
+    else if(props[k]!==false&&props[k]!=null)e.setAttribute(k,props[k]);
+  }
+  for(const c of kids.flat()){ if(c==null||c===false)continue; e.append(c.nodeType?c:document.createTextNode(String(c))); }
+  return e;
+}
+function clear(){app.replaceChildren();}
+function fmtDate(s){try{const d=new Date(s);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}catch(e){return '';}}
+
+/* ---------- Home ---------- */
+function renderHome(){
+  view='home'; clear();
+  app.append(h('div',{},h('h1',{},'항공법규 퀴즈'),h('p',{class:'sub'},'항공안전법 · 항공사업법 · 공항시설법 · 객관식'),h('p',{class:'note'},h('span',{class:'star'},'★ '),'번호로 4~5개씩 나열되는 조문 (출제 유력)')));
+  if(!db){ app.append(h('p',{class:'note'},'기록 저장을 쓸 수 없는 화면이에요. 문제는 풀 수 있어요.')); }
+  const outstanding=Object.values(attempts).reduce((n,a)=>n+((a&&a.wrongIds)?a.wrongIds.length:0),0);
+  if(!loaded){ app.append(h('p',{class:'sub'},loadNote||'문제를 불러오는 중…')); return; }
+  if(!rounds.length){
+    app.append(h('div',{class:'card'},h('p',{},'아직 문제가 없어요.'),h('p',{class:'sub'},'Claude에게 "퀴즈 만들어줘"라고 하면 회차가 여기에 추가돼요.')));
+    return;
+  }
+  if(outstanding){
+    app.append(h('div',{class:'card row',style:'justify-content:space-between'},
+      h('div',{},h('b',{},'복습할 오답 '+outstanding+'개'),h('p',{class:'note'},'모든 회차의 틀린 문제를 모아 다시 풀어요.')),
+      h('button',{class:'btn',onclick:()=>startWrongAll()},'오답만 풀기')));
+  }
+  const box=h('div',{class:'rounds'});
+  rounds.slice().sort((a,b)=>b.round-a.round).forEach(r=>{
+    const a=attempts[r.id];
+    const right=a?h('div',{class:'row'},
+        h('span',{class:'pill '+(a.wrongIds&&a.wrongIds.length?'bad':'good')},(a.total-(a.wrongIds?a.wrongIds.length:0))+' / '+a.total),
+        h('span',{class:'note'},fmtDate(a.finishedAt))):null;
+    box.append(h('div',{class:'card round'},
+      h('div',{},h('h3',{},r.title||('Round '+r.round+'회차')),h('p',{class:'note'},r.questions.length+'문항'),right),
+      h('button',{class:a?'btn ghost':'btn',onclick:()=>startRound(r)},a?'다시 풀기':'시작')));
+  });
+  app.append(box);
+}
+
+/* ---------- Quiz ---------- */
+function startRound(r){ S={mode:'round',roundId:r.id,title:r.title||('Round '+r.round+'회차'),qs:r.questions.map(q=>Object.assign({},q,{_round:r.id})),i:0,picked:null,answers:{},wrong:[]}; renderQ(); }
+function startWrongAll(){
+  const qs=[];
+  rounds.forEach(r=>{const a=attempts[r.id]; if(a&&a.wrongIds){r.questions.forEach(q=>{ if(a.wrongIds.includes(q.id))qs.push(Object.assign({},q,{_round:r.id})); });}});
+  if(!qs.length)return;
+  S={mode:'wrong',title:'오답 복습',qs,i:0,picked:null,answers:{},wrong:[]}; renderQ();
+}
+function renderQ(){
+  view='quiz'; clear();
+  const q=S.qs[S.i], total=S.qs.length, done=S.picked!=null;
+  app.append(h('div',{class:'top'},
+    h('button',{class:'link',onclick:()=>{ if(S.i===0&&!done||window._confirmExit){renderHome();} else {window._confirmExit=true; setTimeout(()=>window._confirmExit=false,3000); const b=document.getElementById('exitbtn'); if(b)b.textContent='한 번 더 누르면 나가요';} },id:'exitbtn'},'← 나가기'),
+    h('span',{class:'mono sub'},S.title)));
+  app.append(h('div',{},h('div',{class:'meta'},h('span',{class:'mono'},(S.i+1)+' / '+total),h('span',{},'맞힘 '+((S.i+(done?1:0))-S.wrong.length))),h('div',{class:'bar'},h('i',{style:'width:'+((S.i+(done?1:0))/total*100)+'%'}))));
+  const card=h('div',{class:'card'});
+  card.append(h('p',{class:'q'},q.star?h('span',{class:'star'},'★ '):null,q.question));
+  const list=h('div',{class:'choices'});
+  q.choices.forEach((c,k)=>{
+    const n=k+1;
+    const cls='choice'+(done?(n===q.answer?' right':(n===S.picked?' wrong':'')):'');
+    list.append(h('button',{class:cls,disabled:done,onclick:()=>pick(n)},h('span',{class:'n'},CIRC[k]),h('span',{},c)));
+  });
+  card.append(list);
+  if(done){
+    const ok=S.picked===q.answer;
+    card.append(h('div',{class:'expl'},h('b',{},ok?'정답':'오답 · 정답은 '+CIRC[q.answer-1]),q.explanation));
+  }
+  app.append(card);
+  if(done){
+    const last=S.i===total-1;
+    app.append(h('div',{class:'row'},h('button',{class:'btn',id:'nextbtn',onclick:next},last?'결과 보기':'다음 문제')));
+  } else app.append(h('p',{class:'note'},'키보드 1~4로 선택, Enter로 다음'));
+}
+function pick(n){
+  if(S.picked!=null)return;
+  const q=S.qs[S.i]; S.picked=n; S.answers[q.id]=n;
+  if(n!==q.answer)S.wrong.push(q);
+  renderQ(); const b=document.getElementById('nextbtn'); if(b)b.focus();
+}
+function next(){
+  if(S.i<S.qs.length-1){S.i++;S.picked=null;renderQ();window.scrollTo(0,0);}
+  else finish();
+}
+document.addEventListener('keydown',e=>{
+  if(view!=='quiz'||!S)return;
+  if(e.key>='1'&&e.key<='4'&&S.picked==null)pick(+e.key);
+  else if(e.key==='Enter'&&S.picked!=null&&document.activeElement.tagName!=='BUTTON')next();
+});
+
+/* ---------- Result + save ---------- */
+async function finish(){
+  view='result';
+  const total=S.qs.length, wrongN=S.wrong.length, ok=total-wrongN;
+  const res=S; let saveMsg='저장 중…';
+  draw();
+  function draw(){
+    clear();
+    app.append(h('div',{class:'top'},h('h1',{},'결과'),h('span',{class:'sub'},res.title)));
+    app.append(h('div',{class:'card'},
+      h('div',{class:'score'},ok+' / '+total),
+      h('p',{class:'sub'},wrongN?('틀린 문제 '+wrongN+'개'):'전부 맞혔어요'),
+      h('p',{class:'note',id:'savemsg'},saveMsg)));
+    const row=h('div',{class:'row'});
+    if(wrongN)row.append(h('button',{class:'btn',onclick:()=>{S={mode:'retry',title:res.title+' · 오답',qs:res.wrong.slice(),i:0,picked:null,answers:{},wrong:[],parent:res};renderQ();window.scrollTo(0,0);}},'틀린 문제 다시 풀기'));
+    row.append(h('button',{class:'btn ghost',onclick:renderHome},'처음으로'));
+    app.append(row);
+    if(wrongN){
+      const wl=h('div',{class:'wl'});
+      res.wrong.forEach(q=>{
+        wl.append(h('div',{class:'card'},
+          h('p',{},q.question),
+          h('p',{class:'a'},h('b',{},'내 답 '),CIRC[res.answers[q.id]-1]+' '+q.choices[res.answers[q.id]-1]),
+          h('p',{class:'a'},h('b',{style:'color:var(--good)'},'정답 '),CIRC[q.answer-1]+' '+q.choices[q.answer-1]),
+          h('p',{class:'note'},q.explanation)));
+      });
+      app.append(h('h3',{},'틀린 문제'),wl);
+    }
+    window.scrollTo(0,0);
+  }
+  try{ await save(res,wrongN); saveMsg='기록을 저장했어요.'; }catch(e){ saveMsg='기록을 저장하지 못했어요. 이 화면의 점수는 그대로 볼 수 있어요.'; }
+  const m=document.getElementById('savemsg'); if(m)m.textContent=saveMsg;
+}
+async function save(res,wrongN){
+  if(!db)throw new Error('no db');
+  const now=new Date().toISOString();
+  // group by source round so wrong ids stay attached to the right round
+  const byRound={};
+  res.qs.forEach(q=>{(byRound[q._round]=byRound[q._round]||{qs:[],wrong:[]}).qs.push(q);});
+  res.wrong.forEach(q=>byRound[q._round].wrong.push(q));
+  for(const rid of Object.keys(byRound)){
+    const g=byRound[rid], prev=attempts[rid]||{};
+    const r=rounds.find(x=>x.id===rid); const full=res.mode==='round';
+    const answered=new Set(g.qs.map(q=>q.id));
+    let wrongIds;
+    if(full){ wrongIds=g.wrong.map(q=>q.id); }
+    else { // retry/review: drop questions now answered right, keep the rest
+      const still=new Set(g.wrong.map(q=>q.id));
+      wrongIds=(prev.wrongIds||[]).filter(id=>!answered.has(id)||still.has(id));
+    }
+    const hist=(prev.history||[]).slice(-19); hist.push({at:now,mode:res.mode,total:g.qs.length,wrong:g.wrong.length});
+    await db.doc('attempts/'+rid).set({round:r?r.round:null,total:r?r.questions.length:g.qs.length,wrongIds,finishedAt:now,history:hist});
+  }
+}
+
+/* ---------- Data ---------- */
+async function boot(){
+  renderHome();
+  try{ db=await claude.use('db'); }catch(e){ db=null; }
+  if(!db){ renderHome(); return; }
+  db.collection('attempts').onSnapshot(snap=>{
+    attempts={}; snap.docs.forEach(d=>{attempts[d.id]=d.data();});
+    if(view==='home')renderHome();
+  },()=>{});
+}
+boot();
+})();
+</script>

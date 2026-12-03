@@ -1,0 +1,222 @@
+<title>항공기설계 퀴즈</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* Layout: one narrow column, one question per screen, like a flight checklist card. */
+:root{
+  --bg:#eef2f4; --card:#ffffff; --fg:#14232b; --muted:#5d7079; --line:#d5dde1;
+  --accent:#0b5d8a; --accent-fg:#ffffff; --accent-soft:#dcecf5;
+  --good:#1c7c4d; --good-soft:#dff2e8; --bad:#b4372f; --bad-soft:#f9e1de;
+  --font:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1a20; --card:#17262e; --fg:#e6eef2; --muted:#92a6b0; --line:#2a3d47;
+  --accent:#5fb3e0; --accent-fg:#06222f; --accent-soft:#1c3a4b;
+  --good:#5cc790; --good-soft:#173a2a; --bad:#f08a80; --bad-soft:#40201d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1a20; --card:#17262e; --fg:#e6eef2; --muted:#92a6b0; --line:#2a3d47;
+  --accent:#5fb3e0; --accent-fg:#06222f; --accent-soft:#1c3a4b;
+  --good:#5cc790; --good-soft:#173a2a; --bad:#f08a80; --bad-soft:#40201d; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.6;
+  padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3,p{margin:0}
+h1{font-size:1.5rem;line-height:1.3;text-wrap:balance}
+.sub{color:var(--muted);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{background:var(--accent);color:var(--accent-fg);border:0;border-radius:8px;padding:11px 18px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.rounds{display:flex;flex-direction:column;gap:10px}
+.round{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.round>div{min-width:0}
+.pill{font-size:.8rem;border-radius:99px;padding:2px 10px;background:var(--accent-soft);color:var(--accent);font-weight:700}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:.85rem;flex-wrap:wrap}
+.q{font-size:1.15rem;font-weight:500;line-height:1.55;text-wrap:pretty}
+.choices{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.choice{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:12px 14px}
+.choice:hover:not(:disabled){border-color:var(--accent)}
+.choice .n{font-family:var(--mono);font-weight:600;color:var(--muted);flex:none}
+.choice span:last-child{min-width:0;overflow-wrap:anywhere}
+.choice.right{border-color:var(--good);background:var(--good-soft)}
+.choice.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.choice:disabled{cursor:default;color:var(--fg)}
+.expl{margin-top:14px;padding:12px 14px;border-radius:8px;background:var(--accent-soft);font-size:.95rem}
+.expl b{display:block;margin-bottom:2px}
+.score{font-size:3rem;font-weight:700;line-height:1;font-family:var(--mono)}
+.wl{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.wl .card{padding:14px}
+.wl .a{font-size:.9rem;margin-top:6px}
+.star{color:var(--bad);font-weight:700}
+.note{font-size:.85rem;color:var(--muted)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.link{background:none;border:0;color:var(--accent);padding:4px 0;font-weight:700}
+</style>
+<main id="app" aria-live="polite"><p class="sub">불러오는 중…</p></main>
+<script>
+const ROUNDS=[{"id": "round01", "round": 1, "title": "1회차", "questions": [{"id": "Q001", "topic": "투상법", "page": "항공 p.4", "priority": 0, "question": "제3각법의 배치 순서로 옳은 것은?", "choices": ["물체 – 관찰자 – 투상면", "투상면 – 관찰자 – 물체", "관찰자 – 물체 – 투상면", "관찰자 – 투상면 – 물체"], "answer": 4, "explanation": "3각법: 관찰자–투상면–물체(필기: 국내). 1각법: 관찰자–물체–투상면(필기: 유럽)."}, {"id": "Q002", "topic": "투상법", "page": "항공 p.4", "priority": 0, "question": "항공기 제작·정비 도면이 ISO 규격을 따르는 경우 사용 사례가 있는 투상법은?", "choices": ["투상법 없이 입체도만 사용", "제1각법", "제2각법", "제3각법"], "answer": 2, "explanation": "ISO 규격을 따르는 경우 1각법을 사용하는 사례가 있음(필기: 1각법=유럽, 3각법=국내)."}, {"id": "Q003", "topic": "도면 취급", "page": "항공 p.6", "priority": 1, "question": "도면 취급에 대한 설명으로 옳은 것은?", "choices": ["정비사 판단으로 필요한 내용은 즉시 도면에 써 넣는다", "연필로 쓰면 자유롭게 기입해도 된다", "사용한 도면은 펼친 채로 보관한다", "도면에 주석을 달거나 변경하려면 인가자의 허락을 얻고 서명과 날짜를 기록한다"], "answer": 4, "explanation": "도면에는 원칙적으로 글씨·기호를 쓰지 않는다. 필요 시 인가자 허락 → 주석/변경 + 서명·날짜. 사용 후 원래 접었던 대로 접어 제자리에."}, {"id": "Q004", "topic": "도면의 종류", "page": "항공 p.6", "priority": 1, "question": "설계 초기 단계에서 제품의 형상·크기·구조·배치를 검토하기 위해 작성하며 치수·제작 정보는 제한적으로 표시하는 도면은?", "choices": ["제작도", "계획도", "설치도", "설명도"], "answer": 2, "explanation": "계획도(예: 항공기 형상도 정면/측면/평면도). 제작도는 제작·조립에 필요한 모든 정보, 설명도는 교육·매뉴얼용."}, {"id": "Q005", "topic": "도면의 종류", "page": "항공 p.6", "priority": 1, "question": "제작도(Manufacturing Drawing)의 예로 알맞은 것은?", "choices": ["정비 매뉴얼 구조 설명도", "항공기 형상도", "폭발도(Exploded View)", "스파 제작도"], "answer": 4, "explanation": "제작도 예: 주익 리브 부품도, 스파 제작도. 형상도는 계획도, 매뉴얼 설명도·폭발도는 설명도."}, {"id": "Q006", "topic": "단면도", "page": "항공 p.10", "priority": 1, "question": "물체를 절단한 단면을 90° 회전시켜 원래의 투상도 위에 겹쳐 그리는 단면도는?", "choices": ["분리단면", "회전단면", "반단면", "전단면"], "answer": 2, "explanation": "회전단면: 바퀴 살(spoke) 같은 구조에서 단면 모양을 회전시켜 외형상에 직접 그림. 분리단면은 외형 옆으로 분리해 작도."}, {"id": "Q007", "topic": "표제란", "page": "항공 p.11", "priority": 0, "question": "표제란의 기재 내용으로 보기 어려운 것은?", "choices": ["부품의 가공 공정 순서", "도면번호", "척도", "제도 날짜"], "answer": 1, "explanation": "표제란 6가지: 도면번호, 부품/조립품 명칭, 척도(필기: 축적→척도), 제도 날짜, 회사명, 제도자·확인자·인가자 이름."}, {"id": "Q008", "topic": "번호체계", "page": "항공 p.12", "priority": 1, "question": "상세도가 두 장 이상일 때 40267-1, 40267-2처럼 구분하는 번호는?", "choices": ["스테이션 번호", "참조번호", "대시번호", "구역번호"], "answer": 3, "explanation": "대시번호로 구분. 참조번호는 표제란에서 다른 도면 숫자를 참조(예: A-2050 도면을 참고하라)."}, {"id": "Q009", "topic": "번호체계", "page": "항공 p.12", "priority": 1, "question": "470204-1 (LH)라고 표기된 부품의 반대쪽(오른쪽) 부품 번호 표기는?", "choices": ["470204-3 (RH)", "470204-1 (RH)", "470204-2 (RH)", "번호 없이 도면에만 표시"], "answer": 3, "explanation": "왼쪽/오른쪽 부품 구분에 대시번호 사용. 보통 왼쪽 부품만 도면에 그리고 오른쪽 부품은 표제란에만 표시."}, {"id": "Q010", "topic": "도면 크기", "page": "항공 p.13", "priority": 0, "question": "KS/ISO 도면 체계(KS B ISO 5457)에서 A3의 크기(mm)는?", "choices": ["420 × 594", "594 × 841", "210 × 297", "297 × 420"], "answer": 4, "explanation": "A2 420×594, A3 297×420, A4 210×297. 짧은 변 : 긴 변 = 1 : √2."}, {"id": "Q011", "topic": "표준 기관", "page": "항공 p.14", "priority": 1, "question": "항공기 설계·재료(SAE-AMS)에 주로 사용되는 표준 기관은?", "choices": ["SAE", "ASME", "AISI", "ASTM"], "answer": 1, "explanation": "SAE=자동차공학회(항공기 설계·재료). ASME=압력용기·보일러, ASTM=금속재료·시험, AISI=철강 강종, MIL-STD=군용기."}, {"id": "Q012", "topic": "개정란", "page": "항공 p.15", "priority": 1, "question": "개정란(Revision Block)에 기재하는 항목이 아닌 것은?", "choices": ["개정날짜", "개정시킨 제도사 이름", "도면의 척도", "개정 인가자"], "answer": 3, "explanation": "개정란: 식별기호(문자/숫자), 개정날짜, 개정 내역, 개정 인가자, 제도사 이름. 척도는 표제란 항목."}, {"id": "Q013", "topic": "스테이션 번호", "page": "항공 p.16", "priority": 1, "question": "FS 185.0이 의미하는 것으로 옳은 것은?", "choices": ["수직 기준선 위 185인치", "기준선으로부터 185mm 떨어진 날개 위치", "기준선으로부터 185인치 떨어진 동체 위치", "중심선에서 오른쪽으로 185인치"], "answer": 3, "explanation": "Fuselage Station: 동체 기준선(datum)으로부터의 거리. 좌우는 BL, 수직은 WL."}, {"id": "Q014", "topic": "스테이션 번호", "page": "항공 p.16", "priority": 1, "question": "비행기에서 수직 위치를 표시할 때 기준으로 하는 선은?", "choices": ["동체 스테이션(FS)", "워터 라인(Water Line)", "버톡 라인(Buttock Line)", "기준선(Datum)만 사용"], "answer": 2, "explanation": "수직 위치=WL, 세로축(중심선) 기준 좌우 위치=BL(RBL/LBL), 앞뒤=FS."}, {"id": "Q015", "topic": "허용공차", "page": "항공 p.18", "priority": 0, "question": "기준 치수 0.225에 +0.0025, −0.0005로 표기된 경우 허용공차는?", "choices": ["0.0030", "0.0050", "0.0020", "0.2275"], "answer": 1, "explanation": "최대허용치수 0.2275, 최소허용치수 0.2245 → 허용공차 = 0.0025 + 0.0005 = 0.0030."}, {"id": "Q016", "topic": "허용공차", "page": "항공 p.18", "priority": 0, "question": "0.224 ± 0.0025로 표기된 치수의 허용공차는?", "choices": ["0.2265", "0.0030", "0.0050", "0.0025"], "answer": 3, "explanation": "더하고 빼는 허용오차가 같으면 ±로 표기하며 이때 허용공차는 0.0025×2 = 0.0050."}, {"id": "Q017", "topic": "척도", "page": "항공 p.19", "priority": 0, "question": "축척 1:2로 그린 도면에서 실제 길이 100 mm 부분에 기입해야 하는 치수는?", "choices": ["25", "50", "100", "200"], "answer": 3, "explanation": "척도가 달라도 기입 치수는 실제 치수 그대로. 그림 크기만 실제의 1/2. 배척(2:1, 3:1…)은 크게, 축척(1:2…)은 작게."}, {"id": "Q018", "topic": "선의 종류", "page": "항공 p.28", "priority": 1, "question": "가상선(Phantom Line)의 선 종류는?", "choices": ["굵은 1점쇄선", "가는 점선", "가는 1점쇄선", "가는 2점쇄선"], "answer": 4, "explanation": "중심선=가는 1점쇄선, 기준선=굵은 1점쇄선, 숨은선=가는 점선, 외형선=굵은 실선, 가상선=가는 2점쇄선."}, {"id": "Q019", "topic": "Circle", "page": "교재 p.92", "priority": 2, "question": "Circle 명령에서 Ttr(tan tan radius) 옵션을 쓸 때 필요한 입력은?", "choices": ["원 위의 세 점", "접하는 두 객체와 반지름 값", "중심점과 지름 값", "지름의 양 끝점"], "answer": 2, "explanation": "ttr → 첫 번째 접하는 객체 → 두 번째 접하는 객체 → 반지름. 3P=세 점, 2P=지름 양 끝점."}, {"id": "Q020", "topic": "Circle", "page": "교재 p.89", "priority": 2, "question": "Circle 명령에서 반지름 대신 지름 값을 입력하려면 반지름 입력 단계에서 어떤 옵션을 선택하는가?", "choices": ["2p", "c (Center)", "d (Diameter)", "r (Radius)"], "answer": 3, "explanation": "Specify radius of circle or [Diameter] 단계에서 d 입력 후 지름 값(예: 50)."}, {"id": "Q021", "topic": "Line", "page": "교재 p.91", "priority": 2, "question": "Line 명령에서 @80<0 입력의 의미는?", "choices": ["길이 80, 방향 90°(위쪽)인 선", "절대좌표 (80,0)까지의 선", "길이 0, 방향 80°인 선", "현재 점에서 길이 80, 방향 0°(오른쪽)인 선"], "answer": 4, "explanation": "상대 극좌표 @길이<각도. 0°=오른쪽(+X), 90°=위, 180°=왼쪽, 270°=아래."}, {"id": "Q022", "topic": "Line", "page": "교재 p.92", "priority": 2, "question": "Line 명령에서 @10<270을 입력하면 선은 어느 방향으로 그려지는가?", "choices": ["왼쪽 (−X 방향)", "아래쪽 (−Y 방향)", "오른쪽 (+X 방향)", "위쪽 (+Y 방향)"], "answer": 2, "explanation": "각도는 반시계 방향으로 증가: 0° 오른쪽, 90° 위, 180° 왼쪽, 270° 아래."}, {"id": "Q023", "topic": "Line", "page": "교재 p.92", "priority": 2, "question": "Line 명령에서 마지막 선을 시작점까지 이어 도형을 닫고 명령을 종료하는 옵션은?", "choices": ["c (Close)", "d (Diameter)", "e (End)", "u (Undo)"], "answer": 1, "explanation": "[Close/Undo] 에서 c 입력으로 닫기 후 종료. Undo는 직전 선 취소. Spacebar(Enter)로도 종료."}, {"id": "Q024", "topic": "Osnap", "page": "교재 p.87", "priority": 2, "question": "정사각형에 대각선을 그린 뒤 두 대각선의 교차점을 원의 중심으로 선택할 때 사용한 객체 스냅 입력은?", "choices": ["end of (Endpoint)", "tan to (Tangent)", "mid of (Midpoint)", "int of (Intersection)"], "answer": 4, "explanation": "교차점=int, 끝점=end, 중간점=mid, 원 중심=cen, 접점=tan."}, {"id": "Q025", "topic": "Osnap", "page": "교재 p.96", "priority": 2, "question": "원 안에 마름모를 그릴 때 원의 상·하·좌·우 점을 잡는 Osnap 옵션은?", "choices": ["Midpoint (중간점)", "Tangent (접점)", "Quadrant (사분점)", "Center (중심)"], "answer": 3, "explanation": "마름모의 사각형은 중심선을 그린 후 교차점을 선택하거나 Osnap의 Quadrant(원의 사분점)를 이용."}, {"id": "Q026", "topic": "Arc", "page": "교재 p.114", "priority": 2, "question": "시작점·끝점·반지름을 알 때 Arc 명령의 올바른 입력 순서는?", "choices": ["시작점 → a → 각도 → e → 끝점", "시작점 → c → 중심점 → r → 반지름 값", "시작점 → l → 현의 길이 → r → 반지름 값", "시작점 → e → 끝점 → r → 반지름 값"], "answer": 4, "explanation": "arc → start(end of P1) → e → end(end of P2) → r → 40 (예제)."}, {"id": "Q027", "topic": "Arc", "page": "교재 p.113", "priority": 2, "question": "Arc를 반지름 값으로 작성할 때 주의사항으로 옳은 것은?", "choices": ["항상 시계 방향으로 작성해야 한다", "시계 방향으로 입력하면 반대 방향으로 작성되므로 반시계 방향으로 작성해야 한다", "방향과 무관하게 같은 호가 만들어진다", "반지름은 음수로만 입력해야 한다"], "answer": 2, "explanation": "시작점→끝점을 반시계(CCW) 방향으로 잡아야 의도한 호가 나옴."}, {"id": "Q028", "topic": "Arc", "page": "교재 p.118", "priority": 2, "question": "Arc 명령에서 Angle(내각) 옵션에 음수 각도를 입력하면?", "choices": ["반대 방향으로 큰 호가 작성된다", "각도의 절댓값과 같은 호가 만들어진다", "호가 시계 방향 작은 호로 만들어진다", "오류가 발생한다"], "answer": 1, "explanation": "Angle 방식도 반시계 방향으로 작성. 음수를 넣으면 반대 방향으로 큰 호가 생성됨."}, {"id": "Q029", "topic": "Arc", "page": "교재 p.116", "priority": 2, "question": "Arc의 Length 옵션에 입력하는 '현의 길이'는 무엇을 뜻하는가?", "choices": ["호의 반지름", "호의 양 끝점을 잇는 직선 길이", "호의 곡선 길이", "호의 내각"], "answer": 2, "explanation": "chord length = 호의 양끝 직선 길이. 예제: l → 140."}, {"id": "Q030", "topic": "도면 표기", "page": "교재 p.98", "priority": 2, "question": "도면 표기 '4-R5'의 의미는?", "choices": ["반지름 5인 동일한 원 4개", "지름 5인 원 4개", "반지름 4, 개수 5", "5개의 반지름 4 원"], "answer": 1, "explanation": "앞 숫자=개수, R=반지름 값. 지름은 ø, 정사각형은 □."}]}];
+(function(){
+const app=document.getElementById('app');
+const CIRC=['①','②','③','④'];
+const KEY='park-airdesign-quiz-v1';
+let attempts={}, S=null, view='home';
+try{ attempts=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ attempts={}; }
+function persist(){ try{ localStorage.setItem(KEY,JSON.stringify(attempts)); return true; }catch(e){ return false; } }
+
+function h(tag,props,...kids){
+  const e=document.createElement(tag);
+  for(const k in (props||{})){
+    if(k==='class')e.className=props[k];
+    else if(k.startsWith('on'))e.addEventListener(k.slice(2),props[k]);
+    else if(props[k]!==false&&props[k]!=null)e.setAttribute(k,props[k]);
+  }
+  for(const c of kids.flat()){ if(c==null||c===false)continue; e.append(c.nodeType?c:document.createTextNode(String(c))); }
+  return e;
+}
+function clear(){app.replaceChildren();}
+function fmtDate(s){try{const d=new Date(s);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}catch(e){return '';}}
+function numbered(r){ return r.questions.map((q,i)=>Object.assign({},q,{_round:r.id,_no:i+1})); }
+function isCad(q){ return q.priority>=2; }
+
+/* ---------- Home ---------- */
+function renderHome(){
+  view='home'; clear();
+  app.append(h('div',{},h('h1',{},'항공기설계 퀴즈'),h('p',{class:'sub'},'박상욱 · 항공기 도면(빨간 테두리) + CAD 명령어 · 객관식')));
+  let outstanding=0; ROUNDS.forEach(r=>{const a=attempts[r.id]; if(a&&a.wrongIds)outstanding+=a.wrongIds.length;});
+  if(outstanding){
+    app.append(h('div',{class:'card row',style:'justify-content:space-between'},
+      h('div',{},h('b',{},'복습할 오답 '+outstanding+'개'),h('p',{class:'note'},'모든 회차의 틀린 문제를 모아 다시 풀어요.')),
+      h('button',{class:'btn',onclick:startWrongAll},'오답만 풀기')));
+  }
+  const box=h('div',{class:'rounds'});
+  ROUNDS.slice().sort((a,b)=>b.round-a.round).forEach(r=>{
+    const a=attempts[r.id];
+    const qs=numbered(r), nT=qs.filter(q=>!isCad(q)).length, nC=qs.length-nT;
+    const status=a&&a.finishedAt?h('div',{class:'row'},
+      h('span',{class:'pill '+(a.wrongIds&&a.wrongIds.length?'bad':'good')},(a.total-(a.wrongIds?a.wrongIds.length:0))+' / '+a.total),
+      h('span',{class:'note'},fmtDate(a.finishedAt))):null;
+    box.append(h('div',{class:'card'},
+      h('div',{class:'round'},
+        h('div',{},h('h3',{},r.title),h('p',{class:'note'},qs.length+'문항 · 이론 '+nT+' + CAD '+nC),status),
+        h('button',{class:a&&a.finishedAt?'btn ghost':'btn',onclick:()=>startRound(r,'all')},a&&a.finishedAt?'다시 풀기':'시작')),
+      h('div',{class:'row',style:'margin-top:12px'},
+        h('button',{class:'btn ghost',onclick:()=>startRound(r,'theory')},'이론만 '+nT),
+        h('button',{class:'btn ghost',onclick:()=>startRound(r,'cad')},'CAD만 '+nC))));
+  });
+  app.append(box);
+  app.append(h('p',{class:'note'},'기록은 이 브라우저에만 저장돼요. 다음 회차를 만들 땐 결과 화면의 "틀린 번호"를 Claude에게 알려 주세요.'));
+}
+
+/* ---------- Quiz ---------- */
+function startRound(r,part){
+  let qs=numbered(r), label=r.title;
+  if(part==='theory'){qs=qs.filter(q=>!isCad(q));label+=' · 이론';}
+  if(part==='cad'){qs=qs.filter(isCad);label+=' · CAD';}
+  S={mode:part==='all'?'round':'part',roundId:r.id,title:label,qs,i:0,picked:null,answers:{},wrong:[]}; renderQ(); window.scrollTo(0,0);
+}
+function startWrongAll(){
+  const qs=[];
+  ROUNDS.forEach(r=>{const a=attempts[r.id]; if(a&&a.wrongIds){numbered(r).forEach(q=>{ if(a.wrongIds.includes(q.id))qs.push(q); });}});
+  if(!qs.length)return;
+  S={mode:'wrong',title:'오답 복습',qs,i:0,picked:null,answers:{},wrong:[]}; renderQ(); window.scrollTo(0,0);
+}
+function renderQ(){
+  view='quiz'; clear();
+  const q=S.qs[S.i], total=S.qs.length, done=S.picked!=null;
+  app.append(h('div',{class:'top'},
+    h('button',{class:'link',id:'exitbtn',onclick:()=>{ if(window._confirmExit){renderHome();} else {window._confirmExit=true; setTimeout(()=>window._confirmExit=false,3000); const b=document.getElementById('exitbtn'); if(b)b.textContent='한 번 더 누르면 나가요';} }},'← 나가기'),
+    h('span',{class:'mono sub'},S.title)));
+  app.append(h('div',{},h('div',{class:'meta'},h('span',{class:'mono'},(S.i+1)+' / '+total),h('span',{},'맞힘 '+((S.i+(done?1:0))-S.wrong.length))),h('div',{class:'bar'},h('i',{style:'width:'+((S.i+(done?1:0))/total*100)+'%'}))));
+  const card=h('div',{class:'card'});
+  card.append(h('p',{class:'q'},h('span',{class:'mono note'},q._no+'번 '),q.priority===0?h('span',{class:'star'},'★ '):null,q.question));
+  const list=h('div',{class:'choices'});
+  q.choices.forEach((c,k)=>{
+    const n=k+1;
+    const cls='choice'+(done?(n===q.answer?' right':(n===S.picked?' wrong':'')):'');
+    list.append(h('button',{class:cls,disabled:done,onclick:()=>pick(n)},h('span',{class:'n'},CIRC[k]),h('span',{},c)));
+  });
+  card.append(list);
+  if(done){
+    const ok=S.picked===q.answer;
+    card.append(h('div',{class:'expl'},h('b',{},ok?'정답':'오답 · 정답은 '+CIRC[q.answer-1]),q.explanation,h('div',{class:'note',style:'margin-top:6px'},'출처: '+q.page)));
+  }
+  app.append(card);
+  if(done){
+    const last=S.i===total-1;
+    app.append(h('div',{class:'row'},h('button',{class:'btn',id:'nextbtn',onclick:next},last?'결과 보기':'다음 문제')));
+  } else app.append(h('p',{class:'note'},'키보드 1~4로 선택, Enter로 다음'));
+}
+function pick(n){
+  if(S.picked!=null)return;
+  const q=S.qs[S.i]; S.picked=n; S.answers[q.id]=n;
+  if(n!==q.answer)S.wrong.push(q);
+  renderQ(); const b=document.getElementById('nextbtn'); if(b)b.focus();
+}
+function next(){
+  if(S.i<S.qs.length-1){S.i++;S.picked=null;renderQ();window.scrollTo(0,0);}
+  else finish();
+}
+document.addEventListener('keydown',e=>{
+  if(view!=='quiz'||!S)return;
+  if(e.key>='1'&&e.key<='4'&&S.picked==null)pick(+e.key);
+  else if(e.key==='Enter'&&S.picked!=null&&document.activeElement.tagName!=='BUTTON')next();
+});
+
+/* ---------- Result ---------- */
+function save(res){
+  const now=new Date().toISOString(), wrongSet=new Set(res.wrong.map(q=>q.id));
+  const byRound={};
+  res.qs.forEach(q=>{(byRound[q._round]=byRound[q._round]||[]).push(q);});
+  Object.keys(byRound).forEach(rid=>{
+    const prev=attempts[rid]||{}, r=ROUNDS.find(x=>x.id===rid);
+    let ids=new Set(prev.wrongIds||[]);
+    byRound[rid].forEach(q=>{ if(wrongSet.has(q.id))ids.add(q.id); else ids.delete(q.id); });
+    const next={wrongIds:Array.from(ids),total:r.questions.length,finishedAt:prev.finishedAt||null};
+    if(res.mode==='round'){ next.finishedAt=now; }
+    attempts[rid]=next;
+  });
+  return persist();
+}
+function finish(){
+  view='result';
+  const res=S, total=res.qs.length, wrongN=res.wrong.length, ok=total-wrongN;
+  const saved=save(res);
+  clear();
+  app.append(h('div',{class:'top'},h('h1',{},'결과'),h('span',{class:'sub'},res.title)));
+  const nums=res.wrong.slice().sort((a,b)=>a._no-b._no).map(q=>q._no).join(', ');
+  app.append(h('div',{class:'card'},
+    h('div',{class:'score'},ok+' / '+total),
+    h('p',{class:'sub'},wrongN?('틀린 문제 '+wrongN+'개'):'전부 맞혔어요'),
+    wrongN?h('p',{style:'margin-top:8px'},h('b',{},'틀린 번호 '),h('span',{class:'mono',id:'nums'},nums)):null,
+    h('p',{class:'note'},saved?'기록을 이 브라우저에 저장했어요.':'기록을 저장하지 못했어요. 점수는 이 화면에서 볼 수 있어요.')));
+  const row=h('div',{class:'row'});
+  if(wrongN)row.append(h('button',{class:'btn',onclick:()=>{S={mode:'retry',title:res.title+' · 오답',qs:res.wrong.slice(),i:0,picked:null,answers:{},wrong:[]};renderQ();window.scrollTo(0,0);}},'틀린 문제 다시 풀기'));
+  row.append(h('button',{class:'btn ghost',onclick:renderHome},'처음으로'));
+  app.append(row);
+  if(wrongN){
+    const wl=h('div',{class:'wl'});
+    res.wrong.forEach(q=>{
+      wl.append(h('div',{class:'card'},
+        h('p',{},h('span',{class:'mono note'},q._no+'번 '),q.question),
+        h('p',{class:'a'},h('b',{},'내 답 '),CIRC[res.answers[q.id]-1]+' '+q.choices[res.answers[q.id]-1]),
+        h('p',{class:'a'},h('b',{style:'color:var(--good)'},'정답 '),CIRC[q.answer-1]+' '+q.choices[q.answer-1]),
+        h('p',{class:'note'},q.explanation)));
+    });
+    app.append(h('h3',{},'틀린 문제'),wl);
+  }
+  window.scrollTo(0,0);
+}
+renderHome();
+})();
+
+</script>
