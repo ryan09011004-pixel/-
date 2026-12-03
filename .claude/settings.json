@@ -9,5 +9,10 @@
     "claude-mem@thedotmack": true,
     "claude-hud@claude-hud": true,
     "ecc@ecc": true
+  },
+  "autoCompactEnabled": true,
+  "precomputeCompactionEnabled": true,
+  "env": {
+    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "85"
   }
 }
