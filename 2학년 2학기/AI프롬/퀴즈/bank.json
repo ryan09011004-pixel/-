@@ -1,0 +1,486 @@
+{
+ "subject": "AI프롬프트활용능력과 문해력",
+ "source": "시험범위 PDF 합본(243쪽, 2·3·5·6·8~14주차) · page=합본 쪽수",
+ "questions": [
+  {
+   "id": "Q001",
+   "topic": "철학: 마음과 계산",
+   "week": "2주차",
+   "page": 9,
+   "priority": 2,
+   "question": "존 설의 '중국어 방 논증'이 보여 주려는 핵심 주장은?",
+   "choices": [
+    "뇌는 하드웨어, 마음은 소프트웨어일 뿐이다",
+    "계산(구문론)만으로는 '의미'를 이해할 수 없다",
+    "인간의 통찰은 알고리즘의 한계를 초월한다",
+    "대화가 가능하면 생각하는 것이다"
+   ],
+   "answer": 2,
+   "explanation": "방 안의 사람은 규칙서(Syntax)에 따라 기호를 맞출 뿐 중국어를 이해하지 못한다. 그래서 AI는 프롬프트의 '형태'를 조합할 뿐 '의미'를 느끼지 못한다. (튜링=테스트 / 퍼트남=계산·기능주의 / 괴델=불완전성 정리와 구별)"
+  },
+  {
+   "id": "Q002",
+   "topic": "Transformer",
+   "week": "2주차",
+   "page": 27,
+   "priority": 2,
+   "question": "'민수는 철수에게 노트북을 빌려주었다. 그는 다음 날 돌려받았다.'에서 '그는'이 철수임을 파악하게 해 주는 Transformer의 핵심 메커니즘은?",
+   "choices": [
+    "Self-Attention (문장 속 모든 토큰 사이의 관계 계산)",
+    "토큰화 (문장을 글자 단위로 쪼개기)",
+    "Parameter 수 늘리기",
+    "RNN식 순차 계산 (앞에서부터 한 단어씩)"
+   ],
+   "answer": 1,
+   "explanation": "Transformer는 앞에서부터 읽는 것이 아니라 문장 속 모든 단어(토큰) 사이의 관계를 계산한다. Attention = 어떤 정보에 더 주목해야 하는지를 계산하는 메커니즘."
+  },
+  {
+   "id": "Q003",
+   "topic": "AI 70년 역사",
+   "week": "2주차",
+   "page": 22,
+   "priority": 1,
+   "question": "AI 70년의 역사 5단계를 순서대로 바르게 나열한 것은?",
+   "choices": [
+    "Machine Learning → Rule-based AI → Deep Learning → Agentic AI → Generative AI",
+    "Rule-based AI → Machine Learning → Generative AI → Deep Learning → Agentic AI",
+    "Rule-based AI → Deep Learning → Machine Learning → Generative AI → Agentic AI",
+    "Rule-based AI → Machine Learning → Deep Learning → Generative AI → Agentic AI"
+   ],
+   "answer": 4,
+   "explanation": "1950s~80s 규칙 기반 → 1990s~2011 머신러닝 → 2012~2021 딥러닝(AlexNet·AlphaGo·Transformer) → 2022~2024 생성형 AI(ChatGPT) → 2025~2026 에이전틱 AI. 'AI의 역사는 답을 맞히는 기계에서 일을 수행하는 시스템으로의 진화'."
+  },
+  {
+   "id": "Q004",
+   "topic": "LLM 학습 단계",
+   "week": "2주차",
+   "page": 33,
+   "priority": 1,
+   "question": "LLM이 'A 답변 vs B 답변' 중 인간이 더 선호하는 응답을 학습하도록 만드는 단계는?",
+   "choices": [
+    "Reasoning Post-training (수학·코딩 추론)",
+    "Supervised Fine-Tuning (질문↔좋은 답변)",
+    "Preference / Human Feedback (RLHF)",
+    "Pre-training (다음 Token 예측)"
+   ],
+   "answer": 3,
+   "explanation": "순서: Pre-training → SFT → Preference/Human Feedback → Reasoning Post-training → Agent & Alignment Training. 결과: Chat / Reasoning / Multimodal / Agent."
+  },
+  {
+   "id": "Q005",
+   "topic": "Prompt 기본",
+   "week": "2주차",
+   "page": 39,
+   "priority": 1,
+   "question": "Prompt의 4요소로 제시된 것이 아닌 것은?",
+   "choices": [
+    "Instruction (무엇을 할 것인가)",
+    "Temperature (표현의 다양성)",
+    "Context (어떤 상황인가)",
+    "Output Format (결과를 어떤 형태로 낼 것인가)"
+   ],
+   "answer": 2,
+   "explanation": "4요소는 Instruction·Context·Input·Output Format. 'Prompt는 단순한 질문이 아니라 인간의 의도를 AI가 실행 가능한 형태로 표현한 명세(specification)' → 좋은 Prompt는 좋은 질문이 아니라 좋은 업무 명세에 가깝다."
+  },
+  {
+   "id": "Q006",
+   "topic": "Prompt Engineer 직업?",
+   "week": "2주차",
+   "page": 42,
+   "priority": 2,
+   "question": "2025년 LinkedIn 채용공고 20,662건 중 'Prompt Engineer'는 72건(0.5% 미만)이었다. 이 자료가 뒷받침하는 결론은?",
+   "choices": [
+    "Prompt 활용능력은 더 이상 필요 없다",
+    "Prompt Engineer는 앞으로 최고 연봉 직업이 된다",
+    "AI 관련 채용공고는 줄고 있다",
+    "AI 프롬프트 활용능력은 새로운 전공 하나가 아니라 기존 전공을 증폭시키는 공통역량이다"
+   ],
+   "answer": 4,
+   "explanation": "독립 직업명은 희소하지만 AI 활용 역량은 거의 모든 직무의 공통역량으로 확산 중. OLD: Prompt Engineer → NOW: 거의 모든 직무 + AI. (WEF Future of Jobs 2025: AI·데이터 직군은 가장 빠르게 성장하는 직업군)"
+  },
+  {
+   "id": "Q007",
+   "topic": "Context Engineering",
+   "week": "5주차",
+   "page": 50,
+   "priority": 2,
+   "question": "5주차 ISSUE 1 '프롬프트 엔지니어링 → 컨텍스트 엔지니어링'의 핵심 문장은?",
+   "choices": [
+    "AI 사용자는 가장 많이 입력하는 사람이 아니라 필요한 정보를 필요한 순간에 보여주는 사람이다",
+    "AI 사용자는 정답을 한 번에 얻는 사람이다",
+    "AI 사용자는 가장 긴 프롬프트를 쓰는 사람이다",
+    "AI 사용자는 가장 비싼 모델을 고르는 사람이다"
+   ],
+   "answer": 1,
+   "explanation": "2023 Prompt Engineering(어떤 문장을 쓸까?)에서 2026 Context Engineering(AI가 무엇을 보고 일하게 할까?)으로. 이제는 '어떻게 말할까?'보다 'AI가 무엇을 보게 할까?'."
+  },
+  {
+   "id": "Q008",
+   "topic": "Context 품질",
+   "week": "5주차",
+   "page": 51,
+   "priority": 2,
+   "question": "Context 품질(CONTEXT QUALITY)을 나타낸 식으로 슬라이드가 제시한 것은?",
+   "choices": [
+    "Parameter 수 ÷ 비용",
+    "NOISE ÷ SIGNAL",
+    "SIGNAL ÷ NOISE",
+    "Context 길이 × 토큰 수"
+   ],
+   "answer": 3,
+   "explanation": "TOO LITTLE(정보 부족·추측 증가) / RIGHT CONTEXT(정확·근거·Focus) / TOO MUCH(Noise 증가·중요정보 묻힘·비용 증가). Context는 많다고 좋은 게 아니라 신호 대비 잡음이 중요."
+  },
+  {
+   "id": "Q009",
+   "topic": "Context Window",
+   "week": "5주차",
+   "page": 54,
+   "priority": 2,
+   "question": "GPT-6.1 Sol(약 1.05M)이나 Gemini 3.8 Flash(1,048,576 토큰)처럼 Context Window가 커졌다. 올바른 해석은?",
+   "choices": [
+    "Window가 크면 모든 자료를 한 번에 넣을수록 항상 좋다",
+    "Window가 커질수록 비용은 반드시 줄어든다",
+    "Window가 커졌으니 프롬프트 설계는 더 이상 필요 없다",
+    "Window가 커져도 품질이 자동으로 좋아지는 것은 아니므로 문제 해결에 필요한 정보만 선별해야 한다"
+   ],
+   "answer": 4,
+   "explanation": "BIG DESK ≠ ORGANIZED DESK. 큰 책상이 곧 정리된 책상은 아니다. CONTEXT WINDOW ↑ ≠ CONTEXT QUALITY ↑ (ALL DATA는 노이즈·비용·시간 증가, RIGHT DATA가 정확)."
+  },
+  {
+   "id": "Q010",
+   "topic": "Temperature·Reasoning",
+   "week": "5주차",
+   "page": 56,
+   "priority": 2,
+   "question": "Temperature와 Reasoning Effort에 대한 설명으로 옳은 것은?",
+   "choices": [
+    "둘 다 모델이 얼마나 오래 생각하는지를 정한다",
+    "Temperature = 추론 자원의 양, Reasoning Effort = 표현의 다양성",
+    "Temperature = 표현 선택의 다양성, Reasoning Effort = 문제 해결에 쓰는 추론 자원 (Sampling ≠ Thinking)",
+    "Temperature를 높이면 항상 더 깊이 생각한다"
+   ],
+   "answer": 3,
+   "explanation": "Temperature는 출력 확률 분포에서 안정(보수적)↔다양(창의적) 표현을 고르는 값. Reasoning Effort는 Low~Max로 추론 자원을 배분. 프롬프트 튜닝의 중심이 '다음 단어의 확률 조정'에서 '추론 자원의 배분'으로 이동."
+  },
+  {
+   "id": "Q011",
+   "topic": "모델 비교 실험",
+   "week": "5주차",
+   "page": 62,
+   "priority": 1,
+   "question": "GPT·Claude·Gemini를 공정하게 비교(FAIR TEST)하려면 어떻게 해야 하는가?",
+   "choices": [
+    "같은 프롬프트·맥락·파일·출력 요구·성공기준을 쓰고 모델만 바꾼다",
+    "모델마다 가장 잘 나올 만한 질문을 따로 만들어 비교한다",
+    "한 번 물어보고 가장 긴 답을 고른다",
+    "모델별로 다른 자료와 출력 형식을 준다"
+   ],
+   "answer": 1,
+   "explanation": "WRONG TEST는 GPT→Question A, Claude→Question B, Gemini→Question C처럼 조건이 달라 비교 불가능. FAIR TEST는 Only MODEL CHANGES. 실험 전 체크: 새 대화·같은 데이터·같은 프롬프트·검색 조건·출력 요구."
+  },
+  {
+   "id": "Q012",
+   "topic": "모델 비용",
+   "week": "5주차",
+   "page": 61,
+   "priority": 2,
+   "question": "모델 A(1회 시도 $0.30)는 3번 시도 끝에 성공했고, 모델 B(1회 $0.60)는 첫 시도에 성공했다. 슬라이드의 결론에 맞는 것은?",
+   "choices": [
+    "1회 가격이 싼 A가 항상 더 경제적이다",
+    "B의 성공 1건 비용이 $0.60으로 A($0.90)보다 싸므로 '싼 모델 ≠ 싼 작업'이다",
+    "모델 가격은 비용 판단에 쓸모가 없다",
+    "A의 성공 1건 비용이 $0.30이다"
+   ],
+   "answer": 2,
+   "explanation": "모델 가격보다 중요한 것은 '성공한 작업 1건의 비용'(COST / SUCCESSFUL TASK). A: $0.30×3=$0.90, B: $0.60×1=$0.60."
+  },
+  {
+   "id": "Q013",
+   "topic": "Model Routing",
+   "week": "5주차",
+   "page": 60,
+   "priority": 2,
+   "question": "'Model Routing'의 의미로 슬라이드가 제시한 것은?",
+   "choices": [
+    "작업 난이도에 맞춰 AI 자원(모델)을 배분하는 능력",
+    "가장 비싼 최신 모델 하나로 모든 작업을 처리하는 것",
+    "프롬프트를 최대한 길게 쓰는 것",
+    "모델 이름과 버전을 외우는 것"
+   ],
+   "answer": 1,
+   "explanation": "'어떤 AI가 최고인가?'가 아니라 '이 작업을 어떤 모델에 보내야 하는가?'. EASY(분류·포맷변환·짧은 요약)→Light model / PROFESSIONAL(보고서·분석·코딩)→General model / FRONTIER(고난도 추론·장기 Agent·Computer Use)→Frontier model."
+  },
+  {
+   "id": "Q014",
+   "topic": "에이전트와 안전",
+   "week": "5주차",
+   "page": 65,
+   "priority": 2,
+   "question": "AI가 도구를 쓰며 스스로 행동하기 시작할수록 인간의 역할은 어디로 이동한다고 했는가?",
+   "choices": [
+    "속도 · 분량 · 자동화",
+    "삭제 · 중단 · 금지",
+    "승인 · 판단 · 검증",
+    "입력 · 반복 · 복사"
+   ],
+   "answer": 3,
+   "explanation": "Chatbot은 틀린 '답'이 문제지만 Agent는 틀린 '행동'(부적절한 작업·데이터 유출·원치 않는 실행)이 문제. 안전한 에이전트 필수 요소: Goal(목표)·Permission(권한)·Boundary(경계)·Confirmation(승인)·Verification(검증). 프롬프트 주입에도 주의."
+  },
+  {
+   "id": "Q015",
+   "topic": "5주차 통합정리",
+   "week": "5주차",
+   "page": 66,
+   "priority": 2,
+   "question": "5주차 통합정리 'THE PROMPT CONTROL STACK'이 말하는 AI 활용능력의 핵심은?",
+   "choices": [
+    "항상 최고 사양의 Reasoning(Max)을 켜는 것",
+    "Prompt 없이 에이전트에게 모두 맡기는 것",
+    "가장 길고 정교한 마법의 Prompt를 만드는 것",
+    "마법의 Prompt를 찾는 것이 아니라 작업에 맞는 Context·Reasoning·Model을 설계하고 결과를 인간이 검증·판단하는 것"
+   ],
+   "answer": 4,
+   "explanation": "01 User Goal → 02 Prompt → 03 Context → 04 Reasoning → 05 Model Routing → 06 Tools/Agent → 07 Evaluation & Verification → 08 Human Judgment(최종 판단). 좋은 답은 우연이 아니라 체계적인 설계에서 나온다."
+  },
+  {
+   "id": "Q016",
+   "topic": "Problem Framing",
+   "week": "6주차",
+   "page": 77,
+   "priority": 2,
+   "question": "AI가 Problem Solving을 싸게 만들수록 상대적으로 더 중요해지는 것은?",
+   "choices": [
+    "더 빠른 계산 속도",
+    "Problem Framing (올바른 문제를 발견하고 다시 정의하는 능력)",
+    "더 많은 도구 설치",
+    "더 긴 프롬프트 작성"
+   ],
+   "answer": 2,
+   "explanation": "Problem Solving = 주어진 문제를 빠르고 정확하게 해결 / Problem Framing = 올바른 문제를 발견하고 다시 정의(Schön의 Reflection-in-Action, Dorst의 Frame Creation). 학생식당 만족도 예 → WHAT IS THE REAL PROBLEM?"
+  },
+  {
+   "id": "Q017",
+   "topic": "챗봇→에이전트",
+   "week": "6주차",
+   "page": 76,
+   "priority": 1,
+   "question": "챗봇에서 에이전트로 넘어가면서 인간의 역할은 어떻게 바뀐다고 했는가?",
+   "choices": [
+    "Orchestrator → Asker",
+    "Asker → Typist",
+    "Asker(질문하는 사람) → Orchestrator(조율·지휘하는 사람)",
+    "Reviewer → Asker"
+   ],
+   "answer": 3,
+   "explanation": "챗봇=질문에 답하는 대화형 AI, 에이전트=목표 달성을 위해 Goal→Plan→Search→Use Tools→Create→Check→Revise를 수행하는 자율형 AI. ASKING → ORCHESTRATING. (Anthropic 2024 Building effective agents)"
+  },
+  {
+   "id": "Q018",
+   "topic": "Human+AI 시너지",
+   "week": "6주차",
+   "page": 78,
+   "priority": 1,
+   "question": "Nature Human Behaviour 2024 메타분석(106개 실험, 370개 효과크기)의 결론으로 옳은 것은?",
+   "choices": [
+    "AI 단독이 항상 Human+AI보다 우수하다",
+    "Human+AI는 평균적으로 Human alone보다 낫지만, 항상 Human 또는 AI 중 최고 성능보다 우수한 것은 아니다",
+    "Decision task에서 시너지가 가장 쉽게 난다",
+    "Human+AI는 언제나 Human과 AI 둘 다보다 뛰어나다"
+   ],
+   "answer": 2,
+   "explanation": "Decision task에서는 시너지가 어렵고 Creation task에서는 상대적으로 유리. 핵심 질문은 'AI를 쓸까?'가 아니라 WHO SHOULD DO WHAT?"
+  },
+  {
+   "id": "Q019",
+   "topic": "ALTER",
+   "week": "8주차",
+   "page": 98,
+   "priority": 1,
+   "question": "ALTER에서 '이해한 느낌'을 시험하며 설명→질문→적용을 반복하게 하는 파트너는?",
+   "choices": [
+    "T — Tutor (튜터)",
+    "L — Librarian (사서)",
+    "A — Advisor (조언자)",
+    "R — Roommate (룸메이트)"
+   ],
+   "answer": 1,
+   "explanation": "ALTER = A 조언자(방향) · L 사서(Signal 남기고 Noise 줄이기) · T 튜터(TEACH ME ≠ TEST ME) · E 편집자(구체적 피드백 반복) · R 룸메이트(다른 분야의 질문 빌리기)."
+  },
+  {
+   "id": "Q020",
+   "topic": "AI 학습 OS",
+   "week": "8주차",
+   "page": 104,
+   "priority": 1,
+   "question": "'AI PERSONAL LEARNING OS'의 순서로 맞는 것은?",
+   "choices": [
+    "Plan → Produce → Learn → Verify → Test → Improve",
+    "Learn → Plan → Produce → Test → Improve → Verify",
+    "Test → Plan → Learn → Verify → Produce → Improve",
+    "Plan → Learn → Test → Produce → Verify → Improve"
+   ],
+   "answer": 4,
+   "explanation": "계획→학습→시험→산출→검증→개선. 실습: 나의 7일 AI 학습 OS (DAY1 목표 → 자료 → 이해 → 작성 → 관점 → 검증 → 회고)."
+  },
+  {
+   "id": "Q021",
+   "topic": "맞춤 지침 범위",
+   "week": "9주차",
+   "page": 114,
+   "priority": 1,
+   "question": "ChatGPT·Claude 지침의 적용 범위가 넓은 것에서 좁은 것 순서로 바르게 나열한 것은?",
+   "choices": [
+    "계정 전체 지침 → 대화 프롬프트 → 프로젝트 지침",
+    "프로젝트 지침 → 계정 전체 지침 → 대화 프롬프트",
+    "계정 전체 지침 → 프로젝트 지침 → 대화 프롬프트",
+    "대화 프롬프트 → 프로젝트 지침 → 계정 전체 지침"
+   ],
+   "answer": 3,
+   "explanation": "계정 전체=오래 유지되는 선호도 / 프로젝트=한 과목·팀 과제의 규칙(충돌 시 프로젝트 지침이 전역 맞춤 지침보다 우선) / 대화 프롬프트=지금 처리할 구체적 질문."
+  },
+  {
+   "id": "Q022",
+   "topic": "지침·메모리·기록·학습",
+   "week": "9주차",
+   "page": 120,
+   "priority": 2,
+   "question": "지침, 메모리, 기록, 모델 학습에 대한 설명으로 옳은 것은?",
+   "choices": [
+    "한 항목을 꺼도 다른 설정이 자동으로 바뀌지는 않는다 (모델 학습 사용 여부와 채팅 기록 보존은 별개)",
+    "지침은 이후 대화에 참고할 맥락을 저장하는 기능이다",
+    "임시 채팅은 항상 모든 정보를 영구 삭제한다",
+    "메모리를 끄면 모델 학습과 채팅 기록도 자동으로 꺼진다"
+   ],
+   "answer": 1,
+   "explanation": "지침=앞으로 어떻게 답할지 정한 규칙 / 메모리=이후 대화에 참고할 맥락 / 기록=대화를 계정에 보관할지 여부 / 모델 학습=서비스 개선에 대화를 쓸지 여부. 민감정보(비밀번호·주민번호·타인 개인정보·미공개 자료)는 입력 금지."
+  },
+  {
+   "id": "Q023",
+   "topic": "결과 검토",
+   "week": "10주차",
+   "page": 148,
+   "priority": 2,
+   "question": "AI가 만든 결과를 검토하는 방법으로 슬라이드가 제시한 것은?",
+   "choices": [
+    "문장이 자연스러우면 근거 확인은 생략한다",
+    "원자료와 대조해 일치·불일치·미확인으로 나누고, 출처 링크가 있어도 실제 내용을 열어 확인한다",
+    "AI가 다시 검토한 답변이면 믿고 그대로 쓴다",
+    "출처 링크가 붙어 있으면 검증을 생략한다"
+   ],
+   "answer": 2,
+   "explanation": "결과 검토는 원문과의 대조. AI의 재검토 답변도 원문과 대조, 문장마다 근거가 있는지 직접 확인. 초안 작성과 실제 발송(권한)은 서로 다르다."
+  },
+  {
+   "id": "Q024",
+   "topic": "시간·비용 계산",
+   "week": "10주차",
+   "page": 153,
+   "priority": 1,
+   "question": "판매가 60,000원, 직접비 10,000원인 작업에 총 4시간이 들었다면 시간당 금액은? (인건비·세금 미반영)",
+   "choices": [
+    "25,000원",
+    "15,000원",
+    "50,000원",
+    "12,500원"
+   ],
+   "answer": 4,
+   "explanation": "직접비를 뺀 금액 50,000원 ÷ 4시간 = 12,500원 (2시간이면 25,000원). 검토와 수정에 쓴 시간도 작업 시간. 순이익이 아님에 주의."
+  },
+  {
+   "id": "Q025",
+   "topic": "직업·직무·과업",
+   "week": "11주차",
+   "page": 163,
+   "priority": 2,
+   "question": "'AI가 먼저 바꾸는 단위는 직업명이 아니라 ○○이다.' ○○에 들어갈 말은?",
+   "choices": [
+    "산업 전체",
+    "구체적인 과업(개별 활동)",
+    "사회적 직업군",
+    "조직의 책임 묶음(직무)"
+   ],
+   "answer": 2,
+   "explanation": "직업=사회적 직업군 / 직무=조직에서 맡는 책임 묶음 / 과업=실제 수행하는 개별 활동. '직업이 사라진다'는 예측(전망)과 '과업 일부를 AI가 맡는다'는 관찰(지금의 변화)을 구별. 예: 항공 지연 안내문 작성은 과업."
+  },
+  {
+   "id": "Q026",
+   "topic": "Jagged Frontier",
+   "week": "11주차",
+   "page": 173,
+   "priority": 2,
+   "question": "Dell'Acqua et al.(2025) 실험(컨설턴트 758명, GPT-4)에서 AI 능력 범위 밖의 복합 과업은 어떤 결과를 보였는가?",
+   "choices": [
+    "25.1% 더 빠르게 끝났다",
+    "정답 가능성이 12.2% 높아졌다",
+    "정답 가능성이 19% 낮아졌다 (잘못된 확신 위험)",
+    "AI 유무와 결과 차이가 없었다"
+   ],
+   "answer": 3,
+   "explanation": "'들쑥날쑥한 경계'. 능력 범위 내 18개 과업: 12.2% 더 많이 완료, 25.1% 더 빠름. 범위 밖: 정답 가능성 19% 낮음. 같은 AI도 과업에 따라 도움이 되기도 해가 되기도 하므로 전문가의 판단이 필요."
+  },
+  {
+   "id": "Q027",
+   "topic": "비판적 사고와 신뢰",
+   "week": "11주차",
+   "page": 174,
+   "priority": 2,
+   "question": "Microsoft Research CHI 2025(지식노동자 319명, 936개 AI 사용 보고)의 결과를 올바르게 해석한 것은?",
+   "choices": [
+    "AI가 비판적 사고를 감소시킨다는 인과가 실험으로 입증되었다",
+    "AI를 믿을수록 스스로 확인하는 노력도 늘어난다",
+    "319명 결과를 모든 직종의 법칙으로 일반화할 수 있다",
+    "AI 신뢰가 높을수록 비판적 사고 노력의 자기보고가 낮았지만, 설문 기반 연관성일 뿐 인과가 입증된 것은 아니다"
+   ],
+   "answer": 4,
+   "explanation": "맹신(AI 답변 복사→검증 노력↓) vs 검증(근거 열기→원문 대조→수정(통합)→검증 노력↑). 인간의 역할은 사실 확인·응답 통합·과업 감독의 '관리하는 쪽'으로 이동."
+  },
+  {
+   "id": "Q028",
+   "topic": "재무 읽기(CLASS101)",
+   "week": "13주차",
+   "page": 208,
+   "priority": 2,
+   "question": "CLASS101 2025년 감사보고서(영업이익 +14.06억, 영업활동현금흐름 -16.51억, 자본총계 -109.63억)가 보여 주는 교훈은?",
+   "choices": [
+    "영업이익이 흑자여도 현금은 줄어들 수 있고, 회계상 흑자·현금 유출·마이너스 자본이 동시에 나타날 수 있다",
+    "마이너스 자본이면 영업이익도 반드시 적자다",
+    "투자 유치를 받으면 영업손실이 사라진다",
+    "영업이익이 났으면 현금도 반드시 늘어난다"
+   ],
+   "answer": 1,
+   "explanation": "매출 감소와 영업흑자는 동시에 나타날 수 있고 현금흐름은 따로 확인해야 한다. 투자 유치와 영업손익은 별도 항목, 우선주 비율 ≠ 투자자 지분율, 투자금 ≠ 창업자 개인 수익."
+  },
+  {
+   "id": "Q029",
+   "topic": "AI 에이전트 위임",
+   "week": "14주차",
+   "page": 229,
+   "priority": 2,
+   "question": "AI 에이전트에게 일을 위임할 때 사람이 정해야 할 핵심 요소 4가지는?",
+   "choices": [
+    "목표 · 예산 · 시간 · 인력",
+    "속도 · 비용 · 언어 · 형식",
+    "입력 · 출력 · 과정 · 윤리",
+    "범위 · 권한 · 기준 · 책임"
+   ],
+   "answer": 4,
+   "explanation": "범위(어떤 업무까지)·권한(도구·데이터 접근)·기준(품질·형식·정확도)·책임(최종 판단·승인은 사람). '맡기는 것과 방치하는 것은 다르다.' 흐름: 목표 설정→과업 분해→도구 사용→결과 검토→사람의 승인."
+  },
+  {
+   "id": "Q030",
+   "topic": "프롬프트·컨텍스트·Skills·MCP",
+   "week": "14주차",
+   "page": 230,
+   "priority": 2,
+   "question": "프롬프트·컨텍스트·Skills·MCP의 역할을 바르게 짝지은 것은?",
+   "choices": [
+    "프롬프트=무엇을 할지 지시 / 컨텍스트=알아야 할 정보 제공 / Skills=잘하는 절차 / MCP=외부 도구·데이터와 연결",
+    "프롬프트=외부 도구 연결 / 컨텍스트=작업 절차 / Skills=배경 자료 / MCP=지시문",
+    "프롬프트=작업 절차 / 컨텍스트=지시문 / Skills=외부 연결 / MCP=배경 자료",
+    "프롬프트·컨텍스트·Skills·MCP는 모두 같은 개념의 다른 이름이다"
+   ],
+   "answer": 1,
+   "explanation": "지시(Instruction)→이해(Context)→수행절차(Skills)→연결된 실행(MCP). Takeaway: 좋은 결과는 좋은 지시를 넘어 좋은 환경에서 나온다. (14주차 SL11)"
+  }
+ ]
+}
