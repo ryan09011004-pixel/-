@@ -8,7 +8,7 @@
 <body>
 <title>트립보드</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+KR:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+KR:wght@500;700&family=Jua&family=Gowun+Dodum&display=swap">
 <style>
 /* Layout: 휴대폰 앱처럼 한 화면에 한 챕터. 위에는 진행 막대, 가운데 챕터 내용(스크롤), 아래에는 이전/다음 버튼과 챕터 탭바(누르면 해당 챕터로 이동). 데스크톱에서는 가운데 앱 프레임. */
 :root{
@@ -16,9 +16,9 @@
   --accent:#eef2f6; --accent-ink:#0a0a0b; --accent-soft:rgba(238,242,246,.08); --ice:#a9c4dd;
   --ok:#86e0b8; --warn:#f2b27a; --danger:#ff8f86;
   --shadow:0 18px 40px rgba(0,0,0,.45);
-  --font-body:"IBM Plex Sans KR",system-ui,-apple-system,sans-serif;
+  --font-body:"Gowun Dodum","IBM Plex Sans KR",system-ui,-apple-system,sans-serif;
   --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;
-  --font-serif:"Noto Serif KR","IBM Plex Sans KR",serif;
+  --font-serif:"Jua","Gowun Dodum",sans-serif;
   --r:22px; color-scheme:dark;
 }
 
@@ -466,6 +466,26 @@ label.f>span{color:var(--muted)}
 .pl-dirs a span{color:var(--ice)}
 .pl-check li::before{border-color:var(--warn)}
 .pl-status{color:var(--ice)}
+/* 작은 장면 배너 · 크고 둥근 글씨 */
+body{font-size:17px;line-height:1.6}
+.scene{height:92px;border-radius:22px;margin-bottom:14px}
+.scene .no{top:12px;left:16px;font-size:.68rem}
+.scene h2{left:16px;bottom:11px;font-size:1.6rem;font-weight:400;letter-spacing:0}
+.bar h1{font-size:1.3rem;font-weight:400}
+input,select{font-size:17px}
+.leg input{font-size:1.15rem;font-weight:400}
+label.f>span{font-size:.82rem}
+.leg-h b{font-family:var(--font-serif);font-weight:400;font-size:.9rem}
+.nav .next,.make,.btn{font-family:var(--font-serif);font-weight:400;letter-spacing:.02em}
+.nav .next{font-size:1.1rem}
+.make{font-size:1.12rem}
+.sheet-bar h2{font-weight:400;font-size:1.15rem}
+.pl-hero{min-height:150px}
+.pl-hero h3,.pl-h h4,.pl-dh b,.rc-h b,.pl-stop b,.pv-route{font-family:var(--font-serif);font-weight:400}
+.pl-hero h3{font-size:1.8rem}
+.pl-ev b,.pl-leg b,.pl-pt b,.ac-item b,.loc b{font-weight:400;font-family:var(--font-serif)}
+.splash b{font-family:var(--font-serif);font-weight:400;font-size:2rem}
+.ld-text{font-size:.92rem}
 </style>
 
 <div class="app">
@@ -763,7 +783,7 @@ Rules: 24-hour times. For airports write a short Korean city/airport name plus t
     const clouds = (n, y, spread, op) => { let c = ""; for (let i = 0; i < n; i++) c += `<ellipse cx="${(r()*W).toFixed(0)}" cy="${(y + r()*spread).toFixed(0)}" rx="${(40 + r()*70).toFixed(0)}" ry="${(9 + r()*14).toFixed(0)}" fill="#c3d0de" opacity="${(op + r()*op).toFixed(2)}" filter="url(#${id}b)"/>`; return c; };
     if (v === 0 || v === 6) {
       o += clouds(28, 150, 70, .1);
-      o += `<g transform="translate(96 64) rotate(-14) scale(.9)" opacity=".9"><path d="M-70 0 L-8 0" stroke="#fff" stroke-opacity=".25" stroke-width="1.2"/><path d="M0 -3 L14 0 L0 3 L-3 9 L-6 9 L-4 2 L-12 2 L-15 5 L-17 5 L-16 0 L-17 -5 L-15 -5 L-12 -2 L-4 -2 L-6 -9 L-3 -9 Z" fill="#eef2f6"/></g>`;
+      o += `<g transform="translate(236 70) rotate(-14) scale(.9)" opacity=".9"><path d="M-70 0 L-8 0" stroke="#fff" stroke-opacity=".25" stroke-width="1.2"/><path d="M0 -3 L14 0 L0 3 L-3 9 L-6 9 L-4 2 L-12 2 L-15 5 L-17 5 L-16 0 L-17 -5 L-15 -5 L-12 -2 L-4 -2 L-6 -9 L-3 -9 Z" fill="#eef2f6"/></g>`;
     } else if (v === 1) {
       o += ridge(120, 40, 18, "#111a26") + ridge(150, 34, 14, "#0a0f17") + ridge(182, 26, 12, "#040609");
     } else if (v === 2) {
@@ -1688,9 +1708,9 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
   $("savePlan").onclick = async () => {
     if (!downloads && !standalone) return;
     const plan = $("sheetBody").firstElementChild; if (!plan) return;
-    const vars = ":root{color-scheme:dark;--app:#0a0a0b;--surface:#141416;--sunken:#1d1d20;--ink:#f3f3f1;--muted:#8c8c93;--line:rgba(255,255,255,.08);--accent:#eef2f6;--accent-ink:#0a0a0b;--accent-soft:rgba(238,242,246,.08);--ice:#a9c4dd;--ok:#86e0b8;--warn:#f2b27a;--shadow:none;--font-body:'IBM Plex Sans KR',system-ui,sans-serif;--font-mono:'IBM Plex Mono',ui-monospace,monospace;--font-serif:'Noto Serif KR',serif}*{box-sizing:border-box}" + $("theme").textContent.split("/* plan sheet in black */")[1].replace("</style>", "") + "body.pl-export{background:#0a0a0b}";
+    const vars = ":root{color-scheme:dark;--app:#0a0a0b;--surface:#141416;--sunken:#1d1d20;--ink:#f3f3f1;--muted:#8c8c93;--line:rgba(255,255,255,.08);--accent:#eef2f6;--accent-ink:#0a0a0b;--accent-soft:rgba(238,242,246,.08);--ice:#a9c4dd;--ok:#86e0b8;--warn:#f2b27a;--shadow:none;--font-body:'Gowun Dodum','IBM Plex Sans KR',system-ui,sans-serif;--font-mono:'IBM Plex Mono',ui-monospace,monospace;--font-serif:'Jua','Gowun Dodum',sans-serif}*{box-sizing:border-box}" + $("theme").textContent.split("/* plan sheet in black */")[1].replace("</style>", "") + "body.pl-export{background:#0a0a0b}";
     const title = `${S.from.trim() || "여행"}-${S.to.trim() || "계획"}`.replace(/[\\/:*?"<>|]/g, "");
-    const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title.replace(/</g,"")} 여행 계획표</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&family=Noto+Serif+KR:wght@500;700&display=swap"><style>${vars}${$("planCss").textContent}</style></head><body class="pl-export">${plan.outerHTML}</body></html>`;
+    const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title.replace(/</g,"")} 여행 계획표</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&family=Noto+Serif+KR:wght@500;700&family=Jua&family=Gowun+Dodum&display=swap"><style>${vars}${$("planCss").textContent}</style></head><body class="pl-export">${plan.outerHTML}</body></html>`;
     const m = $("saveMsg"); m.textContent = "";
     if (!downloads) {
       const url = URL.createObjectURL(new Blob([html], { type:"text/html" }));
