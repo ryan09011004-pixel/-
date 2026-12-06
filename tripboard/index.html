@@ -177,7 +177,8 @@ button:focus-visible,.drop:focus-within{outline:2px solid var(--accent);outline-
 </style>
 <style id="planCss">
 /* 여행 계획표 시트 */
-.pl{display:grid;gap:14px;color:var(--ink);font-family:var(--font-body)}
+.pl{display:grid;gap:14px;color:var(--ink);font-family:var(--font-body);min-width:0}
+.pl>*,.pl-map,.pl-box{min-width:0}
 .pl-hero{background:var(--ink);color:var(--app);border-radius:20px;padding:22px 20px}
 .pl-hero small{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.1em;opacity:.65}
 .pl-hero h3{font-size:1.65rem;line-height:1.2;margin:6px 0 4px;letter-spacing:-.02em;text-wrap:balance}
@@ -272,6 +273,33 @@ body.pl-export .pl{max-width:560px;margin:0 auto}
 .ac-item[aria-selected="true"],.ac-item:hover{background:var(--accent-soft)}
 .ac-item.g{color:var(--accent);font-weight:600}
 .ac-msg{padding:10px 12px;font-size:.82rem;color:var(--muted)}
+.stay-photo{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stay-photo .pick{position:relative;overflow:hidden;border:1.5px dashed var(--line);border-radius:10px;padding:7px 12px;font-size:.8rem;color:var(--muted);display:flex;gap:6px;align-items:center;cursor:pointer;background:var(--sunken)}
+.stay-photo .pick:hover{border-color:var(--accent);color:var(--accent)}
+.stay-photo .pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.stay-photo .pick svg{width:16px;height:16px}
+.stay-photo img{width:44px;height:44px;border-radius:8px;object-fit:cover;border:1px solid var(--line)}
+.stay-photo .btn{padding:7px 12px;font-size:.8rem}
+.stay.empty .stay-photo .pick{background:transparent}
+.plan-meta label.f>span{font-size:.68rem}
+.pl-ev time small{display:block;font-size:.66rem;opacity:.8}
+.pl-leg{display:grid;grid-template-columns:48px 22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);font-size:.82rem}
+.pl-leg .em{font-size:15px;text-align:center;line-height:1}
+.pl-leg b{font-weight:600;font-size:.84rem;color:var(--ink);display:block;overflow-wrap:anywhere}
+.pl-leg small{display:block;color:var(--muted);font-size:.74rem;overflow-wrap:anywhere}
+.pl-leg small.warn{color:var(--warn);font-weight:600}
+.pl-leg a{font-size:.74rem;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:4px 9px;text-decoration:none;white-space:nowrap}
+.pl-leg .line{justify-self:center;width:2px;height:100%;min-height:28px;background:repeating-linear-gradient(var(--line) 0 4px,transparent 4px 7px)}
+.pl-status{font-size:.8rem;color:var(--accent);margin:0 2px;font-weight:600}
+.pl-daychips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}
+.pl-daychips button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:5px 12px;font-size:.78rem;font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.pl-daychips button i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.pl-daychips button[aria-pressed="true"]{background:var(--ink);color:var(--app);border-color:var(--ink)}
+.pl-dirs{display:grid;gap:6px;margin-top:10px}
+.pl-dirs a{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);background:var(--sunken);border-radius:12px;padding:9px 12px;font-size:.84rem;font-weight:600}
+.pl-dirs a i{width:10px;height:10px;border-radius:50%;flex:none}
+.pl-dirs a span{margin-left:auto;color:var(--accent);font-size:.78rem}
+.pl-pgroup{font-size:.74rem;font-weight:700;color:var(--muted);margin:10px 0 2px;letter-spacing:.04em}
 .pplace{grid-column:2/3;display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--muted);min-width:0}
 .pplace svg{width:14px;height:14px;color:var(--accent);flex:none}
 .pplace span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -365,14 +393,14 @@ body.pl-export .pl{max-width:560px;margin:0 auto}
     <section class="screen" data-ch="3" aria-labelledby="t3">
       <p class="kicker">STEP 4 / 6</p>
       <h2 id="t3">어디서 묵어요?</h2>
-      <p class="sub">숙소 이름을 적으면 위치를 찾아 둬요. 하나 적으면 다음 칸이 생겨요.</p>
+      <p class="sub">숙소 이름을 적으면 위치를 찾아 둬요. 예약 화면 사진을 올려서 채울 수도 있어요.</p>
       <div class="list" id="stays"></div>
     </section>
 
     <section class="screen" data-ch="4" aria-labelledby="t4">
       <p class="kicker">STEP 5 / 6</p>
       <h2 id="t4">가고 싶은 곳을 적어 보세요</h2>
-      <p class="sub">한 줄 쓰면 다음 줄이 생겨요. 날짜와 시간은 나중에 정해도 돼요.</p>
+      <p class="sub">한 줄 쓰면 다음 줄이 생겨요. 시간은 그곳에 <b>도착할 시간</b>으로 적어 주세요. 이동수단과 출발 시간은 계획표에서 계산해 드려요.</p>
       <div class="list" id="plans"></div>
     </section>
 
@@ -430,7 +458,7 @@ body.pl-export .pl{max-width:560px;margin:0 auto}
   const blankFlight = () => ({ flightNo:"", fromAirport:"", toAirport:"", date:"", depart:"", arrive:"" });
   const blankStay = () => ({ id: uid(), name:"", checkIn:"", checkOut:"", loc:null });
   const blankPlan = () => ({ id: uid(), text:"", date:"", time:"", place:null });
-  const fresh = () => ({ from:"", to:"", backFrom:"", backTo:"", startDate:"", endDate:"", flights:{ out: blankFlight(), ret: blankFlight() }, stays:[blankStay()], plans:[blankPlan()], geo:{} });
+  const fresh = () => ({ from:"", to:"", backFrom:"", backTo:"", startDate:"", endDate:"", flights:{ out: blankFlight(), ret: blankFlight() }, stays:[blankStay()], plans:[blankPlan()], geo:{}, legs:{} });
 
   let S = fresh();
   let store = null;          // {save(state)} — db 또는 브라우저
@@ -665,6 +693,7 @@ Rules: 24-hour times. For airports write a short Korean city/airport name plus t
   // ---------- section 4: stays ----------
   const ensureTrailing = (arr, isBlank, make) => { if (!arr.length || !isBlank(arr[arr.length-1])) { arr.push(make()); return true; } return false; };
   const stayRows = new Map();
+  const stayPhotos = new Map();   // 세션 동안만 보관
   const renderStays = () => {
     const wrap = $("stays");
     ensureTrailing(S.stays, isBlankStay, blankStay);
@@ -683,10 +712,58 @@ Rules: 24-hour times. For airports write a short Korean city/airport name plus t
     const nights = el("span", { class:"nightpill" });
     const del = el("button", { class:"icon-btn", type:"button", "aria-label":"숙소 지우기" }, svgIcon("x"));
     const loc = el("div");
+    const phFile = el("input", { type:"file", accept:"image/*", "aria-label":"숙소 예약 화면 사진 첨부" });
+    const phPick = el("label", { class:"pick" }, phFile, svgIcon("image"), el("span", { text:"예약 화면 사진" }));
+    const phImg = el("img", { alt:"숙소 예약 화면 사진", hidden:"" });
+    const phRead = el("button", { class:"btn", type:"button", text:"사진에서 읽기", hidden:"" });
+    const phMsg = el("span", { class:"msg" });
+    const phRow = el("div", { class:"stay-photo" }, phPick, phImg, phRead, phMsg);
+    const showStayPhoto = () => {
+      const ph = stayPhotos.get(s.id);
+      phImg.hidden = !ph; if (ph) phImg.src = ph.url;
+      phRead.hidden = !ph || !sample || !canImages;
+      phPick.querySelector("span").textContent = ph ? "사진 바꾸기" : (sample && canImages ? "예약 화면 사진으로 채우기" : "예약 화면 사진");
+    };
+    phFile.onchange = () => {
+      const f = phFile.files[0]; phFile.value = "";
+      if (!f || !f.type.startsWith("image/")) { phMsg.className = "msg err"; phMsg.textContent = "이미지 파일만 올릴 수 있어요."; return; }
+      const old = stayPhotos.get(s.id); if (old) URL.revokeObjectURL(old.url);
+      stayPhotos.set(s.id, { file: f, url: URL.createObjectURL(f) });
+      phMsg.className = "msg"; phMsg.textContent = sample && canImages ? "" : "사진은 이 화면에서만 보여요.";
+      showStayPhoto();
+      if (sample && canImages) readStay();
+    };
+    const readStay = async () => {
+      const ph = stayPhotos.get(s.id); if (!ph || !sample) return;
+      phRead.disabled = true; phMsg.className = "msg"; phMsg.textContent = "사진을 읽는 중…";
+      const year = (S.startDate || "").slice(0,4) || String(new Date().getFullYear());
+      const prompt = `This image is a hotel / lodging booking confirmation or screenshot (Agoda, Booking.com, Airbnb, 야놀자, 여기어때, etc.; may be Korean/Japanese/English).
+Extract every stay shown. Reply with ONLY JSON: {"stays":[{"name":"","checkIn":"YYYY-MM-DD","checkOut":"YYYY-MM-DD","address":""}]}
+Rules: name = the property's name as written. If the year is missing use ${year}. Leave a field "" if not visible. Do not include prices, guest names, phone numbers or booking numbers.`;
+      try {
+        const out = await sample.json(prompt, { images: [ph.file] });
+        const list = (Array.isArray(out?.stays) ? out.stays : []).filter(x => x && typeof x === "object" && typeof x.name === "string" && x.name.trim());
+        if (!list.length) { phMsg.className = "msg err"; phMsg.textContent = "숙소 정보를 찾지 못했어요. 숙소 이름과 날짜가 보이게 다시 찍어 보세요."; return; }
+        const dt = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || "") ? v : "";
+        const fill = (dst, x) => { dst.name = x.name.trim().slice(0, 100); if (dt(x.checkIn)) dst.checkIn = x.checkIn; if (dt(x.checkOut)) dst.checkOut = x.checkOut; dst.loc = null; };
+        fill(s, list[0]);
+        const extra = list.slice(1, 6).map(x => { const n = blankStay(); fill(n, x); return n; });
+        if (extra.length) { const bi = S.stays.findIndex(isBlankStay); S.stays.splice(bi >= 0 ? bi : S.stays.length, 0, ...extra); }
+        if (!S.startDate) { const ins = [s, ...extra].map(x => x.checkIn).filter(Boolean).sort(); if (ins[0]) S.startDate = ins[0]; }
+        if (!S.endDate) { const outs = [s, ...extra].map(x => x.checkOut).filter(Boolean).sort(); if (outs.length) S.endDate = outs[outs.length - 1]; }
+        $("startDate").value = S.startDate; $("endDate").value = S.endDate; renderNights(); refreshPlanDates();
+        lastLooked = "";
+        renderStays(); changed();
+        phMsg.className = "msg ok"; phMsg.textContent = extra.length ? `숙소 ${extra.length + 1}곳을 읽어 채웠어요. 맞는지 확인해 주세요.` : "읽은 내용을 채웠어요. 맞는지 확인해 주세요.";
+        for (const x of [s, ...extra]) stayRows.get(x.id)?.lookup(true);
+      } catch (e) { phMsg.className = "msg err"; phMsg.textContent = sampleErr(e); }
+      finally { phRead.disabled = false; }
+    };
+    phRead.onclick = readStay;
     const root = el("div", { class:"stay" },
       el("div", { class:"stay-h" }, el("label", { class:"f" }, el("span", {}, document.createTextNode("숙소"), nights), name), del),
       el("div", { class:"stay-dates" }, el("label", { class:"f" }, el("span", { text:"체크인" }), ci), el("label", { class:"f" }, el("span", { text:"체크아웃" }), co)),
-      loc);
+      phRow, loc);
     let lastLooked = s.loc?.query || "";
     placeSearch(name, (it) => {
       s.name = name.value.trim() ? name.value : it.name;
@@ -703,6 +780,7 @@ Rules: 24-hour times. For airports write a short Korean city/airport name plus t
       const n = nightsBetween(s.checkIn, s.checkOut); nights.textContent = n ? `${n}박` : ""; nights.hidden = !n;
       root.classList.toggle("empty", isBlankStay(s));
       del.hidden = isBlankStay(s);
+      showStayPhoto();
       renderLoc();
     };
     const renderLoc = () => {
@@ -732,10 +810,10 @@ Rules: 24-hour times. For airports write a short Korean city/airport name plus t
         loc.append(svgIcon("pin"), el("div", {}, el("small", {}, el("a", { href:`https://www.google.com/maps/search/?api=1&query=${q}`, target:"_blank", rel:"noopener", text:"구글 지도에서 위치 보기" })), photonOK === true ? el("small", { text:"이름을 적을 때 뜨는 목록에서 고르면 위치가 저장돼요." }) : null));
       }
     };
-    const lookup = async () => {
+    const lookup = async (force) => {
       const q = s.name.trim();
       if (!sample || q.length < 2 || q === lastLooked || s.loc?.source === "map") return;
-      if (photonOK === true) return;   // 지도 검색이 되는 곳에서는 목록에서 고르게 둔다
+      if (photonOK === true && force !== true) return;   // 지도 검색이 되는 곳에서는 목록에서 고르게 둔다
       lastLooked = q;
       s.loc = { status:"pending", query:q }; renderLoc();
       const prompt = `Find where this lodging is. Name as typed by a traveler: "${q.replace(/"/g, "'")}". Trip destination: "${(S.to || "").replace(/"/g, "'")}".
@@ -763,12 +841,12 @@ If you are not confident which property this is, reply {"found":false,"reason":"
       if (grew) renderStays(); else sync();
       changed();
     };
-    name.onblur = lookup;
+    name.onblur = () => lookup();
     name.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); lookup(); } };
     ci.oninput = () => { s.checkIn = ci.value; if (s.checkOut && s.checkOut <= s.checkIn) { const d = parseD(s.checkIn); d.setDate(d.getDate()+1); s.checkOut = fmtD(d); } if (ensureTrailing(S.stays, isBlankStay, blankStay)) renderStays(); else sync(); changed(); };
     co.oninput = () => { s.checkOut = co.value; if (ensureTrailing(S.stays, isBlankStay, blankStay)) renderStays(); else sync(); changed(); };
-    del.onclick = () => { S.stays = S.stays.filter(x => x !== s); renderStays(); changed(); };
-    return { root, sync };
+    del.onclick = () => { S.stays = S.stays.filter(x => x !== s); const ph = stayPhotos.get(s.id); if (ph) URL.revokeObjectURL(ph.url); stayPhotos.delete(s.id); renderStays(); changed(); };
+    return { root, sync, lookup };
   };
   const refreshStayBounds = () => { for (const r of stayRows.values()) r.sync(); };
 
@@ -790,10 +868,10 @@ If you are not confident which property this is, reply {"found":false,"reason":"
     const num = el("span", { class:"pnum" });
     const text = el("input", { placeholder:"가고 싶은 곳이나 할 일", autocomplete:"off", "aria-label":"일정" });
     const date = el("select", { "aria-label":"날짜" });
-    const time = el("input", { type:"time", "aria-label":"시간" });
+    const time = el("input", { type:"time", "aria-label":"그곳에 도착할 시간" });
     const del = el("button", { class:"icon-btn", type:"button", "aria-label":"일정 지우기" }, svgIcon("x"));
     const chip = el("div", { class:"pplace", hidden:"" });
-    const root = el("div", { class:"plan" }, num, text, del, el("div", { class:"plan-meta" }, date, time), chip);
+    const root = el("div", { class:"plan" }, num, text, del, el("div", { class:"plan-meta" }, el("label", { class:"f" }, el("span", { text:"날짜" }), date), el("label", { class:"f" }, el("span", { text:"도착 시간" }), time)), chip);
     const renderChip = () => {
       chip.textContent = "";
       if (!p.place || isBlankPlan(p)) { chip.hidden = true; return; }
@@ -885,7 +963,7 @@ If you are not confident which property this is, reply {"found":false,"reason":"
   const isEmpty = () => !S.from && !S.to && !S.startDate && !S.flights.out.flightNo && !S.stays.some(s => s.name) && !S.plans.some(p => p.text);
   const renderStarter = () => { $("starter").hidden = !(loaded && isEmpty()); };
   $("loadSample").onclick = () => {
-    S = {
+    S = normalize({
       from:"서울", to:"오사카", startDate:"2027-03-12", endDate:"2027-03-15",
       flights:{
         out:{ flightNo:"TB101", fromAirport:"김포 GMP", toAirport:"간사이 KIX", date:"2027-03-12", depart:"09:00", arrive:"10:50" },
@@ -898,7 +976,7 @@ If you are not confident which property this is, reply {"found":false,"reason":"
         { id:uid(), text:"오사카성 공원 산책", date:"2027-03-13", time:"10:00" },
         { id:uid(), text:"구로몬 시장에서 점심", date:"2027-03-13", time:"12:30" },
         { id:uid(), text:"교토 후시미이나리 신사", date:"2027-03-14", time:"09:30" },
-        { id:uid(), text:"기념품 쇼핑", date:"", time:"" } ] };
+        { id:uid(), text:"기념품 쇼핑", date:"", time:"" } ] });
     renderAll(); changed(); go(CH.length - 1, 1);
   };
 
@@ -935,6 +1013,7 @@ If you are not confident which property this is, reply {"found":false,"reason":"
     planRows.forEach(r => r.root.remove()); planRows.clear();
     bindTop(); renderPasses(); renderStays(); renderPlans(); renderPreview(); renderStarter();
   }
+  const LEG_MODES = { walk:"🚶", subway:"🚇", bus:"🚌", train:"🚆", tram:"🚋", taxi:"🚕", car:"🚗", ferry:"⛴️", plane:"✈️", transit:"🚇" };
   function cleanPlace(v) {
     if (!v || typeof v !== "object") return null;
     const lat = +v.lat, lng = +v.lng;
@@ -945,7 +1024,10 @@ If you are not confident which property this is, reply {"found":false,"reason":"
     const base = fresh();
     if (!d || typeof d !== "object") return base;
     const str = (v) => typeof v === "string" ? v : "";
-    const out = { from:str(d.from), to:str(d.to), backFrom:str(d.backFrom), backTo:str(d.backTo), startDate:str(d.startDate), endDate:str(d.endDate), flights:{}, stays:[], plans:[], geo:{} };
+    const out = { from:str(d.from), to:str(d.to), backFrom:str(d.backFrom), backTo:str(d.backTo), startDate:str(d.startDate), endDate:str(d.endDate), flights:{}, stays:[], plans:[], geo:{}, legs:{} };
+    if (d.legs && typeof d.legs === "object") for (const [k, v] of Object.entries(d.legs).slice(0, 400)) {
+      if (v && typeof v === "object" && LEG_MODES[v.mode] && Number.isFinite(+v.minutes)) out.legs[k] = { mode:v.mode, label: typeof v.label === "string" ? v.label.slice(0, 40) : "", minutes: Math.round(+v.minutes), note: typeof v.note === "string" ? v.note.slice(0, 80) : "" };
+    }
     if (d.geo && typeof d.geo === "object") for (const [k, v] of Object.entries(d.geo).slice(0, 300)) {
       if (v && v.none === true) out.geo[k] = { none:true };
       else if (v && Number.isFinite(+v.lat) && Number.isFinite(+v.lng) && Math.abs(+v.lat) <= 90 && Math.abs(+v.lng) <= 180) out.geo[k] = { lat:+v.lat, lng:+v.lng };
@@ -1075,25 +1157,45 @@ If you are not confident which property this is, reply {"found":false,"reason":"
     root.append(road);
 
     // days
+    const routes = dayRoutes();
+    const tight = [];
     if (ds.length) {
       root.append(el("div", { class:"pl-h", style:"margin:6px 2px 0" }, el("small", { text:"DAY BY DAY" }), el("h4", { text:"날짜별 계획" })));
+      if (planStatus) root.append(el("p", { class:"pl-status", text: planStatus }));
+      const fl = (f, lab) => `${f.flightNo || lab} ${[code(f.fromAirport) || f.fromAirport, code(f.toAirport) || f.toAirport].filter(Boolean).join(" → ")}`.trim();
       ds.forEach((d, i) => {
-        const ev = [];
+        const r = routes[i], tl = el("ol", { class:"pl-tl" });
         const tonight = stays.find(s => s.checkIn && s.checkOut && s.checkIn <= d && d < s.checkOut);
-        for (const [f, lab] of [[fo,"가는 편"],[fr,"오는 편"]]) {
-          if (f.date !== d || !(f.depart || f.flightNo)) continue;
-          ev.push({ k: f.depart || "00:01", t: f.depart, icon:"plane", cls:"fly", title: `${f.flightNo || lab} ${[code(f.fromAirport) || f.fromAirport, code(f.toAirport) || f.toAirport].filter(Boolean).join(" → ")}`.trim(), sub: f.arrive ? `${f.arrive} 도착` : "" });
-        }
-        for (const s of stays) {
-          if (s.checkOut === d) ev.push({ k:"00:00", t:"오전", icon:"out", title:`체크아웃 · ${stayName(s)}` });
-          if (s.checkIn === d) ev.push({ k:"98", t:"", icon:"bed", title:`체크인 · ${stayName(s)}`, sub: s.loc?.address || "" });
-        }
-        for (const p of plans.filter(p => p.date === d)) ev.push({ k: p.time || "50", t: p.time, icon:"spot", text: p.text });
-        ev.sort((a, b) => a.k < b.k ? -1 : a.k > b.k ? 1 : 0);
-        const tl = el("ol", { class:"pl-tl" });
-        if (!ev.length) tl.append(el("li", { class:"pl-none", text:"자유 일정" }));
-        for (const e of ev) tl.append(el("li", { class:"pl-ev " + (e.cls || "") }, el("time", { text: e.t || "" }), svgIcon(e.icon),
-          el("div", {}, e.title ? el("b", { text:e.title }) : el("p", { text:e.text }), e.sub ? el("small", { text:e.sub }) : null)));
+        const ev = (time, icon, cls, title, sub, tag) => tl.append(el("li", { class:"pl-ev " + (cls || "") },
+          el("time", {}, document.createTextNode(time || ""), tag ? el("small", { text: tag }) : null), svgIcon(icon),
+          el("div", {}, el(cls === "spot" ? "p" : "b", { text:title }), sub ? el("small", { text:sub }) : null)));
+        const hasArrive = r.pts.some(p => p.role === "arrive"), hasDepart = r.pts.some(p => p.role === "depart");
+        if (fo.date === d && (fo.depart || fo.flightNo) && !hasArrive) ev(fo.depart, "plane", "fly", fl(fo, "가는 편"), fo.arrive ? `${fo.arrive} 도착` : "");
+        r.pts.forEach((p, k) => {
+          if (k > 0) {
+            const L = legInfo(r.pts[k-1], p);
+            const leg = el("li", { class:"pl-leg" }, el("span", { class:"line" }), el("span", { class:"em", text: L.icon }));
+            const subs = [];
+            if (L.depart) subs.push(`${L.depart}쯤 출발`);
+            if (L.km != null) subs.push(L.km < 1 ? `${Math.max(50, Math.round(L.km * 1000 / 50) * 50)}m` : `${L.km < 10 ? L.km.toFixed(1) : Math.round(L.km)}km`);
+            if (L.note) subs.push(L.note);
+            if (!L.ai && L.minutes) subs.push("거리로 추정");
+            const txt = el("div", {}, el("b", { text: L.minutes ? `${L.label} · 약 ${fmtMin(L.minutes)}` : "이동 방법은 길찾기에서 확인" }), subs.length ? el("small", { text: subs.join(" · ") }) : null);
+            if (L.tight) { txt.append(el("small", { class:"warn", text:`⚠ 앞 일정 뒤 ${L.gap}분 안에 도착해야 해요. 시간을 조정해 보세요.` })); tight.push(`D${i+1} ${r.pts[k-1].label} → ${p.label}: 이동 약 ${fmtMin(L.minutes)}, 일정 사이 ${L.gap}분`); }
+            leg.append(txt, el("a", { href: L.url, target:"_blank", rel:"noopener", text:"길찾기" }));
+            tl.append(leg);
+          }
+          if (p.role === "arrive") ev(fo.arrive || "", "plane", "fly", `${p.label} 도착`, [fo.flightNo, fo.depart ? `${fo.depart} 출발` : ""].filter(Boolean).join(" · "), fo.arrive ? "도착" : "");
+          else if (p.role === "depart") {
+            ev(p.time || "", "plane", "fly", `${p.label} 도착 · 출국 수속`, "국제선은 출발 2시간 전 도착을 권해요", p.time ? "도착" : "");
+            if (fr.depart || fr.flightNo) ev(fr.depart, "plane", "fly", fl(fr, "오는 편"), fr.arrive ? `${fr.arrive} 도착` : "");
+          }
+          else if (p.role === "start") ev(p.stay.checkOut === d ? "오전" : "", "out", "", `${p.stay.checkOut === d ? "체크아웃" : "출발"} · ${p.label}`, "");
+          else if (p.role === "end") ev("", "bed", "", `${p.stay.checkIn === d ? "체크인" : "숙소로"} · ${p.label}`, p.stay.loc?.address || "");
+          else ev(p.time || "", "spot", "spot", p.label, p.plan?.place ? [p.plan.place.name, p.plan.place.address].filter(Boolean).join(" · ") : "", p.time ? "도착" : "");
+        });
+        if (fr.date === d && (fr.depart || fr.flightNo) && !hasDepart) ev(fr.depart, "plane", "fly", fl(fr, "오는 편"), fr.arrive ? `${fr.arrive} 도착` : "");
+        if (!tl.children.length) tl.append(el("li", { class:"pl-none", text:"자유 일정" }));
         root.append(el("section", { class:"pl-day" },
           el("div", { class:"pl-dh" }, el("span", { class:"n", text:`D${i+1}` }), el("b", { text: longD(d) }), el("span", { text: tonight ? `🛏 ${stayName(tonight)}` : i === ds.length - 1 ? "귀국" : "" })),
           tl));
@@ -1107,6 +1209,7 @@ If you are not confident which property this is, reply {"found":false,"reason":"
     if (!fo.depart && !fo.flightNo) checks.push("가는 편 항공 정보가 없어요.");
     if (!fr.depart && !fr.flightNo) checks.push("오는 편 항공 정보가 없어요.");
     for (const s of stays) if (s.loc?.status === "notfound" || s.loc?.status === "error") checks.push(`'${s.name.trim()}' 위치를 확실히 찾지 못했어요. 지도에서 확인해 보세요.`);
+    tight.forEach(t => checks.push(`이동 시간이 빠듯해요 — ${t}`));
     const loose = plans.filter(p => !p.date || !ds.includes(p.date));
     if (loose.length) checks.push(`날짜를 안 정한 일정 ${loose.length}개: ${loose.map(p => p.text.trim()).join(", ")}`);
     const ul = el("ul", { class:"pl-check" });
@@ -1119,172 +1222,263 @@ If you are not confident which property this is, reply {"found":false,"reason":"
 
   let downloads = null, lastFocus = null;
 
-  // ---------- 로드맵 지도 ----------
+  // ---------- 날짜별 동선 · 이동수단 · 지도 ----------
   const geoKey = (name) => `${name.trim().toLowerCase()}|${S.to.trim().toLowerCase()}`;
-  function mapPoints() {
-    const ds = days(), pts = [];
-    const fo = S.flights.out, fr = S.flights.ret;
-    const stays = S.stays.filter(s => s.name.trim());
-    const geoOf = (name, stay, place) => {
-      if (place && Number.isFinite(place.lat)) return { lat: place.lat, lng: place.lng };
-      if (stay?.loc?.status === "found" && Number.isFinite(stay.loc.lat) && Number.isFinite(stay.loc.lng) && (stay.loc.lat || stay.loc.lng)) return { lat: stay.loc.lat, lng: stay.loc.lng };
-      const g = S.geo?.[geoKey(name)]; return g && !g.none ? g : g?.none ? "none" : null;
-    };
-    const push = (name, kind, day, sub, stay, place) => {
-      if (!name) return;
-      const last = pts[pts.length - 1];
-      if (last && last.name === name) return;
-      pts.push({ name, kind, day, sub, geo: geoOf(name, stay, place), place, stayName: stay ? (stay.loc?.officialName || stay.name.trim()) : "" });
-    };
-    if (fo.toAirport) push(fo.toAirport.trim(), "airport", Math.max(0, ds.indexOf(fo.date)), fo.arrive ? `${fo.arrive} 도착` : "도착 공항");
-    ds.forEach((d, i) => {
-      S.plans.filter(p => p.text.trim() && p.date === d).sort((a, b) => (a.time || "99") < (b.time || "99") ? -1 : 1)
-        .forEach(p => push(p.text.trim(), "plan", i, p.time || "", null, p.place));
-      const st = stays.find(s => s.checkIn && s.checkOut && s.checkIn <= d && d < s.checkOut);
-      if (st) push(st.name.trim(), "stay", i, "숙소", st);
-    });
-    if (fr.fromAirport) push(fr.fromAirport.trim(), "airport", ds.length ? ds.length - 1 : 0, fr.depart ? `${fr.depart} 출발` : "출발 공항");
-    return pts;
+  const toMin = (t) => /^\d{2}:\d{2}$/.test(t || "") ? +t.slice(0,2) * 60 + +t.slice(3) : null;
+  const fromMin = (m) => { m = ((m % 1440) + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2,"0")}:${String(m % 60).padStart(2,"0")}`; };
+  const fmtMin = (m) => m >= 60 ? `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ""}` : `${m}분`;
+  let planStatus = "", planDay = "all";
+  function geoFor(o) {
+    const pl = o.plan?.place; if (pl && Number.isFinite(pl.lat)) return { lat: pl.lat, lng: pl.lng };
+    const L = o.stay?.loc; if (L?.status === "found" && Number.isFinite(L.lat) && Number.isFinite(L.lng) && (L.lat || L.lng)) return { lat: L.lat, lng: L.lng };
+    const g = S.geo?.[geoKey(o.name)]; return g ? (g.none ? "none" : g) : null;
   }
-  let geoBusy = false;
-  async function geocodeMissing(pts) {
-    const need = pts.filter(p => p.geo === null && p.kind !== "stay" || (p.kind === "stay" && p.geo === null));
-    if (!need.length || geoBusy) return false;
-    if (!sample) {
-      if (photonOK === false) return false;
-      geoBusy = true;
-      try {
-        await ensureBias();
-        S.geo = S.geo || {};
-        for (const p of need.slice(0, 12)) {
-          const q = p.name.replace(/\s*(→|->).*$/, "").replace(/(보기|산책|구경|에서 점심|에서 저녁|가기)$/,"").trim() || p.name;
-          const r = await photon(q, 1);
-          if (r === null && photonOK === false) break;
-          S.geo[geoKey(p.name)] = r && r[0] ? { lat: r[0].lat, lng: r[0].lng } : { none:true };
-        }
-        changed(); return true;
-      } finally { geoBusy = false; }
-    }
-    geoBusy = true;
-    const list = need.slice(0, 25).map((p, i) => ({ id: i, name: p.name, kind: p.kind }));
-    const prompt = `A traveller is visiting "${(S.to || "").replace(/"/g, "'")}" (departing from "${(S.from || "").replace(/"/g, "'")}"). For each entry give approximate coordinates so it can be pinned on a map.
-Entries (kind: airport | stay = hotel | plan = something they want to do, written freely in Korean):
-${JSON.stringify(list)}
-Reply with ONLY JSON: {"places":[{"id":0,"lat":34.67,"lng":135.50}]}
-Rules: For a plan that is a trip/transport like "A → B", use the destination B. For a plan that names an area or landmark, use its center. If you cannot tell where it is with reasonable confidence, use null for lat and lng. Never guess wildly.`;
-    try {
-      const r = await sample.json(prompt, { modelTier:"default", cache: { gcTime: 86400000 } });
-      const got = Array.isArray(r?.places) ? r.places : [];
-      S.geo = S.geo || {};
-      list.forEach((it) => {
-        const g = got.find(x => +x?.id === it.id);
-        const lat = +g?.lat, lng = +g?.lng;
-        S.geo[geoKey(it.name)] = g && g.lat !== null && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat || lng) ? { lat, lng } : { none:true };
-      });
-      changed();
-      return true;
-    } catch (e) { return false; }
-    finally { geoBusy = false; }
+  function dayRoutes() {
+    const ds = days(), fo = S.flights.out, fr = S.flights.ret;
+    const stays = S.stays.filter(s => s.name.trim());
+    const night = (d) => stays.find(s => s.checkIn && s.checkOut && s.checkIn <= d && d < s.checkOut);
+    const sName = (s) => s.loc?.status === "found" && s.loc.officialName ? s.loc.officialName : s.name.trim();
+    return ds.map((d, i) => {
+      const pts = [];
+      const add = (o) => { if (!o.name) return; const last = pts[pts.length - 1]; if (last && last.name === o.name) return; pts.push({ ...o, day: i, d, geo: geoFor(o) }); };
+      if (fo.toAirport.trim() && (fo.date === d || (!fo.date && i === 0))) add({ name: fo.toAirport.trim(), label: fo.toAirport.trim(), kind:"airport", role:"arrive", time: fo.arrive });
+      if (i > 0) { const pv = night(ds[i-1]); if (pv) add({ name: pv.name.trim(), label: sName(pv), kind:"stay", role:"start", stay: pv }); }
+      S.plans.filter(p => p.text.trim() && p.date === d).sort((a, b) => (a.time || "99") < (b.time || "99") ? -1 : 1)
+        .forEach(p => add({ name: p.text.trim(), label: p.text.trim(), kind:"plan", role:"plan", time: p.time, plan: p }));
+      if (fr.fromAirport.trim() && (fr.date === d || (!fr.date && i === ds.length - 1))) {
+        const dm = toMin(fr.depart);
+        add({ name: fr.fromAirport.trim(), label: fr.fromAirport.trim(), kind:"airport", role:"depart", time: dm != null ? fromMin(dm - 120) : "" });
+      } else { const st = night(d); if (st) add({ name: st.name.trim(), label: sName(st), kind:"stay", role:"end", stay: st }); }
+      return { d, i, pts };
+    });
   }
   const kmBetween = (a, b) => {
     const R = 6371, t = Math.PI / 180, dLat = (b.lat - a.lat) * t, dLng = (b.lng - a.lng) * t;
     const h = Math.sin(dLat/2)**2 + Math.cos(a.lat*t) * Math.cos(b.lat*t) * Math.sin(dLng/2)**2;
     return 2 * R * Math.asin(Math.sqrt(h));
   };
-  const gmapsPlace0 = (p) => p.geo && p.geo !== "none" ? `https://www.google.com/maps/search/?api=1&query=${p.geo.lat},${p.geo.lng}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.stayName || p.name} ${S.to}`)}`;
-  const gmapsPlace = (p) => gmapsPlace0(p);
-  const gmapsRoute = (pts) => {
-    const q = (p) => p.geo && p.geo !== "none" ? `${p.geo.lat},${p.geo.lng}` : `${p.stayName || p.name} ${S.to}`.trim();
+  const hasGeo = (p) => p.geo && p.geo !== "none";
+  const qOf = (p) => hasGeo(p) ? `${p.geo.lat},${p.geo.lng}` : `${p.label} ${S.to}`.trim();
+  const legKey = (a, b) => `${a.name}→${b.name}`.toLowerCase();
+  function guessLeg(km) {
+    if (km == null) return null;
+    if (km < 0.08) return { mode:"walk", label:"바로 옆", minutes:1 };
+    if (km < 1.2) return { mode:"walk", label:"걸어서", minutes: Math.max(2, Math.round(km * 1.3 / 4.5 * 60)) };
+    if (km < 25) return { mode:"transit", label:"대중교통", minutes: Math.round(10 + km * 1.3 / 22 * 60), note:`택시 약 ${fmtMin(Math.round(4 + km * 1.3 / 28 * 60))}` };
+    if (km < 200) return { mode:"train", label:"기차·고속버스", minutes: Math.round(20 + km * 1.25 / 70 * 60) };
+    return { mode:"train", label:"장거리 열차·항공", minutes: Math.round(40 + km / 160 * 60) };
+  }
+  function legInfo(a, b) {
+    const km = hasGeo(a) && hasGeo(b) ? kmBetween(a.geo, b.geo) : null;
+    const ai = S.legs?.[legKey(a, b)];
+    const g = ai || guessLeg(km) || {};
+    const mode = g.mode || "transit";
+    const travel = mode === "walk" ? "walking" : mode === "taxi" || mode === "car" ? "driving" : "transit";
+    const url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(qOf(a))}&destination=${encodeURIComponent(qOf(b))}&travelmode=${travel}`;
+    let depart = "", tight = false, gap = null;
+    const tb = toMin(b.time);
+    if (g.minutes && tb != null) {
+      depart = fromMin(tb - g.minutes);
+      const ta = toMin(a.time);
+      if (ta != null && a.role === "plan" && tb > ta) { gap = tb - ta; tight = gap < g.minutes; }
+    }
+    return { km, ai: !!ai, mode, icon: LEG_MODES[mode] || "🚇", label: g.label || "", minutes: g.minutes || 0, note: g.note || "", url, depart, tight, gap };
+  }
+  let geoBusy = false;
+  async function geocodeMissing(pts) {
+    const need = pts.filter(p => p.geo === null);
+    if (!need.length || geoBusy) return false;
+    const uniq = [...new Map(need.map(p => [geoKey(p.name), p])).values()];
+    S.geo = S.geo || {};
+    geoBusy = true;
+    try {
+      if (!sample) {
+        if (photonOK === false) return false;
+        await ensureBias();
+        for (const p of uniq.slice(0, 15)) {
+          const q = p.name.replace(/\s*(→|->).*$/, "").replace(/\s*(보기|산책|구경|투어|에서 점심|에서 저녁|에서 아침|가기|방문)$/, "").trim() || p.name;
+          const r = await photon(q, 1);
+          if (r === null && photonOK === false) break;
+          S.geo[geoKey(p.name)] = r && r[0] ? { lat: r[0].lat, lng: r[0].lng } : { none:true };
+        }
+        changed(); return true;
+      }
+      const list = uniq.slice(0, 25).map((p, i) => ({ id: i, name: p.name, kind: p.kind }));
+      const prompt = `A traveller is visiting "${(S.to || "").replace(/"/g, "'")}" (from "${(S.from || "").replace(/"/g, "'")}"). For each entry give approximate coordinates so it can be pinned on a map.
+Entries (kind: airport | stay = hotel | plan = something they want to do, written freely in Korean):
+${JSON.stringify(list)}
+Reply with ONLY JSON: {"places":[{"id":0,"lat":34.67,"lng":135.50}]}
+Rules: For a plan that is a trip/transport like "A → B", use the destination B. For a plan naming an area or landmark, use its center. If you cannot tell where it is with reasonable confidence, use null for lat and lng. Never guess wildly.`;
+      const r = await sample.json(prompt, { modelTier:"default", cache: { gcTime: 86400000 } });
+      const got = Array.isArray(r?.places) ? r.places : [];
+      list.forEach((it) => {
+        const g = got.find(x => +x?.id === it.id);
+        const lat = +g?.lat, lng = +g?.lng;
+        S.geo[geoKey(it.name)] = g && g.lat !== null && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat || lng) ? { lat, lng } : { none:true };
+      });
+      changed(); return true;
+    } catch (e) { return false; }
+    finally { geoBusy = false; }
+  }
+  let legsBusy = false;
+  async function aiLegs(routes) {
+    if (!sample || legsBusy) return false;
+    const need = [];
+    for (const r of routes) for (let k = 1; k < r.pts.length; k++) {
+      const a = r.pts[k-1], b = r.pts[k], key = legKey(a, b);
+      if (!S.legs?.[key] && !need.some(x => x.key === key)) need.push({ key, a, b });
+    }
+    if (!need.length) return false;
+    legsBusy = true;
+    const list = need.slice(0, 30).map((x, i) => ({ id:i, from: { name: x.a.label, kind: x.a.kind, ...(hasGeo(x.a) ? x.a.geo : {}) }, to: { name: x.b.label, kind: x.b.kind, ...(hasGeo(x.b) ? x.b.geo : {}) }, km: hasGeo(x.a) && hasGeo(x.b) ? +kmBetween(x.a.geo, x.b.geo).toFixed(1) : null }));
+    const prompt = `You plan local transport for a Korean traveller in "${(S.to || "").replace(/"/g, "'")}". For each leg pick the single best way to get from "from" to "to" (what a local would recommend: fastest reasonable public transport, walking for short hops, taxi only if transit is poor; for airports use the usual airport train/bus).
+Legs: ${JSON.stringify(list)}
+Reply with ONLY JSON: {"legs":[{"id":0,"mode":"walk|subway|bus|train|tram|taxi|car|ferry|plane","label":"짧은 한국어 이름 (예: 미도스지선 지하철, JR 하루카, 도보)","minutes":20,"note":"짧은 한국어 메모 (예: 난바역 → 혼마치역, 환승 1회)"}]}
+minutes = typical door-to-door minutes including walking to stations. If a leg is unclear, still give your best estimate from the km value.`;
+    try {
+      const r = await sample.json(prompt, { modelTier:"default", cache: { gcTime: 86400000 } });
+      const got = Array.isArray(r?.legs) ? r.legs : [];
+      S.legs = S.legs || {};
+      list.forEach((it) => {
+        const g = got.find(x => +x?.id === it.id); if (!g) return;
+        const m = Math.round(+g.minutes);
+        if (!LEG_MODES[g.mode] || !Number.isFinite(m) || m < 1 || m > 1440) return;
+        S.legs[need[it.id].key] = { mode: g.mode, label: String(g.label || "").slice(0, 40), minutes: m, note: String(g.note || "").slice(0, 80) };
+      });
+      changed(); return true;
+    } catch (e) { return false; }
+    finally { legsBusy = false; }
+  }
+  const dirUrl = (pts) => {
     const use = pts.length > 10 ? [pts[0], ...pts.slice(1, -1).filter((_, i, a) => i % Math.ceil(a.length / 8) === 0).slice(0, 8), pts[pts.length - 1]] : pts;
-    if (use.length < 2) return use.length ? gmapsPlace(use[0]) : "";
-    const mid = use.slice(1, -1).map(q).join("|");
-    return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(q(use[0]))}&destination=${encodeURIComponent(q(use[use.length - 1]))}${mid ? `&waypoints=${encodeURIComponent(mid)}` : ""}`;
+    if (use.length < 2) return use.length ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(qOf(use[0]))}` : "";
+    const mid = use.slice(1, -1).map(qOf).join("|");
+    return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(qOf(use[0]))}&destination=${encodeURIComponent(qOf(use[use.length - 1]))}${mid ? `&waypoints=${encodeURIComponent(mid)}` : ""}`;
   };
-  function renderPlanMap(box, allowFetch = true) {
+  const placeUrl = (p) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(qOf(p))}`;
+  function drawMap(located) {
+    const W = 340, H = 240, pad = 30;
+    const midLat = located.reduce((a, p) => a + p.geo.lat, 0) / located.length;
+    const kx = Math.cos(midLat * Math.PI / 180);
+    const xs = located.map(p => p.geo.lng * kx), ys = located.map(p => -p.geo.lat);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const span = Math.max(x1 - x0, (y1 - y0) * (W - 2*pad) / (H - 2*pad), 0.01);
+    const sc = (W - 2*pad) / span, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    const P = (p) => [W/2 + (p.geo.lng * kx - cx) * sc, H/2 + (-p.geo.lat - cy) * sc];
+    const ns = "http://www.w3.org/2000/svg";
+    const E = (tag, at = {}) => { const e = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(at)) e.setAttribute(k, v); return e; };
+    const svg = E("svg", { viewBox:`0 0 ${W} ${H}`, class:"pl-svg", role:"img", "aria-label":"동선 지도" });
+    for (let g = 1; g < 6; g++) svg.append(E("line", { x1: g*W/6, y1:0, x2: g*W/6, y2:H, stroke:"var(--line)", "stroke-width":"1" }));
+    for (let g = 1; g < 4; g++) svg.append(E("line", { x1:0, y1: g*H/4, x2:W, y2: g*H/4, stroke:"var(--line)", "stroke-width":"1" }));
+    const kmPerPx = 111.32 / sc;
+    const nice = [0.1,0.2,0.5,1,2,5,10,20,50,100,200,500,1000].find(v => v / kmPerPx >= 40) || 1000;
+    svg.append(E("line", { x1:12, y1:H-14, x2:12 + nice / kmPerPx, y2:H-14, stroke:"var(--muted)", "stroke-width":"2" }));
+    const st = E("text", { x:12, y:H-20, "font-size":"10", fill:"var(--muted)" }); st.textContent = nice >= 1 ? `${nice}km` : `${nice*1000}m`; svg.append(st);
+    const nt = E("text", { x:W-16, y:20, "font-size":"11", "font-weight":"700", fill:"var(--muted)", "text-anchor":"middle" }); nt.textContent = "N"; svg.append(nt);
+    svg.append(E("path", { d:`M${W-16} 24 l-4 9 h8 z`, fill:"var(--muted)" }));
+    const placed = [];
+    const pos = located.map((p) => {
+      const [bx, by] = P(p); let x = bx, y = by, k = 0;
+      const same = placed.findIndex((q, j) => located[j].name === p.name);
+      if (same >= 0) return placed[same];
+      while (placed.some(([qx, qy]) => Math.hypot(qx - x, qy - y) < 20) && k < 24) { k++; const a = k * 2.4; x = bx + Math.cos(a) * (12 + k * 2); y = by + Math.sin(a) * (12 + k * 2); }
+      x = Math.min(W - 14, Math.max(14, x)); y = Math.min(H - 14, Math.max(14, y));
+      placed.push([x, y]); return [x, y];
+    });
+    for (let i = 1; i < located.length; i++) {
+      if (located[i].day !== located[i-1].day && located[i].name !== located[i-1].name) continue;
+      const [ax, ay] = pos[i-1], [bx, by] = pos[i];
+      svg.append(E("line", { x1:ax, y1:ay, x2:bx, y2:by, stroke: SEG[located[i].day % SEG.length], "stroke-width":"2.5", "stroke-dasharray":"5 4", "stroke-linecap":"round", opacity:".85" }));
+    }
+    const drawn = new Set();
+    for (let li = located.length - 1; li >= 0; li--) {
+      const p = located[li]; const [x, y] = pos[li];
+      const key = `${Math.round(x)},${Math.round(y)}`; if (drawn.has(key)) continue; drawn.add(key);
+      const a = E("a", { href: placeUrl(p), target:"_blank", rel:"noopener" });
+      const t = E("title"); t.textContent = p.label; a.append(t);
+      a.append(E("circle", { cx:x, cy:y, r: p.kind === "stay" ? 12 : 10.5, fill: p.kind === "airport" ? "var(--ink)" : SEG[p.day % SEG.length], stroke:"var(--surface)", "stroke-width":"2" }));
+      const tx = E("text", { x, y: y + 3.5, "font-size":"10", "font-weight":"700", fill: p.kind === "airport" ? "var(--app)" : "#fff", "text-anchor":"middle" });
+      tx.textContent = p.kind === "airport" ? "✈" : p.kind === "stay" ? "H" : String(p.n); a.append(tx);
+      svg.append(a);
+    }
+    return svg;
+  }
+  function renderPlanMap(box) {
     if (!box) return;
     box.textContent = "";
-    const pts = mapPoints();
-    if (!pts.length) { box.append(el("p", { class:"pl-map-note", text:"공항·숙소·날짜를 정한 일정이 있으면 지도 위에 위치를 찍어 드려요." })); return; }
-    const route = gmapsRoute(pts);
-    box.append(el("div", { class:"pl-map-h" }, el("b", { text:"지도로 보는 동선" }), route ? el("a", { href: route, target:"_blank", rel:"noopener", text:"구글 지도에서 경로 열기" }) : null));
-    const missing = pts.some(p => p.geo === null);
-    if (missing && allowFetch && (sample || photonOK !== false)) {
-      box.append(el("p", { class:"pl-map-note", text:"장소 위치를 확인하는 중… (몇 초 걸려요)" }));
-      geocodeMissing(pts).then((ok) => { if ($("plMap") === box) renderPlanMap(box, false); });
+    const routes = dayRoutes().filter(r => r.pts.length);
+    if (!routes.length) { box.append(el("p", { class:"pl-map-note", text:"공항·숙소·날짜를 정한 일정이 있으면 지도 위에 위치를 찍어 드려요." })); return; }
+    let pn = 0; routes.forEach(r => r.pts.forEach(p => { p.n = p.kind === "plan" ? ++pn : 0; }));
+    if (planDay !== "all" && !routes.some(r => r.i === planDay)) planDay = "all";
+    box.append(el("div", { class:"pl-map-h" }, el("b", { text:"지도로 보는 동선" })));
+    const chips = el("div", { class:"pl-daychips" });
+    const chip = (v, text, color) => { const b = el("button", { type:"button", "aria-pressed": planDay === v ? "true" : "false" }, color ? el("i", { style:`background:${color}` }) : null, document.createTextNode(text)); b.onclick = () => { planDay = v; renderPlanMap(box); }; chips.append(b); };
+    chip("all", "전체");
+    routes.forEach(r => chip(r.i, `D${r.i + 1} ${shortD(r.d).replace(/ \(.\)/, "")}`, SEG[r.i % SEG.length]));
+    box.append(chips);
+    const shown = planDay === "all" ? routes : routes.filter(r => r.i === planDay);
+    const located = shown.flatMap(r => r.pts).filter(hasGeo);
+    if (planStatus) box.append(el("p", { class:"pl-status", text: planStatus }));
+    if (located.length) box.append(drawMap(located));
+    const dirs = el("div", { class:"pl-dirs" });
+    for (const r of shown) {
+      if (r.pts.length < 2) continue;
+      const a = el("a", { href: dirUrl(r.pts), target:"_blank", rel:"noopener" }, el("i", { style:`background:${SEG[r.i % SEG.length]}` }), document.createTextNode(`D${r.i + 1} · ${longD(r.d)} 동선 (${r.pts.length}곳)`), el("span", { text:"구글 지도 길찾기 →" }));
+      dirs.append(a);
     }
-    let pn = 0;
-    pts.forEach(p => { p.n = p.kind === "plan" ? ++pn : 0; });
-    const located = pts.filter(p => p.geo && p.geo !== "none");
-    if (located.length) {
-      const W = 340, H = 240, pad = 30;
-      const midLat = located.reduce((a, p) => a + p.geo.lat, 0) / located.length;
-      const kx = Math.cos(midLat * Math.PI / 180);
-      const xs = located.map(p => p.geo.lng * kx), ys = located.map(p => -p.geo.lat);
-      let [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-      const span = Math.max(x1 - x0, (y1 - y0) * (W - 2*pad) / (H - 2*pad), 0.01);
-      const sc = (W - 2*pad) / span;
-      const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-      const P = (p) => [W/2 + (p.geo.lng * kx - cx) * sc, H/2 + (-p.geo.lat - cy) * sc];
-      const ns = "http://www.w3.org/2000/svg";
-      const S_ = (tag, at = {}) => { const e = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(at)) e.setAttribute(k, v); return e; };
-      const svg = S_("svg", { viewBox:`0 0 ${W} ${H}`, class:"pl-svg", role:"img", "aria-label":"동선 지도" });
-      for (let g = 1; g < 6; g++) { svg.append(S_("line", { x1: g*W/6, y1:0, x2: g*W/6, y2:H, stroke:"var(--line)", "stroke-width":"1" })); }
-      for (let g = 1; g < 4; g++) { svg.append(S_("line", { x1:0, y1: g*H/4, x2:W, y2: g*H/4, stroke:"var(--line)", "stroke-width":"1" })); }
-      // 축척
-      const kmPerPx = 111.32 / sc;
-      const nice = [0.1,0.2,0.5,1,2,5,10,20,50,100,200,500,1000].find(v => v / kmPerPx >= 40) || 1000;
-      const bw = nice / kmPerPx;
-      svg.append(S_("line", { x1:12, y1:H-14, x2:12+bw, y2:H-14, stroke:"var(--muted)", "stroke-width":"2" }));
-      const st = S_("text", { x:12, y:H-20, "font-size":"10", fill:"var(--muted)" }); st.textContent = `${nice >= 1 ? nice : nice*1000}${nice >= 1 ? "km" : "m"}`; svg.append(st);
-      const nt = S_("text", { x:W-16, y:20, "font-size":"11", "font-weight":"700", fill:"var(--muted)", "text-anchor":"middle" }); nt.textContent = "N"; svg.append(nt);
-      svg.append(S_("path", { d:`M${W-16} 24 l-4 9 h8 z`, fill:"var(--muted)" }));
-      const placed = [];
-      const pos = located.map((p) => {
-        const [x0_, y0_] = P(p); let x = x0_, y = y0_, k = 0;
-        while (placed.some(([qx, qy]) => Math.hypot(qx - x, qy - y) < 20) && k < 24) { k++; const a = k * 2.4; x = x0_ + Math.cos(a) * (12 + k * 2); y = y0_ + Math.sin(a) * (12 + k * 2); }
-        x = Math.min(W - 14, Math.max(14, x)); y = Math.min(H - 14, Math.max(14, y));
-        placed.push([x, y]); return [x, y];
-      });
-      for (let i = 1; i < located.length; i++) {
-        const [ax, ay] = pos[i-1], [bx, by] = pos[i];
-        svg.append(S_("line", { x1:ax, y1:ay, x2:bx, y2:by, stroke: SEG[located[i].day % SEG.length], "stroke-width":"2.5", "stroke-dasharray":"5 4", "stroke-linecap":"round", opacity:".85" }));
-      }
-      for (let li = located.length - 1; li >= 0; li--) {
-        const p = located[li]; const [x, y] = pos[li];
-        const a = S_("a", { href: gmapsPlace(p), target:"_blank", rel:"noopener" });
-        const t = S_("title"); t.textContent = p.stayName || p.name; a.append(t);
-        a.append(S_("circle", { cx:x, cy:y, r: p.kind === "stay" ? 12 : 10.5, fill: p.kind === "airport" ? "var(--ink)" : SEG[p.day % SEG.length], stroke:"var(--surface)", "stroke-width":"2" }));
-        const tx = S_("text", { x, y: y + 3.5, "font-size":"10", "font-weight":"700", fill: p.kind === "airport" ? "var(--app)" : "#fff", "text-anchor":"middle" });
-        tx.textContent = p.kind === "airport" ? "✈" : p.kind === "stay" ? "H" : String(p.n); a.append(tx);
-        svg.append(a);
-      }
-      box.append(svg);
-    }
+    if (dirs.children.length) box.append(dirs);
     const ul = el("ol", { class:"pl-pts" });
-    let prev = null;
-    pts.forEach((p, i) => {
-      const has = p.geo && p.geo !== "none";
-      const dist = has && prev ? kmBetween(prev, p.geo) : null;
-      const meta = [`D${p.day + 1}`, p.sub, dist != null ? (dist < 1 ? `이전 곳에서 약 ${Math.round(dist * 1000 / 50) * 50}m` : `이전 곳에서 약 ${dist < 10 ? dist.toFixed(1) : Math.round(dist)}km`) : "", p.geo === "none" ? "위치 확인 필요" : ""].filter(Boolean).join(" · ");
-      const badge = el("i", { text: p.kind === "airport" ? "✈" : p.kind === "stay" ? "H" : String(p.n) });
-      badge.style.background = p.kind === "airport" ? "var(--ink)" : SEG[p.day % SEG.length];
-      ul.append(el("li", { class:"pl-pt" }, badge, el("div", {}, el("b", { text: p.stayName || p.name }), el("small", { text: meta })), el("a", { href: gmapsPlace(p), target:"_blank", rel:"noopener", text:"구글 지도" })));
-      if (has) prev = p.geo;
-    });
+    for (const r of shown) {
+      if (shown.length > 1) ul.append(el("li", { class:"pl-pgroup", text:`D${r.i + 1} · ${longD(r.d)}` }));
+      r.pts.forEach((p, k) => {
+        const L = k > 0 ? legInfo(r.pts[k-1], p) : null;
+        const meta = [p.time ? `${p.time} ${p.role === "depart" ? "까지 공항 도착" : "도착"}` : "", L && L.minutes ? `${L.icon} ${L.label} 약 ${fmtMin(L.minutes)}` : "", p.geo === "none" ? "위치 확인 필요" : ""].filter(Boolean).join(" · ");
+        const badge = el("i", { text: p.kind === "airport" ? "✈" : p.kind === "stay" ? "H" : String(p.n) });
+        badge.style.background = p.kind === "airport" ? "var(--ink)" : SEG[p.day % SEG.length];
+        ul.append(el("li", { class:"pl-pt" }, badge, el("div", {}, el("b", { text: p.label }), meta ? el("small", { text: meta }) : null), el("a", { href: placeUrl(p), target:"_blank", rel:"noopener", text:"구글 지도" })));
+      });
+    }
     box.append(ul);
     const notes = [];
-    if (located.length) notes.push("지도의 점은 대략적인 위치이고, 거리는 직선거리예요. 정확한 위치와 이동 시간은 '구글 지도'에서 확인해 주세요.");
-    else if (!sample) notes.push("이 화면에서는 위치를 자동으로 찾을 수 없어요. '구글 지도' 버튼으로 각 장소를 확인해 주세요.");
+    if (located.length) notes.push("지도의 점은 대략적인 위치예요. 정확한 위치와 이동 시간은 '구글 지도 길찾기'에서 확인해 주세요.");
+    else if (!sample && photonOK === false) notes.push("이 화면에서는 위치를 자동으로 찾을 수 없어요. '구글 지도' 버튼으로 각 장소를 확인해 주세요.");
     if (S.plans.some(p => p.text.trim() && !p.date)) notes.push("날짜를 정하지 않은 일정은 지도에 넣지 않았어요.");
     notes.forEach(t => box.append(el("p", { class:"pl-map-note", text:t })));
   }
 
+  function renderSheet(reset) {
+    const body = $("sheetBody"), st = body.scrollTop;
+    body.textContent = ""; body.append(buildPlan()); renderPlanMap($("plMap"));
+    body.scrollTop = reset ? 0 : st;
+  }
+  let enriching = false;
+  async function enrichPlan() {
+    if (enriching) return;
+    enriching = true;
+    try {
+      const pts = dayRoutes().flatMap(r => r.pts);
+      if (pts.some(p => p.geo === null) && (sample || photonOK !== false)) {
+        planStatus = "장소 위치를 확인하는 중… (몇 초 걸려요)"; renderSheet();
+        await geocodeMissing(pts);
+      }
+      if (sample) {
+        const routes = dayRoutes();
+        const missing = routes.some(r => r.pts.some((p, k) => k > 0 && !S.legs?.[legKey(r.pts[k-1], p)]));
+        if (missing) { planStatus = "장소 사이 이동수단을 찾는 중… (20초 정도 걸려요)"; renderSheet(); await aiLegs(routes); }
+      }
+    } finally {
+      enriching = false; planStatus = "";
+      if ($("sheet").classList.contains("open")) renderSheet();
+    }
+  }
   function openPlan() {
-    const body = $("sheetBody"); body.textContent = ""; body.append(buildPlan()); body.scrollTop = 0; renderPlanMap($("plMap"));
+    planDay = "all";
+    renderSheet(true);
     $("saveMsg").textContent = "";
     const sh = $("sheet"); lastFocus = document.activeElement;
     sh.classList.add("open"); sh.setAttribute("aria-hidden", "false");
     setTimeout(() => $("sheetClose").focus(), 50);
+    enrichPlan();
   }
   function closePlan() {
     const sh = $("sheet"); sh.classList.remove("open"); sh.setAttribute("aria-hidden", "true");
