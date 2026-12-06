@@ -1,7 +1,7 @@
 # 심재동 시험 문제은행 (통신·항법·자동비행)
 
 - `bank.json` 문제은행 (출제된 문제 누적, 정답은 1부터 시작하는 보기 번호)
-- `progress.json` 회차별 출제·오답 기록
+- `progress.json` 회차별 출제·오답 기록 (1회차 20문항; 나머지 10문항은 다음 회차용으로 bank.json에 보관)
 - `roundNN_quiz.md` / `roundNN_answers.md` 문제 / 정답·해설
 
 ## 규칙
