@@ -451,6 +451,156 @@
    ],
    "answer": 2,
    "explanation": "FCC: 오토스로틀 기능, 오토파일럿 명령, F/D 명령, 고도경보, 스피드 트림, 마하 트림 명령."
+  },
+  {
+   "id": "T001",
+   "topic": "자동비행(FCC)",
+   "page": 1,
+   "priority": 0,
+   "question": "스피드 트림(Speed Trim)이 작동하는 조건은?",
+   "choices": [
+    "오토파일럿이 연결되었을 때만",
+    "항상 작동",
+    "오토파일럿이 연결되지 않았을 때만",
+    "착륙 플레어 중에만"
+   ],
+   "answer": 3,
+   "explanation": "스피드 트림은 저속·고추력에서 안정성을 높이며 A/P 미연결 시에만 작동한다. A/P를 연결하면 자동 스태빌라이저 트림이 대신 작동."
+  },
+  {
+   "id": "T007",
+   "topic": "속도·방위",
+   "page": 1,
+   "priority": 0,
+   "question": "고도가 높아질수록 같은 지시대기속도(IAS)에서 진대기속도(TAS)는?",
+   "choices": [
+    "커진다",
+    "작아진다",
+    "변하지 않는다",
+    "해면과 항상 같다"
+   ],
+   "answer": 1,
+   "explanation": "고도가 높을수록 공기밀도가 낮아 같은 IAS에도 TAS가 커진다(해면 표준대기에서만 CAS=EAS=TAS)."
+  },
+  {
+   "id": "T006",
+   "topic": "자동비행(FCC)",
+   "page": 1,
+   "priority": 0,
+   "question": "정비 후 DFCS에 전원을 넣을 때 마지막으로 닫아야 하는 차단기는?",
+   "choices": [
+    "AFDS MCP DC 차단기",
+    "IFSAU 차단기",
+    "ASA 차단기",
+    "AFCS A(B) FCC DC 차단기"
+   ],
+   "answer": 4,
+   "explanation": "FCC DC 차단기를 MCP DC 차단기보다 먼저 닫으면 FCC가 공중 power-up을 해 실패할 수 있다. 그래서 FCC DC 차단기를 마지막에 닫는다."
+  },
+  {
+   "id": "T008",
+   "topic": "속도·방위",
+   "page": 1,
+   "priority": 0,
+   "question": "기수 자방위가 090°, ADF 상대방위가 045°일 때 자침방위는?",
+   "choices": [
+    "045°",
+    "135°",
+    "090°",
+    "180°"
+   ],
+   "answer": 2,
+   "explanation": "자침방위(MB) = 상대방위(RB) + 기수 자방위(MH) = 45 + 90 = 135°. 360°를 넘으면 360°를 뺀다."
+  },
+  {
+   "id": "T003",
+   "topic": "자동비행(FCC)",
+   "page": 1,
+   "priority": 0,
+   "question": "이륙 후 오토파일럿(CMD)을 연결할 수 있는 전파고도는?",
+   "choices": [
+    "400 ft 초과",
+    "50 ft 초과",
+    "800 ft 초과",
+    "2,000 ft 초과"
+   ],
+   "answer": 1,
+   "explanation": "오토파일럿은 이륙에 인가되지 않아 이륙은 F/D로 하고, 전파고도 400 ft를 넘은 뒤 A/P를 연결할 수 있다."
+  },
+  {
+   "id": "T002",
+   "topic": "자동비행(FCC)",
+   "page": 1,
+   "priority": 0,
+   "question": "마하 트림이 작동하는 속도 조건은?",
+   "choices": [
+    "마하 0.30 초과",
+    "마하 0.20 미만",
+    "실속속도 1.3배 이상",
+    "마하 0.60 초과(공중)"
+   ],
+   "answer": 4,
+   "explanation": "마하 트림은 고속에서 양력 중심이 뒤로 가 기수가 내려가는 마하 턱을 보정해 엘리베이터로 기수를 올려 준다(마하 0.60 초과, 공중)."
+  },
+  {
+   "id": "T005",
+   "topic": "자동비행(FCC)",
+   "page": 1,
+   "priority": 0,
+   "question": "DFCS의 28V DC 전원이 40 ms 초과 ~ 7초 미만 끊기면?",
+   "choices": [
+    "아무 변화 없음",
+    "DFCS 전체가 초기화됨",
+    "오토파일럿만 해제되고 F/D 모드·트림·경고는 유지",
+    "모든 기능이 정지하고 FCC가 고장 처리됨"
+   ],
+   "answer": 3,
+   "explanation": "40 ms 미만 영향 없음 / 40 ms~7초 A/P만 해제 / 7초 초과 DFCS 초기 상태로 초기화."
+  },
+  {
+   "id": "T010",
+   "topic": "ELT·SELCAL",
+   "page": 1,
+   "priority": 0,
+   "question": "SELCAL 코드에 사용하지 않는 알파벳 3개는?",
+   "choices": [
+    "A, B, C",
+    "S, T, U",
+    "X, Y, Z",
+    "I, N, O"
+   ],
+   "answer": 4,
+   "explanation": "SELCAL 코드는 A~S 중 I·N·O를 제외한 16자 중 4자로 구성된다. 지상이 항공기를 부르는 호출벨이며 일치하면 ACP 호출 라이트 + 차임."
+  },
+  {
+   "id": "T009",
+   "topic": "ELT·SELCAL",
+   "page": 1,
+   "priority": 0,
+   "question": "현재 ELT의 표준 주파수로 위성(COSPAS-SARSAT)이 수신하는 것은?",
+   "choices": [
+    "121.5 MHz 아날로그 신호",
+    "243.0 MHz",
+    "406 MHz 디지털 신호",
+    "75 MHz"
+   ],
+   "answer": 3,
+   "explanation": "406 MHz가 표준이며 GPS 위치(100 m 이내)와 등록정보가 실린다. 121.5 MHz는 2009년 이후 위성이 수신하지 않고 보조·근접 수색용."
+  },
+  {
+   "id": "T004",
+   "topic": "자동비행(FCC)",
+   "page": 1,
+   "priority": 0,
+   "question": "고도경보(Altitude Alert)가 시작되는 지점은 설정 고도에서 얼마인가?",
+   "choices": [
+    "300 ft",
+    "900 ft",
+    "1,500 ft",
+    "2,000 ft"
+   ],
+   "answer": 2,
+   "explanation": "설정 고도 900 ft 전부터 1초 aural 경고와 흰 박스, 300 ft 이내가 되면 시각 경고 중지. 300 ft 초과 이탈 시 황색 점멸 박스."
   }
  ]
 }
