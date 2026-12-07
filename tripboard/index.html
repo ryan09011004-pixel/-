@@ -332,225 +332,255 @@ body.pl-export .pl{max-width:560px;margin:0 auto}
 .rec-err .rc-act{margin-top:10px}
 </style>
 <style id="theme">
-/* 블랙 테마 · 사진 같은 장면 카드 · 떠 있는 탭바 */
-body{background:#000}
-.app{background:var(--app)}
-.app::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:30;opacity:.05;mix-blend-mode:overlay;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
-@media (min-width:640px){.app{border:1px solid rgba(255,255,255,.08);box-shadow:0 40px 120px rgba(0,0,0,.9)}}
-.bar{padding-bottom:12px}
-.bar h1{font-family:var(--font-serif);font-size:1.15rem;letter-spacing:-.01em}
-.mark{background:var(--ink);border-radius:10px}
-.mark svg{stroke:#0a0a0b}
-.status{font-size:.72rem}
-.status #statusText{display:none}
-.progress{background:rgba(255,255,255,.08);height:2px}
-.progress span{background:var(--ink)}
-.stage{padding-top:16px;padding-bottom:20px}
+/* Night Gate — 밤 공항의 출발 안내판.
+   검정 활주로 위에 차가운 유도등 파랑(#6FA8FF) 하나만 신호색으로 쓴다. 굵기는 한 곳(위쪽 안내판)에만 쓰고 나머지는 조용하게. */
+:root{
+  --bg:#000; --app:#000; --surface:#0c0e11; --sunken:#16191e; --raised:#1d2127;
+  --ink:#edf1f5; --muted:#868d97; --faint:#4b515a; --line:rgba(237,241,245,.08);
+  --accent:#edf1f5; --accent-ink:#000; --accent-soft:rgba(111,168,255,.12);
+  --sig:#6fa8ff; --ice:#6fa8ff; --ok:#5bd69a; --warn:#f0b37a; --danger:#ff8b82;
+  --shadow:none; --r:20px;
+  --font-body:"Gowun Dodum","IBM Plex Sans KR",system-ui,sans-serif;
+  --font-serif:"Jua","Gowun Dodum",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,monospace;
+  --ease-out:cubic-bezier(.23,1,.32,1); --ease-drawer:cubic-bezier(.32,.72,0,1);
+}
+html{-webkit-text-size-adjust:100%}
+body{background:#000;font-size:17px;line-height:1.6}
+.app{background:#000}
+@media (min-width:640px){.app{border:1px solid rgba(255,255,255,.07);box-shadow:0 40px 120px rgba(0,0,0,.9)}}
 
-.scene{position:relative;height:178px;border-radius:28px;overflow:hidden;margin-bottom:16px;border:1px solid var(--line);background:#05070a;isolation:isolate}
-.scene>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-.scene .no{position:absolute;top:16px;left:18px;font-family:var(--font-mono);font-size:.72rem;color:rgba(255,255,255,.6);letter-spacing:.14em}
-.scene h2{position:absolute;left:18px;right:18px;bottom:16px;margin:0;color:#fff;font-family:var(--font-serif);font-size:1.75rem;line-height:1.2;font-weight:700;letter-spacing:-.02em;text-shadow:0 2px 18px rgba(0,0,0,.5)}
+/* 출발 안내판 */
+.board-top h1{margin:0;font-family:var(--font-serif);font-weight:400;font-size:1.02rem;letter-spacing:0;color:rgba(237,241,245,.8)}
+.board{position:relative;isolation:isolate;overflow:hidden;margin:max(10px,env(safe-area-inset-top,0px)) 14px 0;border-radius:24px;background:#04060a;padding:14px 16px 12px;min-height:124px;display:grid;align-content:space-between}
+.board>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.9}
+.board-top{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:.68rem;letter-spacing:.16em;color:rgba(237,241,245,.55)}
+.board-top .status{margin-left:auto;font-size:.68rem;letter-spacing:0}
+.board-top .status #statusText{display:none}
+.board-top .dot{width:7px;height:7px;border-radius:50%;background:var(--faint)}
+.status.saved .dot{background:var(--ok);box-shadow:0 0 8px var(--ok)} .status.saving .dot{background:var(--sig);box-shadow:0 0 8px var(--sig)}
+.route-row{display:flex;align-items:center;gap:10px;margin-top:10px;min-width:0}
+.flaps{display:flex;gap:3px;min-width:0;flex-wrap:nowrap}
+.flap{position:relative;display:grid;place-items:center;width:30px;height:40px;border-radius:6px;background:linear-gradient(#1b1f25 0 49.5%,#0f1216 50.5% 100%);color:#f4f7fa;font-family:var(--font-serif);font-size:1.35rem;line-height:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 6px rgba(0,0,0,.5);flex:none}
+.flap::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.75)}
+.flap.code{font-family:var(--font-mono);font-weight:600;font-size:1.25rem}
+.flap.empty{color:var(--faint)}
+.flap.flip{animation:flip 280ms var(--ease-out)}
+@keyframes flip{0%{transform:perspective(200px) rotateX(-70deg);filter:brightness(.6)}100%{transform:none;filter:none}}
+.route-row .jet{width:22px;height:22px;color:var(--sig);flex:none;filter:drop-shadow(0 0 6px rgba(111,168,255,.6))}
+.board-meta{display:flex;gap:12px;align-items:baseline;margin-top:10px;font-family:var(--font-mono);font-size:.8rem;color:rgba(237,241,245,.7);font-variant-numeric:tabular-nums;min-height:1.3em}
+.board-meta b{font-family:var(--font-serif);font-weight:400;color:var(--sig);font-size:.92rem;letter-spacing:.02em}
 
-.card,.leg,.stay,.plan,.pass,.rc,.pl-box,.pl-day,.rec-err{background:var(--surface);border:1px solid var(--line);box-shadow:none;border-radius:var(--r)}
-.stay.empty,.plan.empty{background:transparent;border:1px dashed rgba(255,255,255,.14)}
-.leg-h b{color:var(--ink);background:rgba(255,255,255,.08);letter-spacing:.04em}
-.leg-row .arr{color:rgba(255,255,255,.35)}
-input,select{background:var(--sunken);border:1px solid transparent;border-radius:14px;color:var(--ink)}
-input:focus,select:focus{background:#222226;border-color:rgba(255,255,255,.28);box-shadow:none}
-input::placeholder{color:rgba(255,255,255,.3)}
-input[type=date]::-webkit-calendar-picker-indicator,input[type=time]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.5}
-label.f>span{color:var(--muted)}
-.btn{background:var(--ink);color:#0a0a0b;border-radius:999px}
+/* 활주로 진행 표시: 챕터마다 등 하나 */
+.runway{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:12px 22px 0}
+.runway i{height:3px;border-radius:2px;background:rgba(237,241,245,.1);transition:background-color 240ms ease,box-shadow 240ms ease}
+.runway i.done{background:rgba(111,168,255,.45)}
+.runway i.on{background:var(--sig);box-shadow:0 0 10px rgba(111,168,255,.8)}
+.bar,.progress,.scene{display:none!important}
+
+.stage{padding:18px max(18px,env(safe-area-inset-left,0px)) 24px;overscroll-behavior:contain}
+.ch-h{display:flex;align-items:baseline;gap:10px;margin:2px 2px 16px}
+.ch-h .no{font-family:var(--font-mono);font-size:.78rem;color:var(--sig);font-variant-numeric:tabular-nums}
+.ch-h h2{margin:0;font-family:var(--font-serif);font-weight:400;font-size:1.9rem;line-height:1.2;letter-spacing:-.01em;color:var(--ink);text-wrap:balance}
+.screen.on{animation-duration:220ms;animation-timing-function:var(--ease-out)}
+@keyframes in{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+@keyframes inBack{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+
+/* 면: 테두리 대신 밝기 차이로 층을 나눈다 */
+.card,.leg,.stay,.plan,.pass,.rc,.pl-box,.pl-day,.rec-err,.preview{background:var(--surface);border:0;box-shadow:none;border-radius:var(--r)}
+.leg+.leg{margin-top:10px}
+.leg-h{margin-bottom:10px}
+.leg-h b{font-family:var(--font-serif);font-weight:400;font-size:.95rem;letter-spacing:.02em;background:none;padding:0;color:var(--sig)}
+.leg-row .arr{color:var(--faint)}
+.leg input{font-size:1.2rem;font-family:var(--font-serif);font-weight:400}
+.stay.empty,.plan.empty{background:transparent;border:1.5px dashed rgba(237,241,245,.12)}
+label.f>span{font-size:.8rem;color:var(--muted);letter-spacing:0}
+input,select{background:var(--sunken);border:1px solid transparent;border-radius:12px;color:var(--ink);font-size:17px}
+input:focus,select:focus{background:var(--raised);border-color:rgba(111,168,255,.55);box-shadow:0 0 0 3px rgba(111,168,255,.14)}
+input::placeholder{color:rgba(237,241,245,.28)}
+select{background-color:var(--sunken);color:var(--ink)}
+input[type=date]::-webkit-calendar-picker-indicator,input[type=time]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.45}
+.plan-meta input[type=time]{padding:12px 8px;font-size:15px}
+.plan-meta input[type=time]::-webkit-calendar-picker-indicator{display:none}
+.plan-meta select{padding-left:10px}
+.plan-meta label.f>span{font-size:.7rem}
+.nights{color:var(--muted)} .nights b{color:var(--sig);font-family:var(--font-serif);font-weight:400;font-size:1.15rem}
+
+.btn{background:var(--ink);color:#000;border-radius:999px;font-family:var(--font-serif);font-weight:400;letter-spacing:.02em}
 .btn.quiet{background:var(--sunken);color:var(--ink)}
-.icon-btn:hover{background:rgba(255,255,255,.06)}
-.drop{background:var(--sunken);border:1px dashed rgba(255,255,255,.16)}
-.pass-top{border-bottom-color:rgba(255,255,255,.12)}
-.pass-top .tag{color:var(--ink);opacity:.7}
-.nightpill{color:var(--ink);background:rgba(255,255,255,.08)}
-.loc{background:rgba(255,255,255,.05)} .loc svg{color:var(--ice)} .loc a{color:var(--ice)}
-.pplace svg,.pplace a{color:var(--ice)}
-.ac-list{background:#18181b;border-color:rgba(255,255,255,.1);box-shadow:0 20px 50px rgba(0,0,0,.6)}
-.ac-item svg{color:var(--ice)} .ac-item.g{color:var(--ice)}
-.ac-item[aria-selected="true"],.ac-item:hover{background:rgba(255,255,255,.06)}
-.stay-photo .pick{border-color:rgba(255,255,255,.16)}
-.stay-photo .pick:hover{border-color:rgba(255,255,255,.4);color:var(--ink)}
-.starter{background:transparent;padding:0;margin-top:14px;justify-content:center}
-.starter .btn{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:500}
-.nights b{color:var(--ink)}
+.icon-btn{width:44px;height:44px;border-radius:12px}
+.plan{grid-template-columns:28px minmax(0,1fr) 44px;padding-right:6px}
+.pnum{color:var(--faint)}
+.plan.empty .pnum{color:var(--sig)}
+.pplace svg,.pplace a{color:var(--sig)}
+.loc{background:rgba(111,168,255,.07)} .loc svg,.loc a{color:var(--sig)}
+.loc b{font-family:var(--font-serif);font-weight:400}
+.nightpill{color:var(--sig);background:rgba(111,168,255,.1)}
+.stay-photo .pick{border-color:rgba(237,241,245,.14);background:var(--sunken)}
 
-.preview{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:none;border-radius:var(--r)}
+/* 탑승권: 이 앱에서 유일하게 절취선이 있는 면 */
+.pass-top{border-bottom:1.5px dashed rgba(237,241,245,.12)}
+.pass-top::before,.pass-top::after{background:#000}
+.pass-top .tag{color:var(--sig);font-family:var(--font-serif);font-weight:400;font-size:.9rem;letter-spacing:.02em}
+.codes{font-size:1.2rem}
+.drop{background:var(--sunken);border:1.5px dashed rgba(237,241,245,.14)}
+.drop.over{border-color:var(--sig);background:rgba(111,168,255,.08)}
+
+/* 자동완성 */
+.ac-list{background:#121418;border:1px solid rgba(237,241,245,.08);box-shadow:0 24px 60px rgba(0,0,0,.7);border-radius:16px}
+.ac-item svg,.ac-item.g{color:var(--sig)}
+.ac-item b{font-family:var(--font-serif);font-weight:400}
+.ac-item[aria-selected="true"],.ac-item:hover{background:rgba(111,168,255,.08)}
+
+/* 일정표 미리보기 */
+.preview{color:var(--ink);padding:20px}
+.pv-route{font-family:var(--font-serif);font-weight:400;font-size:1.5rem}
 .pv-day,.pv-loose{border-top-color:var(--line)}
-.make{background:var(--ink);color:#0a0a0b;box-shadow:0 14px 34px rgba(255,255,255,.08);border-radius:999px}
+.pv-date b{font-family:var(--font-serif);font-weight:400}
+.make{background:var(--ink);color:#000;border-radius:999px;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 14px 40px rgba(111,168,255,.18);font-family:var(--font-serif);font-weight:400;font-size:1.12rem;letter-spacing:.02em}
+.starter{background:transparent;padding:0;margin-top:16px;justify-content:center}
+.starter .btn{background:transparent;color:var(--muted);border:1px solid var(--line);font-family:var(--font-body)}
 
-/* dock */
-.dock{background:linear-gradient(to top,var(--app) 62%,transparent);border-top:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding-top:14px}
+/* 아래: 이전/다음 + 탭 */
+.dock{background:linear-gradient(to top,#000 64%,transparent);border-top:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding-top:14px}
 .nav{grid-template-columns:52px minmax(0,1fr);margin-bottom:10px}
-.nav .prev{width:52px;padding:0;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-size:0}
+.nav .prev{width:52px;padding:0;border-radius:50%;background:var(--surface);border:0;display:grid;place-items:center;font-size:0}
 .nav .prev::before{content:"";width:9px;height:9px;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateX(2px) rotate(45deg)}
-.nav .next{background:var(--ink);color:#0a0a0b;border-radius:999px;font-size:.98rem}
-.tabs{background:#17171a;border:1px solid var(--line);border-radius:999px;padding:5px;gap:2px}
+.nav .prev[hidden]{display:none}
+.nav .next{background:var(--ink);color:#000;border-radius:999px;font-family:var(--font-serif);font-weight:400;font-size:1.1rem;letter-spacing:.02em}
+.tabs{background:var(--surface);border:0;border-radius:999px;padding:5px;gap:2px}
 .tab{height:46px;border-radius:999px;padding:0;place-items:center;color:var(--muted)}
 .tab span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tab svg{width:20px;height:20px}
-.tab[aria-selected="true"]{background:var(--ink);color:#0a0a0b}
+.tab[aria-selected="true"]{background:var(--ink);color:#000}
 .tab[aria-selected="true"]::before{display:none}
-.tab .done{top:9px;right:calc(50% - 13px);background:var(--ok);border-color:#17171a}
-.tab.rec{color:var(--ice)}
-.tab.rec svg{fill:none}
-.tab:hover{color:var(--ink)}
-.tab[aria-selected="true"]:hover{color:#0a0a0b}
-.nav .prev[hidden]{display:none}
-.plan-meta input[type=time]{padding:12px 8px;font-size:14px}
-.plan-meta input[type=time]::-webkit-calendar-picker-indicator{display:none}
-.plan-meta select{padding-left:10px}
+.tab .done{top:9px;right:calc(50% - 13px);background:var(--sig);border-color:var(--surface)}
+.tab.rec{color:var(--sig)} .tab.rec svg{fill:none}
 
-/* sheets */
-.sheet{background:var(--app)}
-.sheet-bar{border-bottom:1px solid var(--line)}
-.sheet-bar h2{font-family:var(--font-serif)}
-.sheet-bar .back{background:var(--surface);border:1px solid var(--line)}
-.rec-tabs button{background:var(--surface);border-color:var(--line)}
-.rec-tabs button[aria-selected="true"]{background:var(--ink);color:#0a0a0b;border-color:var(--ink)}
-.rc-n{background:rgba(255,255,255,.08);color:var(--ink)}
-.rc-tags span.hot{background:rgba(169,196,221,.14);color:var(--ice)}
-.rc-act a{background:var(--sunken)}
-.rc-act .add{background:var(--ink);color:#0a0a0b}
+/* 시트 */
+.sheet{background:#000;transition:transform 440ms var(--ease-drawer),visibility 440ms}
+.sheet:not(.open){transition-duration:300ms}
+.sheet-bar{border-bottom:0}
+.sheet-bar h2{font-family:var(--font-serif);font-weight:400;font-size:1.15rem}
+.sheet-bar .back{background:var(--surface);border:0}
+.sheet-body{overscroll-behavior:contain}
+
+/* 추천 */
+.rec-search .btn{border-radius:12px;padding:0 20px}
+.rec-cities{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.rec-cities button{border:0;background:var(--surface);color:var(--ink);border-radius:999px;min-height:38px;padding:0 14px;font-family:var(--font-serif);font-size:.95rem}
+.rec-cities button[aria-pressed="true"]{background:var(--ink);color:#000}
+.rec-intro{font-size:.98rem;color:var(--ink);margin:20px 2px 6px}
+.rec-stamp{font-family:var(--font-mono);font-size:.72rem;color:var(--muted);margin:0 2px;display:flex;gap:6px;align-items:center}
+.rec-stamp::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--sig);box-shadow:0 0 8px var(--sig)}
+.rec-tabs button{background:var(--surface);border:0;font-family:var(--font-serif);font-weight:400;min-height:40px}
+.rec-tabs button[aria-selected="true"]{background:var(--ink);color:#000}
+.rc{padding:16px 16px 14px}
+.rc-n{background:transparent;color:var(--sig);font-size:.82rem}
+.rc-h b{font-family:var(--font-serif);font-weight:400;font-size:1.12rem}
+.rc-tags span{background:var(--sunken)}
+.rc-tags span.hot{background:rgba(111,168,255,.12);color:var(--sig)}
+.rc p{color:rgba(237,241,245,.86)}
+.rc-act a{background:var(--sunken);min-height:36px;display:inline-flex;align-items:center}
+.rc-act .add{background:var(--ink);color:#000;min-height:36px;font-family:var(--font-serif);font-weight:400}
 .rc-act .add.done{background:var(--sunken);color:var(--ok)}
-.rec-search .btn{border-radius:14px}
+.rec-src{margin-top:22px;padding:16px;border-radius:var(--r);background:var(--surface)}
+.rec-src h3{margin:0 0 8px;font-family:var(--font-serif);font-weight:400;font-size:1rem}
+.rec-src ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rec-src a{color:var(--muted);font-size:.82rem;text-decoration:none;overflow-wrap:anywhere}
+.rec-src a:hover{color:var(--sig)}
+.rec-src p{margin:10px 0 0;font-size:.78rem;color:var(--faint)}
 
-/* loader: 비행기가 구름 위를 나는 장면 */
-.loader{position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:rgba(0,0,0,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+/* 로딩 */
+.loader{position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:rgba(0,0,0,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
 .loader.on{opacity:1;visibility:visible}
 .ld{width:min(320px,82%);display:grid;gap:18px;justify-items:center}
-.ld-sky{position:relative;width:100%;aspect-ratio:1.35;border-radius:30px;overflow:hidden;border:1px solid rgba(255,255,255,.1);isolation:isolate}
+.ld-sky{position:relative;width:100%;aspect-ratio:1.35;border-radius:28px;overflow:hidden;isolation:isolate}
 .ld-sky>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
 .ld-cloud{position:absolute;left:0;border-radius:50%;background:rgba(205,218,232,.2);filter:blur(7px);animation:drift linear infinite;z-index:-1}
 .ld-cloud.front{background:rgba(220,230,240,.26);filter:blur(9px);z-index:2}
 @keyframes drift{from{transform:translateX(360px)}to{transform:translateX(-240px)}}
 .ld-plane{position:absolute;left:50%;top:44%;width:52px;height:52px;margin:-26px 0 0 -26px;color:#f4f6f9;animation:bob 2.6s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55));z-index:1}
 .ld-plane svg{width:100%;height:100%;transform:rotate(90deg)}
-.ld-trail{position:absolute;right:calc(50% + 16px);top:44%;width:58%;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5));animation:bob 2.6s ease-in-out infinite;z-index:1}
+.ld-trail{position:absolute;right:calc(50% + 16px);top:44%;width:58%;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,rgba(111,168,255,.7));animation:bob 2.6s ease-in-out infinite;z-index:1}
 @keyframes bob{0%,100%{transform:translate(-5px,4px) rotate(-2deg)}50%{transform:translate(6px,-5px) rotate(1.5deg)}}
 .ld-route{display:flex;align-items:center;gap:12px;font-family:var(--font-mono);font-weight:600;font-size:.95rem;letter-spacing:.14em;color:var(--ink)}
-.ld-route i{width:70px;height:1px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.6) 0 5px,transparent 5px 10px);background-size:10px 1px;animation:dash .8s linear infinite}
+.ld-route i{width:70px;height:1px;background:repeating-linear-gradient(90deg,var(--sig) 0 5px,transparent 5px 10px);animation:dash .8s linear infinite}
 @keyframes dash{to{background-position:10px 0}}
-.ld-text{font-size:.82rem;color:var(--muted);letter-spacing:.02em;min-height:1.2em}
+.ld-text{font-size:.92rem;color:var(--muted);min-height:1.2em}
 .splash{position:absolute;inset:0;z-index:45;background:#000;display:grid;place-items:center;transition:opacity .5s,visibility .5s}
 .splash.off{opacity:0;visibility:hidden}
-.splash b{font-family:var(--font-serif);font-size:1.6rem;color:#fff;letter-spacing:-.01em}
+.splash b{display:flex;gap:4px}
+.splash b .flap{width:40px;height:54px;font-size:1.9rem}
 
-/* plan sheet in black */
-.pl-hero{position:relative;overflow:hidden;isolation:isolate;background:#05070a;color:#fff;border:1px solid var(--line);border-radius:26px;min-height:190px;display:flex;flex-direction:column;justify-content:flex-end}
+/* 여행 계획표 */
+.pl-hero{position:relative;overflow:hidden;isolation:isolate;background:#04060a;color:#fff;border:0;border-radius:24px;min-height:150px;display:flex;flex-direction:column;justify-content:flex-end}
 .pl-hero>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-.pl-hero h3{font-family:var(--font-serif)}
+.pl-hero h3{font-family:var(--font-serif);font-weight:400;font-size:1.8rem}
 .pl-chips span{background:rgba(255,255,255,.12);backdrop-filter:blur(6px)}
-.pl-h small{color:var(--ice)}
-.pl-h h4{font-family:var(--font-serif)}
+.pl-h small{color:var(--sig)}
+.pl-h h4,.pl-dh b,.pl-stop b,.pl-ev b,.pl-leg b,.pl-pt b{font-family:var(--font-serif);font-weight:400}
 .pl-dc{background:var(--sunken)}
-.pl-seg{color:#0a0a0b;font-weight:600}
-.pl-node{background:rgba(255,255,255,.08);color:var(--ink)}
-.pl-node.fly{background:var(--ice);color:#0a0a0b}
-.pl-node.home{background:var(--ink);color:#0a0a0b}
-.pl-stop em{color:var(--ink);background:rgba(255,255,255,.08)}
-.pl-stop:not(:last-child)::before{background:rgba(255,255,255,.12)}
+.pl-seg{color:#000;font-weight:600}
+.pl-node{background:rgba(255,255,255,.07);color:var(--ink)}
+.pl-node.fly{background:var(--sig);color:#000}
+.pl-node.home{background:var(--ink);color:#000}
+.pl-stop em{color:var(--ink);background:rgba(255,255,255,.07)}
+.pl-stop:not(:last-child)::before{background:rgba(255,255,255,.1)}
 .pl-dh{border-bottom-color:var(--line)}
-.pl-dh .n{background:var(--ink);color:#0a0a0b}
-.pl-ev,.pl-leg{border-bottom-color:rgba(255,255,255,.07)}
-.pl-ev.fly svg,.pl-ev.fly b{color:var(--ice)}
-.pl-leg a,.pl-pt a,.pl-map-h a{background:rgba(169,196,221,.12);color:var(--ice)}
-.pl-leg .line{background:repeating-linear-gradient(rgba(255,255,255,.18) 0 4px,transparent 4px 7px)}
-.pl-svg{background:#0f1013}
-.pl-pt i{color:#0a0a0b}
-.pl-daychips button{background:var(--surface);border-color:var(--line)}
-.pl-daychips button[aria-pressed="true"]{background:var(--ink);color:#0a0a0b;border-color:var(--ink)}
-.pl-dirs a{background:var(--sunken)}
-.pl-dirs a span{color:var(--ice)}
-.pl-check li::before{border-color:var(--warn)}
-.pl-status{color:var(--ice)}
-/* 작은 장면 배너 · 크고 둥근 글씨 */
-body{font-size:17px;line-height:1.6}
-.scene{height:92px;border-radius:22px;margin-bottom:14px}
-.scene .no{top:12px;left:16px;font-size:.68rem}
-.scene h2{left:16px;bottom:11px;font-size:1.6rem;font-weight:400;letter-spacing:0}
-.bar h1{font-size:1.3rem;font-weight:400}
-input,select{font-size:17px}
-.leg input{font-size:1.15rem;font-weight:400}
-label.f>span{font-size:.82rem}
-.leg-h b{font-family:var(--font-serif);font-weight:400;font-size:.9rem}
-.nav .next,.make,.btn{font-family:var(--font-serif);font-weight:400;letter-spacing:.02em}
-.nav .next{font-size:1.1rem}
-.make{font-size:1.12rem}
-.sheet-bar h2{font-weight:400;font-size:1.15rem}
-.pl-hero{min-height:150px}
-.pl-hero h3,.pl-h h4,.pl-dh b,.rc-h b,.pl-stop b,.pv-route{font-family:var(--font-serif);font-weight:400}
-.pl-hero h3{font-size:1.8rem}
-.pl-ev b,.pl-leg b,.pl-pt b,.ac-item b,.loc b{font-weight:400;font-family:var(--font-serif)}
-.splash b{font-family:var(--font-serif);font-weight:400;font-size:2rem}
-.ld-text{font-size:.92rem}
-
-/* 다듬기: 누름 반응 · 터치 · 움직임 (web-design-guidelines, emil-design-eng, ui-ux-pro-max) */
-:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1)}
-html{-webkit-text-size-adjust:100%}
-button,a,input,select,.drop,.pick{touch-action:manipulation}
-.btn,.nav .prev,.nav .next,.make,.tab,.icon-btn,.swap,.rec-tabs button,.pl-daychips button,.rc-act a,.rc-act .add,.pl-leg a,.pl-pt a,.pl-map-h a,.pl-dirs a,.sheet-bar .back,.ac-item,.toast button{
-  transition:transform 160ms var(--ease-out),background-color 160ms ease,color 160ms ease,border-color 160ms ease,opacity 160ms ease}
-.btn:active,.nav .prev:active,.nav .next:active,.make:active,.icon-btn:active,.swap:active,.rec-tabs button:active,.pl-daychips button:active,.rc-act a:active,.rc-act .add:active,.pl-leg a:active,.pl-pt a:active,.pl-map-h a:active,.pl-dirs a:active,.sheet-bar .back:active,.toast button:active{transform:scale(.97)}
-.swap:active{transform:translateY(-50%) scale(.94)}
-.tab:active{transform:scale(.92)}
-.btn:disabled:active,.rc-act .add:disabled:active{transform:none}
-.progress span{width:100%;transform-origin:left center;transform:scaleX(0);transition:transform 320ms var(--ease-out)}
-.screen.on{animation-duration:220ms;animation-timing-function:var(--ease-out)}
-@keyframes in{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
-@keyframes inBack{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
-.sheet{transition:transform 440ms var(--ease-drawer),visibility 440ms}
-.sheet:not(.open){transition-duration:300ms}
-.stage,.sheet-body,.ac-list{overscroll-behavior:contain}
-.icon-btn{width:44px;height:44px;border-radius:12px}
-.plan{grid-template-columns:28px minmax(0,1fr) 44px;padding-right:6px}
-.pl-leg a,.pl-pt a{min-height:34px;display:inline-flex;align-items:center}
-.pl-leg .em{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(169,196,221,.12);color:var(--ice)}
-.pl-leg .em svg{width:14px;height:14px}
-.pl-dh .st{display:inline-flex;align-items:center;gap:5px}
-.pl-dh .st svg{width:14px;height:14px;flex:none;color:var(--ice)}
-.pl-leg small.warn{display:flex;gap:5px;align-items:flex-start}
-.pl-leg small.warn svg{width:13px;height:13px;flex:none;margin-top:2px}
-.pv-date,.pv-item span:first-child,.pl-ev time,.pl-leg,.pl-dc,.nights,.codes,.ld-route,input[type=date],input[type=time]{font-variant-numeric:tabular-nums}
-/* 계획표가 처음 열릴 때 한 번만, 위에서부터 차례로 */
+.pl-dh .n{background:var(--ink);color:#000}
+.pl-ev,.pl-leg{border-bottom-color:rgba(255,255,255,.06)}
+.pl-ev.fly svg,.pl-ev.fly b{color:var(--sig)}
+.pl-leg .em{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(111,168,255,.12);color:var(--sig)}
+.pl-leg a,.pl-pt a,.pl-map-h a{background:rgba(111,168,255,.12);color:var(--sig);min-height:34px;display:inline-flex;align-items:center}
+.pl-leg .line{background:repeating-linear-gradient(rgba(255,255,255,.16) 0 4px,transparent 4px 7px)}
+.pl-svg{background:#0a0c0f}
+.pl-pt i{color:#000}
+.pl-daychips button{background:var(--surface);border:0;min-height:36px}
+.pl-daychips button[aria-pressed="true"]{background:var(--ink);color:#000}
+.pl-dirs a{background:var(--sunken)} .pl-dirs a span{color:var(--sig)}
+.pl-status{color:var(--sig)}
+.pl-dh .st svg{color:var(--sig)}
 .pl.enter>*{animation:rise 420ms var(--ease-out) both}
 .pl.enter>*:nth-child(2){animation-delay:50ms}.pl.enter>*:nth-child(3){animation-delay:90ms}.pl.enter>*:nth-child(4){animation-delay:125ms}
 .pl.enter>*:nth-child(5){animation-delay:155ms}.pl.enter>*:nth-child(n+6){animation-delay:180ms}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-/* 지운 뒤 되돌리기 */
+
+/* 되돌리기 */
 .toast{position:absolute;left:16px;right:16px;margin:0 auto;width:fit-content;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:12px;
-  padding:8px 8px 8px 18px;border-radius:999px;background:#f3f3f1;color:#0a0a0b;font-size:.92rem;box-shadow:0 18px 40px rgba(0,0,0,.6);
+  padding:8px 8px 8px 18px;border-radius:999px;background:var(--ink);color:#000;font-size:.92rem;box-shadow:0 18px 40px rgba(0,0,0,.6);
   opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity 200ms ease,transform 260ms var(--ease-out),visibility 200ms}
 .toast.on{opacity:1;visibility:visible;transform:none}
 .toast span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.toast button{flex:none;border:0;border-radius:999px;background:#0a0a0b;color:#f3f3f1;font-family:var(--font-serif);font-size:.92rem;min-height:40px;padding:0 16px}
-/* 손가락 화면에서는 hover 색이 눌린 채 남지 않게 */
+.toast button{flex:none;border:0;border-radius:999px;background:#000;color:var(--ink);font-family:var(--font-serif);font-size:.92rem;min-height:40px;padding:0 16px}
+
+/* 누름 반응 · 터치 */
+button,a,input,select,.drop,.pick{touch-action:manipulation}
+.btn,.nav .prev,.nav .next,.make,.tab,.icon-btn,.swap,.rec-tabs button,.rec-cities button,.pl-daychips button,.rc-act a,.rc-act .add,.pl-leg a,.pl-pt a,.pl-map-h a,.pl-dirs a,.sheet-bar .back,.ac-item,.toast button{
+  transition:transform 160ms var(--ease-out),background-color 160ms ease,color 160ms ease,border-color 160ms ease,opacity 160ms ease}
+.btn:active,.nav .prev:active,.nav .next:active,.make:active,.icon-btn:active,.rec-tabs button:active,.rec-cities button:active,.pl-daychips button:active,.rc-act a:active,.rc-act .add:active,.pl-leg a:active,.pl-pt a:active,.pl-map-h a:active,.pl-dirs a:active,.sheet-bar .back:active,.toast button:active{transform:scale(.97)}
+.tab:active{transform:scale(.92)}
+.btn:disabled:active,.rc-act .add:disabled:active{transform:none}
+.pv-date,.pv-item span:first-child,.pl-ev time,.pl-leg,.pl-dc,.nights,.codes,.ld-route,input[type=date],input[type=time]{font-variant-numeric:tabular-nums}
 @media (hover:none){
   .icon-btn:hover{background:transparent;color:var(--muted)}
-  .tab:hover{color:var(--muted)} .tab.rec:hover{color:var(--ice)} .tab[aria-selected="true"]:hover{color:#0a0a0b}
-  .swap:hover{color:var(--muted);border-color:var(--line)}
+  .tab:hover{color:var(--muted)} .tab.rec:hover{color:var(--sig)} .tab[aria-selected="true"]:hover{color:#000}
   .rc-act a:hover{background:var(--sunken);color:var(--ink)}
-  .stay-photo .pick:hover{border-color:rgba(255,255,255,.16);color:var(--muted)}
 }
-@media (prefers-reduced-motion:reduce){.toast{transform:none}.pl.enter>*{animation:none}}
+@media (prefers-reduced-motion:reduce){.toast{transform:none}.pl.enter>*,.flap.flip{animation:none}}
 </style>
 
 <div class="app">
-  <header class="bar">
-    <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div>
-    <h1>트립보드</h1>
-    <div class="status" id="status" role="status"><span class="dot"></span><span id="statusText">불러오는 중…</span></div>
+  <header class="board" id="board">
+    <div class="board-top"><h1>트립보드</h1><div class="status" id="status" role="status"><span class="dot"></span><span id="statusText">불러오는 중…</span></div></div>
+    <div class="route-row" id="bRoute" role="img" aria-label="여정"><div class="flaps" id="bFrom"></div><svg class="jet" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path transform="rotate(90 12 12)" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg><div class="flaps" id="bTo"></div></div>
+    <div class="board-meta" id="bMeta"></div>
   </header>
-  <div class="progress" aria-hidden="true"><span id="prog"></span></div>
+  <div class="runway" id="runway" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
   <main class="stage" id="stage">
     <section class="screen" data-ch="0" aria-labelledby="t0">
-      <div class="scene" data-v="0"><span class="no">01 / 06</span><h2 id="t0">어디로 떠나세요?</h2></div>
+      <header class="ch-h"><span class="no">01</span><h2 id="t0">어디로 떠나세요?</h2></header>
       <div class="leg">
         <div class="leg-h"><b>가는 편</b></div>
         <div class="leg-row">
@@ -573,7 +603,7 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
     </section>
 
     <section class="screen" data-ch="1" aria-labelledby="t1">
-      <div class="scene" data-v="1"><span class="no">02 / 06</span><h2 id="t1">언제 떠나세요?</h2></div>
+      <header class="ch-h"><span class="no">02</span><h2 id="t1">언제 떠나세요?</h2></header>
       <div class="card">
         <div class="row2">
           <label class="f"><span>가는 날</span><input type="date" id="startDate"></label>
@@ -584,23 +614,23 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
     </section>
 
     <section class="screen" data-ch="2" aria-labelledby="t2">
-      <div class="scene" data-v="2"><span class="no">03 / 06</span><h2 id="t2">비행 일정</h2></div>
+      <header class="ch-h"><span class="no">03</span><h2 id="t2">비행 일정</h2></header>
       <p id="photoHint" hidden></p>
       <div class="passes" id="passes"></div>
     </section>
 
     <section class="screen" data-ch="3" aria-labelledby="t3">
-      <div class="scene" data-v="3"><span class="no">04 / 06</span><h2 id="t3">머무를 곳</h2></div>
+      <header class="ch-h"><span class="no">04</span><h2 id="t3">머무를 곳</h2></header>
       <div class="list" id="stays"></div>
     </section>
 
     <section class="screen" data-ch="4" aria-labelledby="t4">
-      <div class="scene" data-v="4"><span class="no">05 / 06</span><h2 id="t4">가고 싶은 곳</h2></div>
+      <header class="ch-h"><span class="no">05</span><h2 id="t4">가고 싶은 곳</h2></header>
       <div class="list" id="plans"></div>
     </section>
 
     <section class="screen" data-ch="5" aria-labelledby="t5">
-      <div class="scene" data-v="5"><span class="no">06 / 06</span><h2 id="t5">여행 일정표</h2></div>
+      <header class="ch-h"><span class="no">06</span><h2 id="t5">여행 일정표</h2></header>
       <div class="preview" aria-label="여정 일정표" id="preview"></div>
       <button class="make" id="make" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>여행 계획표 만들기</button>
     </section>
@@ -626,7 +656,7 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
       <div class="ld-text" id="ldText"></div>
     </div>
   </div>
-  <div class="splash" id="splash"><b>트립보드</b></div>
+  <div class="splash" id="splash"><b aria-label="트립보드"><span class="flap">트</span><span class="flap">립</span><span class="flap">보</span><span class="flap">드</span></b></div>
 
   <div class="sheet" id="recSheet" role="dialog" aria-modal="true" aria-labelledby="recTitle" aria-hidden="true">
     <div class="sheet-bar">
@@ -634,11 +664,12 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
       <h2 id="recTitle">추천</h2>
     </div>
     <div class="sheet-body">
-      <div class="scene" data-v="6"><span class="no">DISCOVER</span><h2>어디로 가세요?</h2></div>
+      <header class="ch-h"><h2>어디로 가세요?</h2></header>
       <form class="rec-search" id="recForm">
-        <input id="recDest" placeholder="예: 오사카, 다낭, 파리" autocomplete="off" enterkeyhint="search" aria-label="여행지">
+        <input id="recDest" placeholder="예: 오사카, 다낭, 타이베이" autocomplete="off" enterkeyhint="search" aria-label="여행지">
         <button class="btn" type="submit" id="recGo">찾기</button>
       </form>
+      <div class="rec-cities" id="recCities" aria-label="조사한 여행지"></div>
       <div id="recOut"></div>
     </div>
   </div>
@@ -697,7 +728,7 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
   const setStatus = (kind, text) => { $("status").className = "status " + kind; $("statusText").textContent = text; };
   const changed = (opts = {}) => {
     touched = true;
-    renderPreview(); renderStarter(); renderTabs();
+    renderPreview(); renderStarter(); renderTabs(); renderBoard();
     if (opts.noSave || !store) return;
     setStatus("saving", "저장 중…");
     clearTimeout(saveTimer);
@@ -859,7 +890,28 @@ Rules: 24-hour times. For airports write a short Korean city/airport name plus t
     o += `<rect width="${W}" height="${H}" fill="url(#${id}f)"/><rect width="${W}" height="${H}" filter="url(#${id}n)" opacity=".9"/><rect width="${W}" height="${H}" fill="url(#${id}v)"/></svg>`;
     return o;
   }
-  document.querySelectorAll(".scene").forEach(n => n.insertAdjacentHTML("afterbegin", sceneSVG(+n.dataset.v || 0)));
+  $("board").insertAdjacentHTML("afterbegin", sceneSVG(2));
+  function setFlaps(box, str, isCode) {
+    const chars = str ? [...str.replace(/\s+/g, "")].slice(0, isCode ? 3 : 4) : ["·","·","·"];
+    while (box.children.length > chars.length) box.lastChild.remove();
+    chars.forEach((c, i) => {
+      let f = box.children[i];
+      if (!f) { f = el("span", { class:"flap", "aria-hidden":"true" }); box.append(f); }
+      const cls = "flap" + (isCode ? " code" : "") + (str ? "" : " empty");
+      if (f.textContent !== c) { f.textContent = c; f.className = cls; void f.offsetWidth; f.classList.add("flip"); }
+      else f.className = cls + (f.classList.contains("flip") ? " flip" : "");
+    });
+  }
+  function renderBoard() {
+    const a = code(S.flights.out.fromAirport), b = code(S.flights.out.toAirport);
+    const from = a || S.from.trim(), to = b || S.to.trim();
+    setFlaps($("bFrom"), from, !!a); setFlaps($("bTo"), to, !!b);
+    $("bRoute").setAttribute("aria-label", from || to ? `${from || "출발지 미정"}에서 ${to || "도착지 미정"}` : "여정 미정");
+    const m = $("bMeta"); m.textContent = "";
+    const sd = parseD(S.startDate), ed = parseD(S.endDate), f = (d) => `${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getDate()).padStart(2,"0")}`;
+    if (sd) m.append(el("span", { text: ed && ed >= sd ? `${f(sd)} — ${f(ed)}` : f(sd) }));
+    const n = nightsBetween(S.startDate, S.endDate); if (n) m.append(el("b", { text:`${n}박 ${n+1}일` }));
+  }
   $("ldSky").insertAdjacentHTML("afterbegin", sceneSVG(0));
   for (let i = 0; i < 6; i++) {
     const c = el("div", { class: "ld-cloud" + (i % 3 === 2 ? " front" : "") });
@@ -1308,6 +1360,7 @@ If you are not confident which property this is, reply {"found":false,"reason":"
     }
   }
   function renderAll() {
+    renderBoard();
     stayRows.forEach(r => r.root.remove()); stayRows.clear();
     planRows.forEach(r => r.root.remove()); planRows.clear();
     bindTop(); renderPasses(); renderStays(); renderPlans(); renderPreview(); renderStarter();
@@ -1371,6 +1424,7 @@ If you are not confident which property this is, reply {"found":false,"reason":"
       t.b.setAttribute("aria-selected", i === cur ? "true" : "false");
       t.done.hidden = !c.done() || i === cur;
     });
+    [...$("runway").children].forEach((n, k) => { n.className = k === cur ? "on" : CH[k]?.done() ? "done" : ""; });
   }
   function go(i, dir) {
     if (i < 0 || i >= CH.length) return;
@@ -1381,7 +1435,6 @@ If you are not confident which property this is, reply {"found":false,"reason":"
       sc.classList.toggle("on", on); sc.classList.toggle("back", on && back);
     });
     $("stage").scrollTop = 0;
-    $("prog").style.transform = `scaleX(${(i + 1) / CH.length})`;
     $("prev").hidden = i === 0;
     const nx = $("next");
     nx.textContent = i === CH.length - 2 ? "일정표 보기" : i === CH.length - 1 ? "여행 계획표 만들기" : "다음";
@@ -1813,7 +1866,218 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
 
 
   // ---------- 추천 ----------
-  const REC = { data:null, dest:"", tab:"spots" };
+  // 추천 데이터: 2026년 12월 웹 검색 결과를 바탕으로 정리. 영업시간·가격은 바뀔 수 있음.
+  const REC_CHECKED = "2026년 12월 검색";
+  const REC_DB = [
+    { key:"오사카", alias:["오사카","osaka","大阪","난바","우메다","도톤보리"], cur:"엔",
+      summary:"먹거리와 야경의 도시예요. 도톤보리·신세카이의 네온과 서민 음식, 우메다의 전망대가 핵심이에요.",
+      spots:[
+        { name:"도톤보리 글리코 사인", local:"道頓堀 グリコサイン", area:"난바", tag:"대표 인증샷", why:"오사카 하면 떠오르는 장면. 사진 명소 목록마다 빠지지 않아요.", tip:"수상 관광선을 타면 다른 각도에서 볼 수 있어요." },
+        { name:"우메다 스카이 빌딩 공중정원", local:"梅田スカイビル 空中庭園展望台", area:"우메다", tag:"전망대", why:"360도로 트인 옥상 전망층과 투명 에스컬레이터가 포토 스팟으로 인기예요.", tip:"40층에 카페가 있어 해 질 녘까지 기다리기 좋아요." },
+        { name:"신세카이·쓰텐카쿠", local:"新世界・通天閣", area:"신세카이", tag:"네온 야경", why:"밤이 되면 가게 간판과 네온이 환하게 켜지는 레트로 거리예요.", tip:"해가 진 뒤에 가야 분위기가 살아요." },
+        { name:"나카노시마 강변 야경", local:"中之島", area:"나카노시마", tag:"야경", why:"강물에 비친 도시 불빛을 찍는 야간 사진 명소로 꼽혀요.", tip:"삼각대가 있으면 반영 사진이 잘 나와요." },
+        { name:"오사카성", local:"大阪城", area:"오사카성 공원", tag:"역사", why:"도심 속 성곽 공원. 맑은 날 꼭대기 전망이 좋다는 후기가 많아요.", tip:"벚꽃 철엔 사람이 몰리지만 입장 줄은 빨리 줄어요." },
+        { name:"유니버설 스튜디오 재팬", local:"ユニバーサル・スタジオ・ジャパン", area:"사쿠라지마", tag:"테마파크", why:"여행 가이드마다 1순위로 꼽고, 리뷰 수도 가장 많은 명소예요.", tip:"하루를 통째로 비워 두세요." } ],
+      food:[
+        { name:"야에카쓰", local:"八重勝", area:"신세카이", dish:"쿠시카쓰", why:"현지인이 즐겨 찾는 쿠시카쓰집. 유명 체인보다 관광객이 적고 분위기가 좋아요.", tip:"소스 두 번 찍기는 금지예요." },
+        { name:"다루마", local:"串かつだるま", area:"신세카이", dish:"쿠시카쓰", why:"지점이 여럿 있는 체인이라 어디서 먹어도 맛이 일정해요.", tip:"본점이 붐비면 가까운 다른 지점으로." },
+        { name:"지토세 본점", local:"千とせ 本店", area:"난바", dish:"니쿠스이", why:"오사카 명물 '니쿠스이(고기 국물)'로 유명해요. 현지인도 줄 서는 곳이에요.", tip:"줄이 길어요. 문 열 때 맞춰 가세요." },
+        { name:"가무쿠라 난바", local:"どうとんぼり神座", area:"난바", dish:"라멘", why:"늦은 밤 난바의 라멘 단골집으로 소개돼요.", tip:"밤늦게 출출할 때." },
+        { name:"구로몬 시장", local:"黒門市場", area:"닛폰바시", dish:"해산물·길거리 음식", why:"난바에서 동쪽으로 걸어서 5분, 150개 안팎의 가게가 모인 지붕 있는 시장이에요.", tip:"오후 늦게는 문 닫는 가게가 많아요." },
+        { name:"다이마루 우메다 지하 식품층", local:"大丸梅田店 デパ地下", area:"우메다", dish:"도시락·디저트", why:"2026년 봄에 즉석 조리 코너와 카페·베이커리 존이 새로 생겼어요.", tip:"숙소에서 먹을 저녁거리 사기 좋아요." } ],
+      areas:[
+        { name:"난바·도톤보리", local:"難波・道頓堀", bestFor:"먹거리", vibe:"오사카다운 활기. 재미있지만 관광객이 아주 많아요.", tip:"저녁 피크를 피하면 덜 붐벼요." },
+        { name:"신세카이", local:"新世界", bestFor:"레트로 골목", vibe:"쓰텐카쿠 아래로 쿠시카쓰집과 오래된 간판이 이어지는 동네예요.", tip:"해 진 뒤가 예뻐요." },
+        { name:"나카노시마", local:"中之島", bestFor:"강변 산책", vibe:"두 강 사이의 섬. 밤에 강변 불빛이 좋아요.", tip:"우메다에서 걸어갈 수 있어요." },
+        { name:"우메다", local:"梅田", bestFor:"전망·쇼핑", vibe:"전망대와 백화점 지하 식품층이 모여 있어요.", tip:"비 오는 날 동선으로 좋아요." } ],
+      src:[["osaka-info.jp 오사카 관광국","https://osaka-info.jp/ko/special/cat1"],["Trip.com 오사카 가이드","https://kr.trip.com/travel-guide/destination/osaka-293/"],["Magical Trip: 오사카 포토 스팟 2026","https://www.magical-trip.com/media/top-10-photo-spots-in-osaka-most-instagrammable-places/"],["오사카 야경 사진 명소","https://trip-next.vercel.app/blog/best-night-photography-spots-in-osaka"],["Osaka Food Guide: Where Locals Actually Eat","https://www.traveltourister.com/articles/osaka-food-guide-where-locals-eat/"],["Tripadvisor 오사카성","https://www.tripadvisor.com/320970"]] },
+
+    { key:"도쿄", alias:["도쿄","동경","tokyo","東京","신주쿠","시부야"], cur:"엔",
+      summary:"전망대와 새 랜드마크, 그리고 골목마다 다른 동네 분위기가 매력이에요.",
+      spots:[
+        { name:"시부야 스카이", local:"SHIBUYA SKY", area:"시부야", tag:"전망대", why:"도쿄 인스타 명소 목록에서 1위로 꼽혀요.", tip:"맑은 날이 많은 겨울이 전망 보기 좋아요." },
+        { name:"도쿄 시티 뷰", local:"東京シティビュー", area:"롯폰기", tag:"전망대", why:"시부야 스카이처럼 야외 전망을 볼 수 있으면서 더 저렴한 대안이에요.", tip:"도쿄 타워가 보이는 쪽에서 야경을." },
+        { name:"아자부다이 힐스", local:"麻布台ヒルズ", area:"아자부다이", tag:"새 랜드마크", why:"최근 떠오르는 핫플로 소개돼요.", tip:"롯폰기·도쿄 타워와 묶어 걷기 좋아요." },
+        { name:"팀랩 플래닛", local:"teamLab Planets", area:"도요스", tag:"전시", why:"맨발로 물속을 걷는 몰입형 전시. 꼭 가 볼 만하다는 평이에요.", tip:"시간 지정 예매가 필요해요." },
+        { name:"도쿄 타워", local:"東京タワー", area:"시바공원", tag:"야경", why:"2026년 여름(5/11~9/6)에는 프로젝션 매핑 행사도 열렸어요.", tip:"가까이보다 시바공원 쪽에서 올려다보는 사진이 좋아요." },
+        { name:"산리오 캐릭터 전시", local:"東急歌舞伎町タワー", area:"신주쿠", tag:"기간 한정", why:"2026년 7월 15일~2027년 5월 31일, 호텔 룸 투어 형식의 산리오 전시가 열려요.", tip:"기간 안에 간다면 예약부터." } ],
+      food:[
+        { name:"노다이와 아자부이이쿠라 본점", local:"野田岩 麻布飯倉本店", area:"아자부", dish:"장어", why:"현지인이 꼽는 도쿄 로컬 맛집 목록에 올라 있는 장어집이에요.", tip:"예약하고 가는 편이 안전해요." },
+        { name:"이즈에이 본점", local:"伊豆栄 本店", area:"우에노", dish:"장어", why:"우에노·아사쿠사 쪽의 오래된 장어집이에요.", tip:"우에노 공원과 묶기 좋아요." },
+        { name:"도리시키", local:"鳥しき", area:"메구로", dish:"야키토리", why:"도쿄 로컬 맛집 목록에 오르는 야키토리집이에요.", tip:"예약이 매우 어려워요." },
+        { name:"규나베 요네큐", local:"米久本店", area:"아사쿠사", dish:"규나베", why:"아사쿠사의 오래된 소고기 전골집으로 꼽혀요.", tip:"센소지 구경 뒤 저녁으로." },
+        { name:"아후리 에비스", local:"AFURI 恵比寿", area:"에비스", dish:"유자 라멘", why:"에비스에서 가장 사랑받는 라멘집으로 소개돼요.", tip:"입구 식권기로 주문해요." },
+        { name:"스시노 미도리", local:"梅丘寿司の美登利", area:"시부야 등", dish:"스시", why:"가성비 좋은 스시로 로컬 맛집 목록에 올라 있어요.", tip:"줄이 길어요. 번호표를 받아 두세요." } ],
+      areas:[
+        { name:"고엔지", local:"高円寺", bestFor:"빈티지·이자카야", vibe:"빈티지 가게와 오래된 찻집, 고가 밑 이자카야가 가득한 동네. 시모키타자와보다 덜 붐벼요.", tip:"저녁에 고가 밑 골목으로." },
+        { name:"시모키타자와", local:"下北沢", bestFor:"라이브 음악", vibe:"라이브 공연장이 몰린 동네예요. 요즘은 꽤 상업화됐어요.", tip:"주말 낮 구제 쇼핑." },
+        { name:"기치조지", local:"吉祥寺", bestFor:"동네 산책", vibe:"살고 싶은 동네 순위 상위권인데 외국인 관광객은 적어요.", tip:"이노카시라 공원과 함께." },
+        { name:"야나카", local:"谷中", bestFor:"레트로 골목", vibe:"전쟁 피해가 적어 옛 도쿄 분위기가 남아 있어요. 야나카 긴자 상점가가 유명해요.", tip:"해 질 녘 '유야케 단단' 계단." },
+        { name:"에비스", local:"恵比寿", bestFor:"술집·식당", vibe:"캐주얼한 식당과 이자카야가 아주 많은 동네예요.", tip:"퇴근 시간대 골목이 활기차요." } ],
+      src:[["트립스토어: 도쿄 관광 명소 2026","https://www.tripstore.kr/blog/%EB%8F%84%EC%BF%84-%EA%B4%80%EA%B4%91-%EB%AA%85%EC%86%8C-BEST-6-2026%EB%85%84-%EC%B5%9C%EC%8B%A0-%ED%95%AB%ED%94%8C-%EC%99%84%EC%A0%84-%EC%A0%95%EB%B3%B5"],["Trip.com 도쿄 트렌드","https://kr.trip.com/trippulse/destination/tokyo-294/"],["Flip Japan Guide: 도쿄 인스타 명소","https://flipjapanguide.com/top-24-instagrammable-spots-in-tokyo/"],["Time Out Tokyo","https://timeout.com/tokyo/things-to-do/the-top-10-places-to-instagram-in-tokyo"],["Trip.com 도쿄 로컬 맛집","https://uk.trip.com/toplist/tripbest/recommend/tokyo/best-local-restaurants/100900005334"],["Fodor's 도쿄 레스토랑","https://fodors.com/world/asia/japan/tokyo/restaurants"],["Japan Travel: 도쿄 동네 가이드","https://en.japantravel.com/tokyo/guide-to-tokyos-top-5-coolest-neighborhoods/61888"],["Boutique Japan: 도쿄 동네","https://boutiquejapan.com/tokyo-neighborhoods/"]] },
+
+    { key:"교토", alias:["교토","kyoto","京都"], cur:"엔",
+      summary:"신사와 골목, 오반자이(교토식 가정 반찬)의 도시예요. 이른 아침이 가장 아름다워요.",
+      spots:[
+        { name:"후시미 이나리 신사", local:"伏見稲荷大社", area:"후시미", tag:"붉은 도리이", why:"교토 사진의 상징. 근처 작은 대나무숲은 사람이 훨씬 적어요.", tip:"아침 일찍 가야 사람 없는 도리이를 찍어요." },
+        { name:"아라시야마 대나무숲", local:"嵐山 竹林の小径", area:"아라시야마", tag:"대나무숲", why:"교토 하면 꼽히는 대표 풍경이에요.", tip:"오전 8시 전이 한산해요." },
+        { name:"야사카 신사 서문", local:"八坂神社 西楼門", area:"기온", tag:"포토 스팟", why:"앞쪽 돌계단에서 올려다보는 구도가 유명해요.", tip:"기온 산책 출발점으로." },
+        { name:"기온 거리", local:"祇園", area:"히가시야마", tag:"전통 거리", why:"인력거꾼에게 추천 포토 스팟을 물어보라는 팁이 있을 만큼 사진 명소가 많아요.", tip:"게이코 촬영은 허락 없이 하지 마세요." },
+        { name:"시라카와 운하 야경", local:"白川", area:"기온", tag:"야경", why:"해가 진 뒤 물길과 버드나무가 조용하고 예뻐요.", tip:"저녁 식사 뒤 산책 코스로." } ],
+      food:[
+        { name:"혼케 다이이치아사히", local:"本家 第一旭", area:"교토역", dish:"교토 라멘", why:"1947년부터 이어 온 라멘집. 타베로그 라멘 WEST 100명점에 뽑혔어요.", tip:"교토역에 내리자마자 들르기 좋아요." },
+        { name:"데마치 로로로", local:"出町ろろろ", area:"시모가모", dish:"오반자이 점심", why:"시모가모 신사 근처 오래된 마치야의 작은 식당. 오반자이 점심이 인기예요.", tip:"점심만 해요. 자리가 적어요." },
+        { name:"오료리 메나미", local:"おばんざい めなみ", area:"기야마치", dish:"오반자이·교토 사케", why:"교토 양조장 사케와 오반자이를 내는 이자카야예요.", tip:"저녁 2차로 좋아요." },
+        { name:"니시키 시장", local:"錦市場", area:"시조", dish:"시장 먹거리", why:"100곳 넘는 가게가 다섯 블록에 이어진 '교토의 부엌'. 다만 관광객이 아주 많아요.", tip:"현지 요리사들이 장 보는 이른 아침이 좋아요." },
+        { name:"타이거 교자관", local:"タイガー餃子会館", area:"가와라마치", dish:"교자", why:"싸게 먹을 수 있는 교자집으로 소개돼요.", tip:"가볍게 한 끼." } ],
+      areas:[
+        { name:"기온·히가시야마", local:"祇園・東山", bestFor:"전통 거리", vibe:"돌길과 목조 건물, 신사가 이어지는 교토다운 풍경이에요.", tip:"아침이나 저녁에." },
+        { name:"아라시야마", local:"嵐山", bestFor:"자연", vibe:"대나무숲과 강, 산이 함께 있는 서쪽 교외예요.", tip:"반나절은 잡으세요." },
+        { name:"데마치야나기", local:"出町柳", bestFor:"동네 산책", vibe:"시모가모 신사와 가모강 삼각주가 있는 조용한 동네예요.", tip:"가모강 징검다리." },
+        { name:"가와라마치", local:"河原町", bestFor:"쇼핑·식사", vibe:"시내 중심가. 아케이드 상점가와 식당이 모여 있어요.", tip:"비 오는 날 동선으로." } ],
+      src:[["Magical Trip: 교토 포토 스팟 2026","https://www.magical-trip.com/media/photo-spots-in-kyoto-10-best-instagrammable-places/"],["Hotels.com 교토 인스타 명소","https://www.hotels.com/go/japan/jp-most-instagrammable-places-kyoto"],["Lonely Planet 교토","https://www.lonelyplanet.com/japan/kansai/kyoto/attractions"],["Inside Kyoto 레스토랑","https://www.insidekyoto.com/best-restaurants"],["타베로그: 교토 로컬 맛집","https://tabelog.com/en/matome/26914/"],["Japanese Taste: 현지인 추천 교토 맛집","https://japanesetaste.com/blogs/japanese-taste-blog/where-to-eat-in-kyoto-7-best-restaurants-according-to-locals"]] },
+
+    { key:"후쿠오카", alias:["후쿠오카","fukuoka","福岡","하카타","텐진","덴진"], cur:"엔",
+      summary:"밤에 열리는 포장마차(야타이)와 돈코츠 라멘의 도시. 바다와 섬도 가까워요.",
+      spots:[
+        { name:"오호리 공원", local:"大濠公園", area:"주오구", tag:"호수 반영", why:"호수에 비친 풍경을 찍기 좋은 도심 공원이에요. 옆 일본정원도 사진 명소예요.", tip:"해 질 녘 호수 둘레를 걸어 보세요." },
+        { name:"후쿠오카 타워", local:"福岡タワー", area:"모모치", tag:"야경", why:"새로운 야경 사진 명소로 꼽혀요.", tip:"모모치 해변과 함께." },
+        { name:"모모치 해변", local:"シーサイドももち", area:"모모치", tag:"바다+도시", why:"도시 풍경과 바다를 한 장에 담을 수 있어요.", tip:"노을 시간대 추천." },
+        { name:"노코노시마 꽃밭", local:"能古島アイランドパーク", area:"노코노시마", tag:"꽃밭", why:"언덕을 따라 펼쳐진 꽃밭 너머로 바다가 보여요.", tip:"시내보다 가기 번거롭고 입장료가 있어요. 개화 시기를 확인하세요." },
+        { name:"이토시마 부부 바위", local:"桜井二見ヶ浦 夫婦岩", area:"이토시마", tag:"해안", why:"바다 위 흰 도리이와 두 바위가 이토시마를 대표하는 풍경이에요.", tip:"해안 카페와 함께 드라이브로." } ],
+      food:[
+        { name:"나카스 야타이 거리", local:"中洲屋台", area:"나카스", dish:"라멘·야키토리·오뎅", why:"강가에 포장마차가 줄지어 서요. 영업은 보통 저녁 6시부터 새벽 2시까지예요.", tip:"예약은 거의 안 받아요. 금·토가 가장 붐벼요." },
+        { name:"덴진 야타이", local:"天神屋台", area:"덴진", dish:"야타이 요리", why:"나카스와 함께 포장마차가 모인 또 하나의 중심지예요.", tip:"쇼핑 뒤 저녁으로." },
+        { name:"하카타 돈코츠 라멘", local:"博多ラーメン", area:"하카타·나카스", dish:"돈코츠 라멘", why:"뿌연 돼지뼈 국물과 가늘고 단단한 면. 현지인은 면 추가(가에다마)를 시켜요.", tip:"한 그릇 700~1,000엔 정도예요." },
+        { name:"모쓰나베", local:"もつ鍋", area:"시내 곳곳", dish:"곱창 전골", why:"후쿠오카 사람들이 즐겨 먹는 대표 향토 음식이에요.", tip:"마지막에 짬뽕면을 넣어 먹어요." },
+        { name:"동네 이자카야", local:"居酒屋", area:"다이묘·하루요시", dish:"멘타이코·제철 생선", why:"현지 가이드는 야타이보다 이자카야가 더 일상적인 곳이라고 말해요.", tip:"명란(멘타이코) 요리를 꼭." } ],
+      areas:[
+        { name:"나카스", local:"中洲", bestFor:"야경·야타이", vibe:"두 강 사이 섬 같은 유흥가. 밤이 되면 강가에 포장마차가 켜져요.", tip:"저녁 7시 이후." },
+        { name:"덴진", local:"天神", bestFor:"쇼핑", vibe:"백화점과 지하상가가 모인 중심 상업 지구예요.", tip:"비 오는 날도 지하로 이동." },
+        { name:"모모치", local:"百道", bestFor:"바다", vibe:"타워와 인공 해변이 있는 바닷가 지구예요.", tip:"노을 맞춰 가기." },
+        { name:"이토시마", local:"糸島", bestFor:"드라이브", vibe:"해안 카페와 바위 풍경이 있는 근교 바닷가예요.", tip:"렌터카나 투어로." } ],
+      src:[["Klook: 후쿠오카 야타이 가이드(2026.3)","https://www.klook.com/blog/fukuoka-yatai"],["Japan Travel: 후쿠오카 음식","https://en.japantravel.com/fukuoka/fukuoka-food-guide-yatai-culture/72406"],["Culture Trip: 후쿠오카 야타이","https://theculturetrip.com/articles/a-guide-to-fukuokas-fabled-yatai"],["ANA 후쿠오카 여행","https://www.ana.co.jp/en/jp/japan-travel-planner/fukuoka/0000015.html"],["Trvlogue: 후쿠오카 명소 2026","https://www.trvlogue.com/en/fukuoka-attractions-guide"],["cizucu: 후쿠오카 사진 명소","https://www.cizucu.com/en/news/2025-03-fukuoka"]] },
+
+    { key:"나고야", alias:["나고야","nagoya","名古屋","사카에","오스"], cur:"엔",
+      summary:"미소카쓰, 히쓰마부시, 데바사키 같은 나고야 메시가 여행의 절반이에요.",
+      spots:[
+        { name:"오아시스 21", local:"オアシス21", area:"사카에", tag:"야경", why:"물이 흐르는 유리 지붕 위에 올라가면 TV 타워가 바로 앞이에요. 밤 조명이 특히 예뻐요.", tip:"24시간 열려 있고 공원 구역은 무료예요." },
+        { name:"주부전력 미라이 타워", local:"中部電力 MIRAI TOWER", area:"사카에", tag:"전망", why:"아래 히사야오도리 공원에서 올려다보거나, 위에서 노을을 보기 좋아요.", tip:"오아시스 21과 바로 이어져요." },
+        { name:"오스 관음", local:"大須観音", area:"오스", tag:"절·상점가", why:"무료로 볼 수 있는 절이고, 바로 옆 오스 상점가 구경이 재미있어요.", tip:"주말 낮에 상점가까지 함께." },
+        { name:"지브리 파크", local:"ジブリパーク", area:"나가쿠테", tag:"테마파크", why:"숲속에 지브리 세계를 옮겨 놓은 공원. 구석구석이 사진 배경이 돼요.", tip:"내부 입장은 사전 예매 필수. 4시간 정도 잡으세요." } ],
+      food:[
+        { name:"미소카쓰 야바톤", local:"矢場とん", area:"야바초", dish:"미소카쓰", why:"나고야에 오면 한 번은 먹어 봐야 할 미소카쓰의 대표 가게로 꼽혀요.", tip:"본점은 줄이 길어요." },
+        { name:"아쓰타 호라이켄", local:"あつた蓬莱軒", area:"아쓰타", dish:"히쓰마부시", why:"장어 덮밥 히쓰마부시로 가장 유명한 노포예요.", tip:"아쓰타 신궁 참배와 묶어서. 예약 추천." },
+        { name:"후라보 에스카점", local:"風来坊 エスカ店", area:"나고야역", dish:"데바사키", why:"나고야역에서 가깝고, 숙성 소스를 바른 바삭한 닭날개가 유명해요.", tip:"역 지하상가라 이동 중에 들르기 좋아요." },
+        { name:"시마쇼", local:"島正", area:"사카에", dish:"미소 오뎅", why:"1949년부터 나고야 사람들이 찾아온 미소 오뎅집이에요.", tip:"저녁 술안주로." },
+        { name:"다이진", local:"大甚", area:"후시미", dish:"도테야키", why:"꾸밈없는 노포 이자카야. 소 힘줄 미소 조림이 유명해요.", tip:"현지 퇴근 손님이 많아요." },
+        { name:"콘파루", local:"コンパル", area:"오스", dish:"오구라 토스트·모닝", why:"팥 토스트로 하는 나고야식 아침을 맛볼 수 있어요.", tip:"오전에 가면 모닝 세트." } ],
+      areas:[
+        { name:"사카에", local:"栄", bestFor:"야경·쇼핑", vibe:"오아시스 21과 TV 타워, 백화점이 모인 중심가예요.", tip:"밤에 다시 오세요." },
+        { name:"오스", local:"大須", bestFor:"상점가", vibe:"관음 절 옆으로 오래된 상점가와 길거리 음식이 이어져요.", tip:"주말이 활기차요." },
+        { name:"나고야역", local:"名駅", bestFor:"교통·식사", vibe:"지하상가 에스카에 나고야 메시 가게가 모여 있어요.", tip:"도착·출발일 식사로." },
+        { name:"아쓰타", local:"熱田", bestFor:"신사·장어", vibe:"아쓰타 신궁과 히쓰마부시 노포가 있는 동네예요.", tip:"점심 시간에 맞춰서." } ],
+      src:[["Cathay Pacific: Eat the city 나고야","https://www.cathaypacific.com/cx/en_KR/inspiration/dining/best-restaurant-nagoya-japan.html"],["타베로그: 나고야역 향토 요리","https://tabelog.com/en/matome/25871/"],["Visit Nagoya: Photogenic Nagoya","https://nagoya-info.jp/en/feature/detail/61"],["Aichi Now: 지브리 파크","https://aichinow.pref.aichi.jp/th/amazing/plan/12/index.html"],["Trip101: 나고야 사진 명소","https://trip101.com/article/additions-to-your-photo-album-11-photogenic-places-in-nagoya-japan"]] },
+
+    { key:"삿포로", alias:["삿포로","sapporo","札幌","홋카이도","오타루"], cur:"엔",
+      summary:"스프카레와 징기스칸의 도시. 일본 3대 야경으로 꼽히는 밤 풍경도 있어요.",
+      spots:[
+        { name:"모이와산 전망대", local:"藻岩山展望台", area:"미나미구", tag:"야경", why:"해발 531m, 삿포로를 대표하는 야경 명소예요.", tip:"로프웨이는 해 지기 30~60분 전에 올라가세요." },
+        { name:"오도리 공원·TV 타워", local:"大通公園・さっぽろテレビ塔", area:"오도리", tag:"도심 야경", why:"147.3m 타워의 90m 전망대에서 공원 야경이 보여요. 겨울 조명이 특히 예뻐요.", tip:"삼각대가 있으면 좋아요." },
+        { name:"시로이 코이비토 파크", local:"白い恋人パーク", area:"미야노사와", tag:"포토 스팟", why:"과자 공장 테마파크. 인스타 사진 찍기 좋은 곳으로 소개돼요.", tip:"도자이선 종점 미야노사와역에서 걸어서 8분." },
+        { name:"오타루 운하", local:"小樽運河", area:"오타루", tag:"당일치기", why:"벽돌 창고와 레트로한 분위기의 운하. 삿포로에서 차로 1시간이 안 걸려요.", tip:"여름 노을이나 겨울밤 산책이 가장 예뻐요." } ],
+      food:[
+        { name:"스프카레 가라쿠", local:"スープカレー GARAKU", area:"오도리 남쪽", dish:"스프카레", why:"가게 앞 긴 줄이 현지인이 얼마나 좋아하는지 보여 준다는 평이에요.", tip:"웨이팅 각오." },
+        { name:"오쿠시바 쇼텐", local:"奥芝商店", area:"시내", dish:"새우 육수 스프카레", why:"홋카이도 곳곳에 콘셉트별 지점을 둔 스프카레 전문점이에요.", tip:"새우 국물이 대표 메뉴." },
+        { name:"스프카레 옐로", local:"Soup Curry Yellow", area:"니조 시장 근처", dish:"스프카레", why:"맵기와 밥 종류, 토핑을 직접 고를 수 있어요.", tip:"니조 시장과 묶어서." },
+        { name:"징기스칸 다루마 본점", local:"だるま 本店", area:"스스키노", dish:"징기스칸", why:"1954년부터 이어 온 스스키노의 대표 징기스칸집이에요.", tip:"줄이 길면 지점으로." },
+        { name:"쓰키삿푸 징기스칸 클럽", local:"月寒ジンギスカンクラブ", area:"시내", dish:"생양고기", why:"생 양고기를 숯불 징기스칸 철판에 구워요.", tip:"냉동이 아닌 생고기를 원할 때." },
+        { name:"멘야 사이미", local:"麺屋 彩未", area:"미소노", dish:"미소 라멘", why:"현지인과 여행자 모두 좋아하는 미소 라멘집이에요.", tip:"지하철 미소노역에서 걸어서 5분." },
+        { name:"니조 시장", local:"二条市場", area:"오도리 동쪽", dish:"게·해산물", why:"제철 해산물을 사 가거나 시장 안 식당에서 먹을 수 있어요.", tip:"아침 해산물 덮밥으로." } ],
+      areas:[
+        { name:"스스키노", local:"すすきの", bestFor:"맛집·밤", vibe:"징기스칸과 라멘집이 몰린 번화가예요.", tip:"저녁 시간대." },
+        { name:"오도리", local:"大通", bestFor:"공원·축제", vibe:"도심을 가로지르는 공원. 겨울엔 조명과 축제가 열려요.", tip:"TV 타워와 함께." },
+        { name:"오타루", local:"小樽", bestFor:"당일치기", vibe:"운하와 유리 공예, 해산물의 작은 항구 도시예요.", tip:"노을 맞춰 운하로." } ],
+      src:[["Cathay Pacific: Eat the city 삿포로","https://www.cathaypacific.com/cx/en_KR/inspiration/dining/the-best-restaurants-in-sapporo.html"],["Hotels.com 삿포로 로컬 맛집","https://www.hotels.com/go/japan/jp-best-sapporo-restaurants"],["Culture Trip 삿포로 레스토랑","https://theculturetrip.com/asia/japan/sapporo/articles/the-best-restaurants-in-sapporo"],["Magical Trip: 삿포로 야경 2026","https://www.magical-trip.com/media/sapporo-night-view-guide-2025-9-breathtaking-spots-to-experience-japans-most-magical-landscape/"],["LIVE JAPAN: 홋카이도 인스타 명소","https://livejapan.com/en/in-hokkaido/in-pref-hokkaido/in-sapporo_chitose/article-a1000584/"]] },
+
+    { key:"오키나와", alias:["오키나와","okinawa","沖縄","나하","naha"], cur:"엔",
+      summary:"나하의 시장과 국제거리, 바다 위 석양이 중심이에요.",
+      spots:[
+        { name:"국제거리", local:"国際通り", area:"나하", tag:"메인 거리", why:"오키나와 먹거리의 중심. 밤엔 야타이무라에서 섬 노래 공연을 보며 먹을 수 있어요.", tip:"저녁에 야타이무라로." },
+        { name:"쓰보야 야치문 거리", local:"壺屋やちむん通り", area:"나하", tag:"도자기 골목", why:"국제거리에서 조금만 걸으면 나오는 도자기 공방 골목이에요.", tip:"조용한 오전 산책." },
+        { name:"우미카지 테라스 세나가지마", local:"瀬長島ウミカジテラス", area:"도미구스쿠", tag:"석양", why:"바닷가 하얀 테라스에서 보는 노을 산책이 유명해요.", tip:"공항과 가까워 마지막 날 일정으로." },
+        { name:"미하마 아메리칸 빌리지", local:"美浜アメリカンビレッジ", area:"차탄", tag:"리조트 분위기", why:"버거·스테이크·타코라이스와 바다 테라스가 있는 곳이에요.", tip:"해 질 녘 바닷가 쪽 테라스." } ],
+      food:[
+        { name:"제1 마키시 공설시장", local:"第一牧志公設市場", area:"나하", dish:"해산물", why:"오키나와 최대 시장. 1층에서 고른 해산물을 위층 식당에서 요리해 먹어요.", tip:"점심에 가세요." },
+        { name:"국제거리 타코라이스", local:"タコライス", area:"국제거리", dish:"타코라이스", why:"국제거리에서 꼭 먹어 볼 오키나와 음식으로 꼽혀요.", tip:"아와모리(오키나와 소주)와 함께." },
+        { name:"헤이와도리 사타안다기", local:"平和通り サーターアンダギー", area:"헤이와도리", dish:"사타안다기", why:"오키나와 전통 튀김 과자 전문점이 있어요.", tip:"갓 튀긴 걸로." },
+        { name:"오키나와 니혼슈 아오니사이", local:"沖縄日本酒 青二才", area:"국제거리 근처", dish:"오키나와 요리+사케", why:"오키나와 요리를 일본 술과 함께 내는 곳이에요.", tip:"저녁 술자리로." } ],
+      areas:[
+        { name:"국제거리·헤이와도리", local:"国際通り・平和通り", bestFor:"먹거리·기념품", vibe:"아케이드와 시장이 이어진 나하의 중심이에요.", tip:"비 오는 날도 OK." },
+        { name:"쓰보야", local:"壺屋", bestFor:"공방 산책", vibe:"돌담길과 도자기 공방이 있는 조용한 동네예요.", tip:"그릇 쇼핑." },
+        { name:"차탄", local:"北谷", bestFor:"바다·석양", vibe:"미국풍 거리와 바닷가 산책로가 있어요.", tip:"렌터카 추천." } ],
+      src:[["Japan Travel: 나하 푸드 여행","https://www.japan.travel/en/sg/story/food-itinerary-nahacity/"],["Hotels.com 오키나와 현지인 맛집","https://www.hotels.com/go/japan/jp-best-okinawa-dining-areas"],["japan-guide 국제거리","https://www.japan-guide.com/e/e7114.html"],["byFood 마키시 시장","https://byfood.com/areas/okinawa/makishi-market"],["일본 정부 홍보: 마키시 시장(2025.11)","https://www.gov-online.go.jp/hlj/en/november_2025/november_2025-07.html"]] },
+
+    { key:"다낭", alias:["다낭","danang","da nang","đà nẵng","호이안","hoi an"], cur:"동",
+      summary:"바다와 산, 그리고 강황 국수 미꽝의 도시. 호이안은 당일치기로 가요.",
+      spots:[
+        { name:"바나힐 골든 브리지", local:"Cầu Vàng · Bà Nà Hills", area:"바나산", tag:"인증샷 1위", why:"해발 약 1,487m, 거대한 손이 받친 금빛 다리. 다낭 인스타 명소 1위로 꼽혀요.", tip:"오전 일찍 올라가야 덜 붐벼요." },
+        { name:"용다리", local:"Cầu Rồng", area:"한강", tag:"야경", why:"밤에 LED로 빛나고, 주말 밤 9시에는 용 입에서 불과 물을 뿜어요.", tip:"주말 밤 9시 전에 강변 자리 잡기." },
+        { name:"호이안 구시가지", local:"Phố cổ Hội An", area:"호이안", tag:"등불 골목", why:"400년 넘은 유네스코 세계유산 마을. 등불 켜진 골목이 유명해요.", tip:"해 질 녘에 도착해서 밤까지." },
+        { name:"오행산(마블 마운틴)", local:"Ngũ Hành Sơn", area:"응우한선", tag:"동굴·사원", why:"동굴 속 불교 사원을 둘러볼 수 있어요.", tip:"호이안 가는 길에 들르기." },
+        { name:"미케 해변", local:"Bãi biển Mỹ Khê", area:"선짜", tag:"바다", why:"다낭을 대표하는 해변이에요.", tip:"아침 수영이나 노을." } ],
+      food:[
+        { name:"미꽝 바무어", local:"Mì Quảng Bà Mua", area:"시내", dish:"미꽝", why:"다낭 대표 국수 미꽝을 먹기 가장 좋은 곳으로 꼽혀요. 한 그릇 약 25,000동.", tip:"아침이나 점심으로." },
+        { name:"미꽝 에크(개구리)", local:"Mì Quảng Ếch, 35 Hà Huy Tập", area:"타인케", dish:"개구리 미꽝", why:"바삭하게 튀긴 개구리를 올린 특별한 미꽝이에요.", tip:"용기 있는 분께." },
+        { name:"반쎄오 바즈엉", local:"Bánh xèo Bà Dưỡng", area:"하이쩌우", dish:"반쎄오", why:"호앙지에우 거리 골목 안 숨은 반쎄오 전문점이에요.", tip:"오후 3시~밤 10시 영업." },
+        { name:"한시장 2층 푸드코트", local:"Chợ Hàn", area:"하이쩌우", dish:"반쎄오·미꽝", why:"한 곳에서 여러 음식을 맛볼 수 있어요.", tip:"기념품 쇼핑과 함께." } ],
+      areas:[
+        { name:"한강변", local:"Sông Hàn", bestFor:"야경", vibe:"용다리와 시장, 카페가 모인 시내 중심이에요.", tip:"주말 밤." },
+        { name:"미케 해변 쪽", local:"Mỹ Khê", bestFor:"해변·숙소", vibe:"리조트와 해산물 식당이 해안을 따라 있어요.", tip:"아침 산책." },
+        { name:"호이안", local:"Hội An", bestFor:"구시가지", vibe:"차로 40분 거리의 등불 마을이에요.", tip:"하룻밤 묵어도 좋아요." } ],
+      src:[["funliday: 다낭 15대 명소 2026","https://www.funliday.com/posts/danang-spots/"],["Da Nang Fantasticity: 인스타 명소","https://danangfantasticity.com/en/discovery/top-new-instagrammable-spots-in-da-nang.html"],["Bookaway: 다낭 인스타 명소","https://bookaway.com/blog/the-most-instagrammable-spots-in-da-nang"],["In Your Pocket: 다낭에서 뭐 먹지","https://www.inyourpocket.com/vietnam/da-nang/articles/what-to-eat-in-da-nang"],["Da Nang Fantasticity: 현지 식당 10","https://danangfantasticity.com/en/discovery/top-10-local-restaurants-you-must-eat-in-da-nang.html"],["Wanderlog: 다낭 국물 맛집","https://wanderlog.com/list/geoCategory/1830116/best-spots-for-soup-in-da-nang"]] },
+
+    { key:"방콕", alias:["방콕","bangkok","กรุงเทพ","태국"], cur:"바트",
+      summary:"사원과 스카이라인, 그리고 길거리 음식의 수도예요.",
+      spots:[
+        { name:"왓 포", local:"วัดโพธิ์", area:"라따나꼬신", tag:"사원", why:"길이 46m의 와불과 벽화, 마당이 인스타에 가장 많이 오르는 사원 중 하나예요.", tip:"어깨·무릎 가리는 옷." },
+        { name:"왓 아룬", local:"วัดอรุณ", area:"톤부리", tag:"강변 사원", why:"방콕 대표 사진 명소로 꼽히는 사원이에요.", tip:"강 건너편에서 노을과 함께." },
+        { name:"총논시 스카이워크", local:"Chong Nonsi Skywalk", area:"사톤", tag:"도시 뷰", why:"현지인과 여행자 모두에게 방콕을 상징하는 사진 명소로 꼽혀요.", tip:"해 진 직후 차량 불빛 시간대." },
+        { name:"킹 파워 마하나콘", local:"King Power Mahanakhon", area:"사톤", tag:"전망대", why:"파노라마 전망으로 추천되는 고층 빌딩이에요.", tip:"노을 시간 예약." },
+        { name:"롱 1919", local:"Lhong 1919", area:"톤부리", tag:"강변 건축", why:"중국풍 옛 건물이 남은 강변 복합 공간이에요.", tip:"왓 아룬과 같은 쪽이에요." } ],
+      food:[
+        { name:"짜이 파이", local:"เจ๊ไฝ", area:"프라나콘", dish:"게살 오믈렛", why:"방콕 첫 미쉐린 별을 받은 길거리 노점. 지금도 늘 꽉 차요.", tip:"온라인으로 미리 예약하세요." },
+        { name:"팟타이 파이 탈루", local:"ผัดไทยไฟทะลุ", area:"프라나콘", dish:"팟타이", why:"짜이 파이보다 저렴하고 줄이 짧은 팟타이 대안으로 소개돼요.", tip:"불맛 팟타이." },
+        { name:"꾸어이짭 우안 포차나", local:"ก๋วยจั๊บอ้วนโภชนา", area:"야오와랏", dish:"꾸어이짭(말린 쌀국수)", why:"차이나타운 야오와랏의 대표 노점이에요.", tip:"밤에 가세요." },
+        { name:"야오와랏 토스트 번", local:"Yaowarat Toasted Bun", area:"야오와랏", dish:"토스트 번", why:"야오와랏 거리 간식으로 꼽혀요.", tip:"줄 서서 사는 디저트." },
+        { name:"마마 오호(짜이 오)", local:"Jay Oh", area:"방락", dish:"마마 라면 요리", why:"방락 짜런끄룽 거리의 바이럴 라면 요리예요.", tip:"양이 많아요. 나눠 드세요." } ],
+      areas:[
+        { name:"야오와랏(차이나타운)", local:"เยาวราช", bestFor:"길거리 음식", vibe:"낮엔 조용하지만 밤엔 방콕에서 가장 빽빽한 먹거리 골목이 돼요.", tip:"해 진 뒤에." },
+        { name:"딸랏 노이", local:"ตลาดน้อย", bestFor:"골목·벽화", vibe:"강변 옛 차이나타운. 고철 골목과 벽화, 음식이 한 골목에 있어요.", tip:"낮 산책." },
+        { name:"방락·짜런끄룽", local:"บางรัก", bestFor:"푸드 스트리트", vibe:"요즘 가장 인스타그래머블한 먹거리 거리로 꼽혀요.", tip:"저녁에." } ],
+      src:[["National Geographic: 방콕 먹거리","https://www.nationalgeographic.com/travel/article/culinary-guide-bangkok"],["Lonely Planet: 태국 음식 전문가 추천","https://www.lonelyplanet.com/articles/food-recommendations-local-bangkok-thailand"],["AirAsia: 방콕 길거리 음식 2026","https://www.airasia.com/blog/thailand/bangkok/must-try-thai-street-foods-in-bangkok/"],["The Nightly: 딸랏 노이","https://thenightly.com.au/on/adventure/from-scrap-metal-to-street-art-the-unlikely-cool-of-talat-noi-the-bangkok-neighborhood-that-cant-be-curated-c-20456243"],["Klook: 방콕 사진 명소","https://www.klook.com/blog/bangkok-photo-spots/"],["Kempinski: 방콕 포토 스팟","https://www.kempinski.com/en/travelling-in-style/bangkok-s-best-photo-spots-instagrammable-moments"]] },
+
+    { key:"타이베이", alias:["타이베이","대만","taipei","台北","臺北"], cur:"대만달러",
+      summary:"야시장과 우육면, 101 타워를 내려다보는 샹산 전망이 핵심이에요.",
+      spots:[
+        { name:"샹산(코끼리산)", local:"象山", area:"신이", tag:"101 전망", why:"15~20분만 오르면 타이베이 101이 정면에 보이는 엽서 같은 풍경이에요.", tip:"노을 때 정상이 매우 붐벼요. 평일 추천." },
+        { name:"지우펀 옛 거리", local:"九份老街", area:"신베이", tag:"당일치기", why:"옛 금광 마을이 이제는 대만 대표 관광지가 됐어요.", tip:"루이팡역에서 버스(827·788·965)로." },
+        { name:"타이베이 101", local:"台北101", area:"신이", tag:"랜드마크", why:"해 뜰 때와 질 때 유리창이 반짝이는 모습이 특히 예뻐요.", tip:"샹산에서 찍는 게 가장 좋아요." },
+        { name:"디화제", local:"迪化街", area:"다다오청", tag:"옛 거리", why:"19세기 상점 건물이 700m 이어진 거리예요.", tip:"닝샤 야시장과 걸어서 5분." } ],
+      food:[
+        { name:"라오허 야시장 후자오빙", local:"福州世祖胡椒餅", area:"라오허", dish:"후추빵", why:"라오허 야시장 입구의 유명한 후추빵 노점이에요.", tip:"갓 구운 걸 기다려서." },
+        { name:"라오허 야시장 우육면", local:"饒河街 牛肉麵", area:"라오허", dish:"우육면", why:"2년 연속 미쉐린 빕구르망에 오른 노점. 큰 소 정강이살 한 그릇이 100대만달러 조금 넘어요.", tip:"야시장은 오후 4시 반~11시 반, 월요일 휴무." },
+        { name:"닝샤 야시장 퍄오샹 우육면", local:"寧夏夜市 飄香牛肉麵", area:"닝샤", dish:"우육면", why:"닝샤 야시장에서 가장 유명한 노점이에요.", tip:"디화제 구경 뒤 저녁으로." },
+        { name:"류위쯔", local:"劉芋仔", area:"닝샤", dish:"토란볼", why:"닝샤 야시장의 튀긴 토란볼 노점이에요.", tip:"간식으로." },
+        { name:"츠성궁 앞 노점", local:"慈聖宮", area:"다다오청", dish:"옛날식 노점 음식", why:"디화제 바로 옆 사원 앞 노점가예요.", tip:"점심에." } ],
+      areas:[
+        { name:"다다오청", local:"大稻埕", bestFor:"옛 거리", vibe:"디화제의 옛 상점 건물과 찻집, 사원 앞 노점이 있어요.", tip:"낮 산책 후 닝샤 야시장." },
+        { name:"신이", local:"信義", bestFor:"전망·쇼핑", vibe:"101 타워와 백화점, 샹산 등산로가 있는 신도심이에요.", tip:"노을은 샹산에서." },
+        { name:"라오허", local:"饒河", bestFor:"야시장", vibe:"먹거리로 유명한 야시장이 있는 동네예요.", tip:"월요일 휴무 확인." } ],
+      src:[["Taiwanderers: 타이베이 야시장 2026","https://taiwanderers.com/best-taipei-night-markets-guide/"],["Taiwan Obsessed: 라오허 야시장","https://www.taiwanobsessed.com/raohe-night-market-taipei/"],["Taiwan Obsessed: 타이베이 맛집","https://www.taiwanobsessed.com/where-to-eat-taipei/"],["Taipei Tourism: 닝샤 야시장","https://www.taipeitourism.org/ningxia-night-market/"],["Eternal Arrival: 타이베이 사진 명소","https://eternalarrival.com/instagram-places-in-taipei-photography/"],["Hotels.com 타이베이 인스타 명소","https://www.hoteles.com/go/taiwan/most-instagrammable-places-taipei"]] }
+  ];
+  const recFind = (q) => { const k = q.trim().toLowerCase().replace(/\s+/g, " "); if (!k) return null; return REC_DB.find(c => c.alias.some(a => k === a.toLowerCase() || k.includes(a.toLowerCase()) || (a.length > 1 && a.toLowerCase().includes(k) && k.length > 1))) || null; };
+  const REC = { data:null, dest:"", tab:"spots", city:null };
   const REC_TABS = [["spots","SNS 인기 명소"],["food","현지인 맛집"],["areas","둘러볼 동네"]];
   const recKey = (d) => "tripboard.rec." + d.trim().toLowerCase();
   const T = (v, n) => typeof v === "string" ? v.trim().slice(0, n) : "";
@@ -1861,6 +2125,7 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
     const out = $("recOut"); out.textContent = "";
     const d = REC.data; if (!d) return;
     if (d.summary) out.append(el("p", { class:"rec-intro", text:d.summary }));
+    out.append(el("p", { class:"rec-stamp", text:`${REC_CHECKED} · 출처 ${REC.city?.src.length || 0}곳` }));
     const tabs = el("div", { class:"rec-tabs", role:"tablist" });
     for (const [k, lab] of REC_TABS) {
       const b = el("button", { type:"button", role:"tab", "aria-selected": REC.tab === k ? "true" : "false", text:`${lab} ${d[k].length}` });
@@ -1874,6 +2139,7 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
     if (REC.tab === "areas") d.areas.forEach((x, i) => list.append(recCard(i, x.name, x.local, [x.bestFor && [x.bestFor, true]].filter(Boolean), x.vibe, x.tip, `${x.local || x.name} ${dest}`, `${dest}${x.name}`)));
     if (!list.children.length) list.append(el("p", { class:"rec-note", text:"이 항목은 찾은 곳이 없어요." }));
     out.append(list);
+    if (REC.city) out.append(recSources(REC.city));
   }
   function recFallback(dest, msg) {
     const out = $("recOut"); out.textContent = "";
@@ -1884,47 +2150,42 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
       link(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dest + " 맛집")}`, "지도에서 맛집")));
     out.append(box);
   }
-  let recBusy = false;
-  async function runRec(force) {
+  function renderCities(active) {
+    const box = $("recCities"); box.textContent = "";
+    for (const c of REC_DB) {
+      const b = el("button", { type:"button", "aria-pressed": active === c.key ? "true" : "false", text:c.key });
+      b.onclick = () => { $("recDest").value = c.key; runRec(); };
+      box.append(b);
+    }
+  }
+  function recSources(c) {
+    const ul = el("ul");
+    for (const [t, u] of c.src) if (/^https:\/\//.test(u)) ul.append(el("li", {}, link(u, t)));
+    return el("section", { class:"rec-src", "aria-label":"출처" }, el("h3", { text:"찾아본 자료" }), ul,
+      el("p", { text:`${REC_CHECKED} 기준이에요. 영업시간·가격·휴무는 가기 전에 지도에서 다시 확인하세요.` }));
+  }
+  function runRec() {
     const dest = $("recDest").value.trim();
-    if (!dest || recBusy) return;
-    REC.dest = dest;
-    if (!force) { try { const c = JSON.parse(localStorage.getItem(recKey(dest)) || "null"); if (c) { REC.data = cleanRec(c); REC.tab = "spots"; renderRec(); return; } } catch {} }
-    if (!sample) { recFallback(dest, "이 화면에서는 자동 추천을 쓸 수 없어요. 아래 버튼으로 바로 찾아볼 수 있어요."); return; }
-    recBusy = true; $("recGo").disabled = true;
-    const out = $("recOut"); out.textContent = "";
-    const stopL = loading(`${dest} 둘러보는 중`);
-    const prompt = `You are a well-travelled local guide writing for Korean travellers. Destination: "${dest.replace(/"/g, "'")}".
-Return ONLY JSON in this exact shape (all text in Korean, except "local" which is the name in the local language/script):
-{"summary":"2문장 여행지 소개","spots":[{"name":"","local":"","area":"","why":"","tip":"","tag":""}],"food":[{"name":"","local":"","area":"","dish":"","price":"","why":"","tip":""}],"areas":[{"name":"","local":"","vibe":"","bestFor":"","tip":""}]}
-- spots: 6 famous places that show up constantly in YouTube vlogs and Instagram posts about this destination. tag = short label like "야경 명소", "포토스팟". why = why people love it (1-2 sentences). tip = best time / how to avoid crowds.
-- food: 6 restaurants or food stalls that LOCALS actually go to (long-running, well-known among residents), not tourist traps. dish = signature dish, price = rough price per person in local currency. tip = queue/reservation/cash advice.
-- areas: 4 neighbourhoods worth wandering. vibe = what it feels like and what to do (1-2 sentences). bestFor = e.g. "골목 산책", "쇼핑".
-Only include real places you are confident exist and are still operating as of your knowledge. Never invent names or addresses. If the destination is unclear, return {"error":"짧은 한국어 이유"}.`;
-    try {
-      const r = await sample.json(prompt, { modelTier:"default", cache: { gcTime: 86400000 } });
-      if (r?.error) { recFallback(dest, String(r.error).slice(0, 160)); return; }
-      const d = cleanRec(r);
-      if (!d.spots.length && !d.food.length && !d.areas.length) { recFallback(dest, "추천을 만들지 못했어요. 여행지 이름을 조금 더 정확히 적어 보세요."); return; }
-      REC.data = d; REC.tab = "spots";
-      try { localStorage.setItem(recKey(dest), JSON.stringify(d)); } catch {}
-      renderRec();
-    } catch (e) {
-      recFallback(dest, sampleErr(e) || "다시 시도해 주세요.");
-    } finally { recBusy = false; $("recGo").disabled = false; stopL(); }
+    if (!dest) { renderCities(null); $("recOut").textContent = ""; return; }
+    const c = recFind(dest);
+    renderCities(c?.key || null);
+    if (!c) { REC.data = null; REC.dest = dest; recFallback(dest, `'${dest}'은(는) 아직 조사하지 않은 여행지예요. 위 도시 중에서 고르거나, 아래에서 바로 찾아보세요.`); return; }
+    REC.dest = c.key; REC.city = c;
+    REC.data = cleanRec(c); REC.tab = "spots";
+    renderRec();
   }
   let recFocus = null;
   function openRec() {
     const sh = $("recSheet"); recFocus = document.activeElement;
     if (!$("recDest").value.trim() && S.to.trim()) $("recDest").value = S.to.trim();
     sh.classList.add("open"); sh.setAttribute("aria-hidden", "false");
-    if (REC.data && REC.dest === $("recDest").value.trim()) renderRec();
+    runRec();
     setTimeout(() => $("recDest").focus(), 60);
   }
   function closeRec() { const sh = $("recSheet"); sh.classList.remove("open"); sh.setAttribute("aria-hidden", "true"); recFocus?.focus?.(); }
   $("recOpen").onclick = openRec;
   $("recClose").onclick = closeRec;
-  $("recForm").onsubmit = (e) => { e.preventDefault(); $("recDest").blur(); runRec(false); };
+  $("recForm").onsubmit = (e) => { e.preventDefault(); $("recDest").blur(); runRec(); };
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("recSheet").classList.contains("open")) closeRec(); });
 
   // ---------- boot ----------
