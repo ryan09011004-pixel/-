@@ -33,7 +33,7 @@ def main():
     esc = lambda s: s.replace("\\", "\\\\").replace(":", "\\:").replace("'", "’")
     dt = lambda t, y, size, col: f"drawtext=fontfile={FONT}:text='{esc(t)}':fontsize={size}:fontcolor={col}:borderw=3:bordercolor=black:x=(w-text_w)/2:y={y}"
     vf = ("[0:v]split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=30:5,eq=brightness=-0.15[bg];"
-          "[b]scale=1080:1180:force_original_aspect_ratio=decrease[fg];[bg][fg]overlay=(W-w)/2:560[v0];[v0]" +
+          "[b]scale=1080:1180:force_original_aspect_ratio=decrease[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2+40[v0];[v0]" +
           ",".join(x for x in [dt(a.title1, 150, 84, "white") if a.title1 else "", dt(a.title2, 260, 84, "yellow") if a.title2 else "",
                                dt(a.credit, 1840, 36, "white") if a.credit else ""] if x) or "null")
     vf = vf.rstrip(",")
