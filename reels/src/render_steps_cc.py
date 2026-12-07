@@ -43,7 +43,7 @@ def scene(t):
                 y=590+i*42 if False else 580+i*45
                 hl=(it=="Creative Commons" and s>2.5)
                 if hl: d.rounded_rectangle((112,y-22,548,y+22),12,fill=(60,50,0),outline=ACC,width=2)
-                d.text((130,y),("✓ " if hl else "")+it,font=F(30),fill=ACC if hl else TXT,anchor="lm")
+                d.text((130,y),("▶ " if hl else "")+it,font=F(30),fill=ACC if hl else TXT,anchor="lm")
         cursor(d,300+int(60*min(1,s/2.5)) if s>0.8 else 180, 470+int(190*ease((s-0.8)/1.7)) if s>0.8 else 480)
         cap(d,"필터 → 기능별 →\nCreative Commons",1310); badge(d,2,1170)
     elif t<20:
