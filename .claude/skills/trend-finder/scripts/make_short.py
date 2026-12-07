@@ -33,11 +33,11 @@ def main():
     esc = lambda s: s.replace("\\", "\\\\").replace(":", "\\:").replace("'", "’")
     dt = lambda t, y, size, col: f"drawtext=fontfile={FONT}:text='{esc(t)}':fontsize={size}:fontcolor={col}:borderw=3:bordercolor=black:x=(w-text_w)/2:y={y}"
     vf = ("[0:v]split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=30:5,eq=brightness=-0.15[bg];"
-          "[b]scale=1080:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2[v0];[v0]" +
+          "[b]scale=1080:1180:force_original_aspect_ratio=decrease[fg];[bg][fg]overlay=(W-w)/2:560[v0];[v0]" +
           ",".join(x for x in [dt(a.title1, 150, 84, "white") if a.title1 else "", dt(a.title2, 260, 84, "yellow") if a.title2 else "",
                                dt(a.credit, 1840, 36, "white") if a.credit else ""] if x) or "null")
     vf = vf.rstrip(",")
-    if a.subs: vf += f",subtitles={a.subs}:force_style='FontName=WenQuanYi Zen Hei,FontSize=18,Outline=3,Alignment=2,MarginV=380'"
+    if a.subs: vf += f",subtitles={a.subs}:force_style='FontName=WenQuanYi Zen Hei,FontSize=11,Outline=2,Alignment=2,MarginV=70'"
     vf = vf.replace("[v0]null", "[v0]null")
     subprocess.run(["ffmpeg", "-y", "-ss", str(start), "-t", str(a.len), "-i", src, "-filter_complex", vf, "-c:v", "libx264", "-crf", "20",
                     "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", a.out], check=True)
