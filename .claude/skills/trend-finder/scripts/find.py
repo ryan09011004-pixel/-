@@ -63,6 +63,7 @@ def via_ytdlp(a, since):
         d = run(["-J", "--skip-download", f"https://www.youtube.com/watch?v={e['id']}"])
         if not d.stdout.strip(): continue
         d = json.loads(d.stdout)
+        if not d: continue
         lic = d.get("license") or ""
         if a.cc and "Creative Commons" not in lic: continue
         rows.append(dict(id=d["id"], title=d["title"], channel=d.get("channel"), views=d.get("view_count") or 0,
