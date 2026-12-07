@@ -14,3 +14,8 @@ description: 키 없이 yt-dlp만으로 분야(카테고리)별 인기 쇼츠/�
 - API 키가 없고 yt-dlp가 봇 차단되면 실패한다. `YOUTUBE_API_KEY`를 쓰거나 로컬에서 `--cookies chrome`을 붙인다. (API는 검색·통계용이며, 영상 다운로드는 API로 불가)
 - 조회수만 보지 말고 `x_subs`(조회수/구독자 배수)가 큰 영상이 아웃라이어다.
 - 다운로드는 본인 소유/라이선스 영상 또는 분석(학습) 목적에 한정한다. 남의 영상을 그대로 올리면 저작권·재사용 콘텐츠 정책 문제가 생긴다. 편집해 올릴 땐 원작자 허락/라이선스를 확인한다.
+
+## 쇼츠 만들기: make_short.py
+`python3 .claude/skills/trend-finder/scripts/make_short.py --url URL --len 30 --title1 "..." --title2 "..." --credit "출처: 채널명(CC BY)" [--subs 자막.srt] --out short.mp4`
+- `--url`이면 yt-dlp의 heatmap(가장 많이 다시 본 구간) 피크 주변을 잘라 9:16(블러 배경 + 위 제목 2줄 + 아래 출처)로 만든다. YouTube에 접속 가능한 PC에서 실행. 로컬 파일은 `--file 영상.mp4 --start 초`.
+- 자막은 video-caption 스킬로 .srt를 만든 뒤 `--subs`로 입힌다.
