@@ -1,0 +1,1 @@
+https://github.com/Leonxlnx/earshot 7a7f7c5, 2026-12-08 스킬 2개만 설치 (CLI·모델은 미설치: pip install earshot 필요)
