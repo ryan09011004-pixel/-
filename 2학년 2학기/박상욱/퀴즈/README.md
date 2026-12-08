@@ -17,4 +17,4 @@
 - 앱: https://claude.ai/artifact/DCSUukZZYugDrZWUi7z8gm (`quiz.html`)
 - 문제는 파일 안에 들어 있고, 풀이 기록(오답)은 열어 본 브라우저에만 저장됨
 - 결과 화면의 "틀린 번호"를 Claude에게 알려주면 `progress.json`에 기록하고 다음 회차를 만듦
-- 이론(`T###`)과 CAD(`C###`)는 따로 출제. 새 회차는 `bank.json`에 문제를 더하고 `quiz.html`의 `ROUNDS`에 추가한 뒤 재게시
+- 이론(`T###`, 27문항: 빨간 테두리별 1문제 + 표준 기관 맞추기 12문제)과 CAD(`C###`, 새 20문항)는 따로 출제. 이전 CAD 12문항은 `O###`로 문제은행에 보관. 새 회차는 `bank.json`에 문제를 더하고 `quiz.html`의 `ROUNDS`에 추가한 뒤 재게시
