@@ -1,6 +1,6 @@
 {
  "subject": "항공기설계 (박상욱)",
- "source": "항공기도면 PDF 빨간 테두리(이론, 표준 기관 집중) / CAD 교재 p.84~132 + 기출 2026.07.11 + 일반 명령어",
+ "source": "항공기도면 PDF 빨간 테두리(이론, 표준 기관 집중) / CAD 교재 p.84~132(자료에 나온 명령어만)",
  "questions": [
   {
    "id": "T001",
@@ -469,6 +469,38 @@
   {
    "id": "C003",
    "topic": "Circle",
+   "page": "교재 p.86",
+   "priority": 2,
+   "question": "원이 지나가는 3개의 점을 알고 있을 때 사용하는 Circle 옵션은?",
+   "choices": [
+    "Center point(중심점+반지름)",
+    "Ttr",
+    "2P",
+    "3P"
+   ],
+   "answer": 4,
+   "explanation": "3P: 원 작성에 필요한 3개의 점을 선택. 점 선택 순서는 상관없음.",
+   "set": "cad"
+  },
+  {
+   "id": "C004",
+   "topic": "Circle",
+   "page": "교재 p.93",
+   "priority": 2,
+   "question": "Ttr(tan tan radius)로 원을 그릴 때 입력 순서는?",
+   "choices": [
+    "ttr → 지름의 양 끝점 → 반지름 값",
+    "ttr → 첫 번째 접하는 객체 → 두 번째 접하는 객체 → 반지름 값",
+    "ttr → 원 위의 세 점 → 반지름 값",
+    "ttr → 중심점 → 반지름 → 접하는 객체"
+   ],
+   "answer": 2,
+   "explanation": "예제: ttr → first tangent(2번 선) → second tangent(3번 선) → radius 10.",
+   "set": "cad"
+  },
+  {
+   "id": "C005",
+   "topic": "Circle",
    "page": "교재 p.88",
    "priority": 2,
    "question": "이미 그려진 원과 같은 중심에 다음 원을 그릴 때(동심원 예제) 중심점 지정에 사용한 객체 스냅 입력은?",
@@ -483,87 +515,135 @@
    "set": "cad"
   },
   {
-   "id": "C004",
-   "topic": "도면 표기",
-   "page": "교재 p.100",
+   "id": "C006",
+   "topic": "Osnap",
+   "page": "교재 p.92",
    "priority": 2,
-   "question": "도면 표기 4-(□20)의 의미는?",
+   "question": "3P 원 예제에서 원이 지나는 P1·P3(선의 모서리 점)을 선택할 때 사용한 객체 스냅 입력은?",
    "choices": [
-    "반지름 20인 원 4개",
-    "한 변이 20인 정사각형 4개",
-    "가로·세로 20×4인 직사각형 1개",
-    "지름 20인 원 4개"
-   ],
-   "answer": 2,
-   "explanation": "□는 정사각형 기호, 앞 숫자는 개수. 4-R5는 반지름 5인 원 4개.",
-   "set": "cad"
-  },
-  {
-   "id": "C005",
-   "topic": "도면 표기",
-   "page": "교재 p.131",
-   "priority": 2,
-   "question": "종합문제에서 '지시 없는 R'은 얼마로 작성하라고 했는가?",
-   "choices": [
-    "10",
-    "5",
-    "1",
-    "3"
+    "tan to",
+    "cen of",
+    "mid of",
+    "end of"
    ],
    "answer": 4,
-   "explanation": "잠깐만요 박스: 지시 없는 R은 3으로 작성합니다.",
+   "explanation": "3p → first point `end of`(P1) → second point `mid of`(P2) → third point `end of`(P3).",
    "set": "cad"
   },
   {
-   "id": "C006",
+   "id": "C007",
+   "topic": "Osnap",
+   "page": "교재 p.87",
+   "priority": 2,
+   "question": "정사각형의 두 대각선이 만나는 지점을 원의 중심점으로 잡을 때 사용한 입력은?",
+   "choices": [
+    "int of",
+    "tan to",
+    "end of",
+    "mid of"
+   ],
+   "answer": 1,
+   "explanation": "원 예제: Specify center point ... : `int of` (중심점 P1 선택). 대각선 교차점 = Intersection.",
+   "set": "cad"
+  },
+  {
+   "id": "C008",
+   "topic": "Osnap",
+   "page": "교재 p.96",
+   "priority": 2,
+   "question": "원 위의 상·하·좌·우 점(사분점)을 잡아 마름모를 그릴 때 쓰는 Osnap 옵션은?",
+   "choices": [
+    "Midpoint",
+    "Tangent",
+    "Quadrant",
+    "Center"
+   ],
+   "answer": 3,
+   "explanation": "마름모의 사각형은 중심선 교차점을 선택하거나 Osnap 옵션 중 Quadrant(원의 사분점)를 이용.",
+   "set": "cad"
+  },
+  {
+   "id": "C009",
    "topic": "Line",
    "page": "교재 p.91",
    "priority": 2,
    "question": "길이 20, 위쪽(90°) 방향으로 선을 그리는 상대 극좌표 입력은?",
    "choices": [
     "@20<180",
+    "@20<90",
     "@90<20",
-    "@20<270",
-    "@20<90"
+    "@20<270"
    ],
-   "answer": 4,
+   "answer": 2,
    "explanation": "@길이<각도. 예제 @20<90 = 길이 20, 방향 90°(위쪽).",
    "set": "cad"
   },
   {
-   "id": "C007",
+   "id": "C010",
+   "topic": "Line",
+   "page": "교재 p.91",
+   "priority": 2,
+   "question": "Line 명령의 Specify next point or [Close/Undo] 에서 Undo 옵션의 기능은?",
+   "choices": [
+    "직전에 그린 선을 취소한다",
+    "시작점으로 선을 닫는다",
+    "명령을 종료한다",
+    "선의 길이를 두 배로 한다"
+   ],
+   "answer": 1,
+   "explanation": "[Close/Undo]: Close는 시작점으로 닫기, Undo는 직전 작업(선) 취소.",
+   "set": "cad"
+  },
+  {
+   "id": "C011",
+   "topic": "Line",
+   "page": "교재 p.92",
+   "priority": 2,
+   "question": "Line 명령에서 마지막 점을 시작점과 이어 도형을 닫으며 종료하는 옵션은?",
+   "choices": [
+    "u (Undo)",
+    "e (End)",
+    "c (Close)",
+    "d (Diameter)"
+   ],
+   "answer": 3,
+   "explanation": "예제 마지막 줄: Specify next point or [Close/Undo] : c (닫기 옵션으로 명령을 종료합니다).",
+   "set": "cad"
+  },
+  {
+   "id": "C012",
    "topic": "Line",
    "page": "교재 p.114",
    "priority": 2,
    "question": "Line 명령에서 도형을 닫지 않고 명령을 끝낼 때 자료 예제에서 사용한 방법은?",
    "choices": [
-    "Spacebar를 눌러 종료",
     "u 입력(Undo)",
     "c 입력(Close)",
-    "d 입력(Diameter)"
+    "d 입력(Diameter)",
+    "Spacebar를 눌러 종료"
    ],
-   "answer": 1,
+   "answer": 4,
    "explanation": "예제: 마지막에 Spacebar를 눌러 명령 종료. c(Close)는 시작점으로 닫으면서 종료.",
    "set": "cad"
   },
   {
-   "id": "C008",
+   "id": "C013",
    "topic": "Osnap",
    "page": "교재 p.116",
    "priority": 2,
    "question": "원이 접하도록 선의 시작점을 잡을 때(Arc 예제) 입력한 객체 스냅은?",
    "choices": [
-    "cen of",
-    "int of",
+    "end of",
     "tan to",
-    "end of"
+    "int of",
+    "cen of"
    ],
-   "answer": 3,
+   "answer": 2,
    "explanation": "Command: line → Specify first point: `tan to` (원이 접하도록 시작점 선택).",
    "set": "cad"
   },
   {
-   "id": "C009",
+   "id": "C014",
    "topic": "Osnap",
    "page": "교재 p.110",
    "priority": 2,
@@ -579,179 +659,99 @@
    "set": "cad"
   },
   {
-   "id": "C010",
-   "topic": "Arc",
-   "page": "교재 p.110",
+   "id": "C015",
+   "topic": "Limits",
+   "page": "교재 p.87",
    "priority": 2,
-   "question": "Start–End–Angle 방식으로 P1에서 P2까지 반원 호를 그릴 때 included angle에 입력하는 값은?",
+   "question": "문제에 표기된 '작업 영역 Limits 0,0 ~ 120,90'에서 120,90이 뜻하는 것은?",
    "choices": [
-    "180",
-    "90",
-    "270",
-    "360"
+    "도면 영역 왼쪽 아래 모서리의 좌표",
+    "원의 중심 좌표",
+    "도면 영역 오른쪽 위 모서리의 좌표",
+    "선의 길이와 각도"
    ],
-   "answer": 1,
-   "explanation": "예제: arc → end of P1 → e → end of P2 → a → 180.",
+   "answer": 3,
+   "explanation": "Limits는 도면 영역의 왼쪽 아래(0,0)와 오른쪽 위(120,90) 좌표. 문제 크기에 맞춰 240,180 / 360,270 등 사용.",
    "set": "cad"
   },
   {
-   "id": "C011",
+   "id": "C016",
+   "topic": "Arc",
+   "page": "교재 p.110",
+   "priority": 2,
+   "question": "Start–End–Angle 방식으로 호를 그릴 때의 입력 순서는?",
+   "choices": [
+    "시작점 → c → 중심점 → a → 내각 값",
+    "시작점 → l → 현의 길이 → 끝점",
+    "시작점 → e → 끝점 → r → 반지름 값",
+    "시작점 → e → 끝점 → a → 내각 값"
+   ],
+   "answer": 4,
+   "explanation": "예제: arc → end of P1 → e → end of P2 → a → 180 (내각).",
+   "set": "cad"
+  },
+  {
+   "id": "C017",
    "topic": "Arc",
    "page": "교재 p.110",
    "priority": 2,
    "question": "Arc에서 시작점을 지정한 뒤, 호의 중심점을 먼저 지정하려면 두 번째 점 단계에서 입력하는 옵션은?",
    "choices": [
-    "e (End)",
     "r (Radius)",
     "c (Center)",
-    "a (Angle)"
+    "a (Angle)",
+    "e (End)"
    ],
-   "answer": 3,
+   "answer": 2,
    "explanation": "Specify second point of arc or [Center/End] 에서 c 선택 후 중심점, 이어서 끝점.",
    "set": "cad"
   },
   {
-   "id": "C012",
+   "id": "C018",
+   "topic": "Arc",
+   "page": "교재 p.110",
+   "priority": 2,
+   "question": "Arc에서 시작점과 중심점(c)을 지정한 뒤 끝점 단계에서 선택할 수 있는 옵션은?",
+   "choices": [
+    "Angle / chord Length",
+    "Center / End",
+    "Angle / Direction / Radius",
+    "3P / 2P / Ttr"
+   ],
+   "answer": 1,
+   "explanation": "Specify end point of arc or [Angle/chord Length]. (현의 길이 옵션은 l)",
+   "set": "cad"
+  },
+  {
+   "id": "C019",
+   "topic": "Arc",
+   "page": "교재 p.110",
+   "priority": 2,
+   "question": "Arc에서 시작점과 끝점(e)을 지정한 뒤 중심점 단계에서 선택할 수 있는 옵션은?",
+   "choices": [
+    "Angle / Direction / Radius",
+    "Center / End",
+    "Diameter / 2P",
+    "Angle / chord Length"
+   ],
+   "answer": 1,
+   "explanation": "Specify center point of arc or [Angle/Direction/Radius]. a=내각, r=반지름 예제.",
+   "set": "cad"
+  },
+  {
+   "id": "C020",
    "topic": "Arc",
    "page": "교재 p.116",
    "priority": 2,
    "question": "Arc의 Start–Center–Length(현의 길이) 방식은 어떤 값을 알 때 사용하는가?",
    "choices": [
     "시작점, 끝점, 내각",
-    "시작점, 끝점, 반지름",
     "중심점, 반지름, 내각",
-    "중심점, 시작점, 현의 길이"
+    "중심점, 시작점, 현의 길이",
+    "시작점, 끝점, 반지름"
    ],
-   "answer": 4,
+   "answer": 3,
    "explanation": "호의 중심점과 시작점, 현의 길이를 알고 있을 때 사용. 예제: l → 140.",
-   "set": "cad"
-  },
-  {
-   "id": "C013",
-   "topic": "기출 도면",
-   "page": "기출 2026.07.11",
-   "priority": 2,
-   "question": "CAD실무능력평가 2급 기출 도면의 '축척 1/2' 도면에서 치수선에 기입된 값은?",
-   "choices": [
-    "실제 치수의 1/2",
-    "실제 치수 그대로",
-    "화면에서 잰 도면 길이",
-    "실제 치수의 2배"
-   ],
-   "answer": 2,
-   "explanation": "척도가 달라도 기입 치수는 실제 치수(항공 3.8.7 주의사항). 그림 크기만 1/2.",
-   "set": "cad"
-  },
-  {
-   "id": "C014",
-   "topic": "기출 도면",
-   "page": "기출 2026.07.11",
-   "priority": 2,
-   "question": "기출 도면(3면도)에서 노란색 점선으로 그려진 선은 무엇인가?",
-   "choices": [
-    "가상선",
-    "숨은선",
-    "치수선",
-    "중심선"
-   ],
-   "answer": 2,
-   "explanation": "보이지 않는 모서리·윤곽을 나타내는 숨은선(가는 점선). 초록 실선=외형선, 빨강=치수선.",
-   "set": "cad"
-  },
-  {
-   "id": "C015",
-   "topic": "편집 명령",
-   "page": "자료 외",
-   "priority": 0,
-   "question": "기존 선과 일정한 간격만큼 떨어진 평행선(또는 동심원)을 만드는 명령은?",
-   "choices": [
-    "MIRROR (MI)",
-    "STRETCH (S)",
-    "OFFSET (O)",
-    "FILLET (F)"
-   ],
-   "answer": 3,
-   "explanation": "[자료 외] OFFSET: 거리를 지정해 평행 복사. 치수 기반으로 선을 그릴 때 가장 많이 사용.",
-   "set": "cad"
-  },
-  {
-   "id": "C016",
-   "topic": "편집 명령",
-   "page": "자료 외",
-   "priority": 0,
-   "question": "경계가 되는 객체를 기준으로 선·호의 불필요한 부분을 잘라내는 명령은?",
-   "choices": [
-    "EXTEND (EX)",
-    "ERASE (E)",
-    "STRETCH (S)",
-    "TRIM (TR)"
-   ],
-   "answer": 4,
-   "explanation": "[자료 외] TRIM: 경계 객체 선택 후 잘라낼 부분 클릭. EXTEND는 경계까지 연장.",
-   "set": "cad"
-  },
-  {
-   "id": "C017",
-   "topic": "편집 명령",
-   "page": "자료 외",
-   "priority": 0,
-   "question": "두 선이 만나는 모서리를 지정한 반지름 R로 둥글게 연결하는 명령은?",
-   "choices": [
-    "SCALE (SC)",
-    "FILLET (F)",
-    "MIRROR (MI)",
-    "CHAMFER (CHA)"
-   ],
-   "answer": 2,
-   "explanation": "[자료 외] FILLET: R 값을 정해 모깎기. CHAMFER는 모따기(직선 모서리).",
-   "set": "cad"
-  },
-  {
-   "id": "C018",
-   "topic": "편집 명령",
-   "page": "자료 외",
-   "priority": 0,
-   "question": "대칭축을 기준으로 객체를 대칭 복사하는 명령은?",
-   "choices": [
-    "MIRROR (MI)",
-    "MOVE (M)",
-    "ROTATE (RO)",
-    "OFFSET (O)"
-   ],
-   "answer": 1,
-   "explanation": "[자료 외] MIRROR: 대칭축 두 점을 지정하고 원본 유지/삭제 선택.",
-   "set": "cad"
-  },
-  {
-   "id": "C019",
-   "topic": "편집 명령",
-   "page": "자료 외",
-   "priority": 0,
-   "question": "원주상에 같은 도형을 8개 배치(예: 8-R17)하는 것처럼 반복 복사할 때 쓰는 명령은?",
-   "choices": [
-    "ARRAY (AR)",
-    "STRETCH (S)",
-    "EXTEND (EX)",
-    "OFFSET (O)"
-   ],
-   "answer": 1,
-   "explanation": "[자료 외] ARRAY: 원형(Polar)·사각(Rectangular) 배열. 연습문제 p.105 8-R17 같은 도형에 활용.",
-   "set": "cad"
-  },
-  {
-   "id": "C020",
-   "topic": "도면 설정",
-   "page": "자료 외",
-   "priority": 0,
-   "question": "외형선·숨은선·중심선·치수선을 색과 선 종류로 구분해 관리하는 명령은?",
-   "choices": [
-    "ZOOM (Z)",
-    "ERASE (E)",
-    "LAYER (LA)",
-    "LIMITS"
-   ],
-   "answer": 3,
-   "explanation": "[자료 외] LAYER: 층별로 색·선종류(LINETYPE)·선굵기 지정. 기출 도면의 초록/노랑 점선/빨강 구분과 연결.",
    "set": "cad"
   },
   {
@@ -945,6 +945,182 @@
    "answer": 2,
    "explanation": "앞 숫자=개수, R=반지름 값. 지름은 ø, 정사각형은 □.",
    "set": "cad_prev"
+  },
+  {
+   "id": "X001",
+   "topic": "도면 표기",
+   "page": "교재 p.100",
+   "priority": 2,
+   "question": "도면 표기 4-(□20)의 의미는?",
+   "choices": [
+    "지름 20인 원 4개",
+    "반지름 20인 원 4개",
+    "가로·세로 20×4인 직사각형 1개",
+    "한 변이 20인 정사각형 4개"
+   ],
+   "answer": 4,
+   "explanation": "□는 정사각형 기호, 앞 숫자는 개수. 4-R5는 반지름 5인 원 4개.",
+   "set": "cad_other"
+  },
+  {
+   "id": "X002",
+   "topic": "도면 표기",
+   "page": "교재 p.131",
+   "priority": 2,
+   "question": "종합문제에서 '지시 없는 R'은 얼마로 작성하라고 했는가?",
+   "choices": [
+    "10",
+    "1",
+    "3",
+    "5"
+   ],
+   "answer": 3,
+   "explanation": "잠깐만요 박스: 지시 없는 R은 3으로 작성합니다.",
+   "set": "cad_other"
+  },
+  {
+   "id": "X003",
+   "topic": "Arc",
+   "page": "교재 p.110",
+   "priority": 2,
+   "question": "Start–End–Angle 방식으로 P1에서 P2까지 반원 호를 그릴 때 included angle에 입력하는 값은?",
+   "choices": [
+    "90",
+    "180",
+    "360",
+    "270"
+   ],
+   "answer": 2,
+   "explanation": "예제: arc → end of P1 → e → end of P2 → a → 180.",
+   "set": "cad_other"
+  },
+  {
+   "id": "X004",
+   "topic": "기출 도면",
+   "page": "기출 2026.07.11",
+   "priority": 2,
+   "question": "CAD실무능력평가 2급 기출 도면의 '축척 1/2' 도면에서 치수선에 기입된 값은?",
+   "choices": [
+    "실제 치수의 1/2",
+    "화면에서 잰 도면 길이",
+    "실제 치수의 2배",
+    "실제 치수 그대로"
+   ],
+   "answer": 4,
+   "explanation": "척도가 달라도 기입 치수는 실제 치수(항공 3.8.7 주의사항). 그림 크기만 1/2.",
+   "set": "cad_other"
+  },
+  {
+   "id": "X005",
+   "topic": "기출 도면",
+   "page": "기출 2026.07.11",
+   "priority": 2,
+   "question": "기출 도면(3면도)에서 노란색 점선으로 그려진 선은 무엇인가?",
+   "choices": [
+    "숨은선",
+    "중심선",
+    "치수선",
+    "가상선"
+   ],
+   "answer": 1,
+   "explanation": "보이지 않는 모서리·윤곽을 나타내는 숨은선(가는 점선). 초록 실선=외형선, 빨강=치수선.",
+   "set": "cad_other"
+  },
+  {
+   "id": "X006",
+   "topic": "편집 명령",
+   "page": "자료 외",
+   "priority": 0,
+   "question": "기존 선과 일정한 간격만큼 떨어진 평행선(또는 동심원)을 만드는 명령은?",
+   "choices": [
+    "OFFSET (O)",
+    "MIRROR (MI)",
+    "FILLET (F)",
+    "STRETCH (S)"
+   ],
+   "answer": 1,
+   "explanation": "[자료 외] OFFSET: 거리를 지정해 평행 복사. 치수 기반으로 선을 그릴 때 가장 많이 사용.",
+   "set": "cad_other"
+  },
+  {
+   "id": "X007",
+   "topic": "편집 명령",
+   "page": "자료 외",
+   "priority": 0,
+   "question": "경계가 되는 객체를 기준으로 선·호의 불필요한 부분을 잘라내는 명령은?",
+   "choices": [
+    "EXTEND (EX)",
+    "ERASE (E)",
+    "TRIM (TR)",
+    "STRETCH (S)"
+   ],
+   "answer": 3,
+   "explanation": "[자료 외] TRIM: 경계 객체 선택 후 잘라낼 부분 클릭. EXTEND는 경계까지 연장.",
+   "set": "cad_other"
+  },
+  {
+   "id": "X008",
+   "topic": "편집 명령",
+   "page": "자료 외",
+   "priority": 0,
+   "question": "두 선이 만나는 모서리를 지정한 반지름 R로 둥글게 연결하는 명령은?",
+   "choices": [
+    "FILLET (F)",
+    "SCALE (SC)",
+    "CHAMFER (CHA)",
+    "MIRROR (MI)"
+   ],
+   "answer": 1,
+   "explanation": "[자료 외] FILLET: R 값을 정해 모깎기. CHAMFER는 모따기(직선 모서리).",
+   "set": "cad_other"
+  },
+  {
+   "id": "X009",
+   "topic": "편집 명령",
+   "page": "자료 외",
+   "priority": 0,
+   "question": "대칭축을 기준으로 객체를 대칭 복사하는 명령은?",
+   "choices": [
+    "MOVE (M)",
+    "MIRROR (MI)",
+    "ROTATE (RO)",
+    "OFFSET (O)"
+   ],
+   "answer": 2,
+   "explanation": "[자료 외] MIRROR: 대칭축 두 점을 지정하고 원본 유지/삭제 선택.",
+   "set": "cad_other"
+  },
+  {
+   "id": "X010",
+   "topic": "편집 명령",
+   "page": "자료 외",
+   "priority": 0,
+   "question": "원주상에 같은 도형을 8개 배치(예: 8-R17)하는 것처럼 반복 복사할 때 쓰는 명령은?",
+   "choices": [
+    "EXTEND (EX)",
+    "STRETCH (S)",
+    "ARRAY (AR)",
+    "OFFSET (O)"
+   ],
+   "answer": 3,
+   "explanation": "[자료 외] ARRAY: 원형(Polar)·사각(Rectangular) 배열. 연습문제 p.105 8-R17 같은 도형에 활용.",
+   "set": "cad_other"
+  },
+  {
+   "id": "X011",
+   "topic": "도면 설정",
+   "page": "자료 외",
+   "priority": 0,
+   "question": "외형선·숨은선·중심선·치수선을 색과 선 종류로 구분해 관리하는 명령은?",
+   "choices": [
+    "ZOOM (Z)",
+    "LIMITS",
+    "ERASE (E)",
+    "LAYER (LA)"
+   ],
+   "answer": 4,
+   "explanation": "[자료 외] LAYER: 층별로 색·선종류(LINETYPE)·선굵기 지정. 기출 도면의 초록/노랑 점선/빨강 구분과 연결.",
+   "set": "cad_other"
   }
  ]
 }
