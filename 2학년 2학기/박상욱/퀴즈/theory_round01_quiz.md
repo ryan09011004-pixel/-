@@ -1,4 +1,4 @@
-# 이론 1회차 (빨간 테두리별 1문제, 표준 기관 12문제 집중, 27문항)
+# 이론 1회차 (빨간 테두리별 1문제, 표준 기관 영→한 12문제 집중, 27문항)
 
 **1.** 제3각법의 배치 순서로 옳은 것은?
    ① 관찰자 – 투상면 – 물체
@@ -42,77 +42,77 @@
    ③ 420 × 594
    ④ 210 × 297
 
-**8.** 품질(9001)·비파괴검사(NDI: 9712, 3452 등)에 주로 사용되는 기준은 어느 기관에서 발표하는가?
-   ① ISO
-   ② SAE
-   ③ AISI
-   ④ ASTM
+**8.** International Organization for Standardization 의 한국어 명칭은?
+   ① 국제표준(모든 분야)
+   ② 자동차공학회
+   ③ 미국철강협회
+   ④ 미국 시험재료학회
 
-**9.** 일반 금속재료·시험에 주로 사용되는 기준은 어느 기관에서 발표하는가?
-   ① ASME
-   ② MIL-STD
-   ③ ASTM
-   ④ SAE
+**9.** American Society for Testing and Materials 의 한국어 명칭은?
+   ① 미국철강협회
+   ② 자동차공학회
+   ③ 미국 시험재료학회
+   ④ 미국 기계공학회
 
-**10.** 압력용기·보일러에 주로 사용되는 기준은 어느 기관에서 발표하는가?
-   ① ISO
-   ② ASME
-   ③ ASTM
-   ④ SAE
+**10.** American Society of Mechanical Engineers 의 한국어 명칭은?
+   ① 미국 시험재료학회
+   ② 미국 기계공학회
+   ③ 미국철강협회
+   ④ 국제표준(모든 분야)
 
-**11.** 군용기에 주로 사용되는 기준은 어느 기관에서 발표하는가?
-   ① ASTM
-   ② ASME
-   ③ MIL-STD
-   ④ SAE
+**11.** Military Standard 의 한국어 명칭은?
+   ① 미국철강협회
+   ② 미국 기계공학회
+   ③ 국방 규격
+   ④ 미국 시험재료학회
 
-**12.** 항공기 설계·재료(AMS)에 주로 사용되는 기준은 어느 기관에서 발표하는가?
-   ① ISO
-   ② ASTM
-   ③ ASME
-   ④ SAE
+**12.** Society of Automotive Engineers 의 한국어 명칭은?
+   ① 국방 규격
+   ② 국제표준(모든 분야)
+   ③ 미국철강협회
+   ④ 자동차공학회
 
-**13.** 철강 강종에 주로 사용되는 기준은 어느 기관에서 발표하는가?
-   ① ASME
-   ② SAE
-   ③ AISI
-   ④ ISO
+**13.** American Iron and Steel Institute 의 한국어 명칭은?
+   ① 미국 시험재료학회
+   ② 국제표준(모든 분야)
+   ③ 미국철강협회
+   ④ 자동차공학회
 
-**14.** 국제 표준을 모든 분야에 걸쳐 정하는 국제표준화기구(International Organization for Standardization)가 발표하는 표준·규격의 약어는 무엇인가?
-   ① ASTM
-   ② ISO
-   ③ ASME
-   ④ AISI
+**14.** ISO 에 해당하는 한국어 명칭은?
+   ① 미국철강협회
+   ② 국제표준(모든 분야)
+   ③ 미국 기계공학회
+   ④ 자동차공학회
 
-**15.** 미국 시험재료학회(American Society for Testing and Materials)가 발표하는 표준·규격의 약어는 무엇인가?
-   ① AISI
-   ② ASTM
-   ③ MIL-STD
-   ④ ASME
+**15.** ASTM 에 해당하는 한국어 명칭은?
+   ① 자동차공학회
+   ② 미국 시험재료학회
+   ③ 미국 기계공학회
+   ④ 국제표준(모든 분야)
 
-**16.** 미국 기계공학회(American Society of Mechanical Engineers)가 발표하는 표준·규격의 약어는 무엇인가?
-   ① ASTM
-   ② ISO
-   ③ ASME
-   ④ MIL-STD
+**16.** ASME 에 해당하는 한국어 명칭은?
+   ① 자동차공학회
+   ② 국제표준(모든 분야)
+   ③ 미국 기계공학회
+   ④ 미국철강협회
 
-**17.** 국방 규격(Military Standard)가 발표하는 표준·규격의 약어는 무엇인가?
-   ① ISO
-   ② AISI
-   ③ MIL-STD
-   ④ ASTM
+**17.** MIL-STD 에 해당하는 한국어 명칭은?
+   ① 자동차공학회
+   ② 국제표준(모든 분야)
+   ③ 국방 규격
+   ④ 미국 기계공학회
 
-**18.** 자동차공학회(Society of Automotive Engineers)가 발표하는 표준·규격의 약어는 무엇인가?
-   ① ASTM
-   ② AISI
-   ③ ISO
-   ④ SAE
+**18.** SAE 에 해당하는 한국어 명칭은?
+   ① 미국 시험재료학회
+   ② 미국 기계공학회
+   ③ 국제표준(모든 분야)
+   ④ 자동차공학회
 
-**19.** 미국철강협회(American Iron and Steel Institute)가 발표하는 표준·규격의 약어는 무엇인가?
-   ① ISO
-   ② ASME
-   ③ AISI
-   ④ MIL-STD
+**19.** AISI 에 해당하는 한국어 명칭은?
+   ① 미국 시험재료학회
+   ② 자동차공학회
+   ③ 미국철강협회
+   ④ 국제표준(모든 분야)
 
 **20.** 개정란(Revision Block)에 기재하는 항목이 아닌 것은?
    ① 도면의 척도

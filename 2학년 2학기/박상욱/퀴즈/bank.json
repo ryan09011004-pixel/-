@@ -119,15 +119,15 @@
    "topic": "표준 기관",
    "page": "항공 p.14 상",
    "priority": 0,
-   "question": "품질(9001)·비파괴검사(NDI: 9712, 3452 등)에 주로 사용되는 기준은 어느 기관에서 발표하는가?",
+   "question": "International Organization for Standardization 의 한국어 명칭은?",
    "choices": [
-    "ISO",
-    "SAE",
-    "AISI",
-    "ASTM"
+    "국제표준(모든 분야)",
+    "자동차공학회",
+    "미국철강협회",
+    "미국 시험재료학회"
    ],
    "answer": 1,
-   "explanation": "ISO: 국제표준(모든 분야) / ISO 9001(품질), ISO 9712 or 3452 등(NDI). 6개 기관 요약: ISO 국제표준, ASTM 금속재료·시험, ASME 압력용기·보일러, MIL-STD 군용기, SAE 항공기 설계·재료, AISI 철강 강종.",
+   "explanation": "ISO = International Organization for Standardization = 국제표준(모든 분야) (주 사용처: ISO 9001(품질), ISO 9712 or 3452 등(NDI)).",
    "set": "theory"
   },
   {
@@ -135,15 +135,15 @@
    "topic": "표준 기관",
    "page": "항공 p.14 상",
    "priority": 0,
-   "question": "일반 금속재료·시험에 주로 사용되는 기준은 어느 기관에서 발표하는가?",
+   "question": "American Society for Testing and Materials 의 한국어 명칭은?",
    "choices": [
-    "ASME",
-    "MIL-STD",
-    "ASTM",
-    "SAE"
+    "미국철강협회",
+    "자동차공학회",
+    "미국 시험재료학회",
+    "미국 기계공학회"
    ],
    "answer": 3,
-   "explanation": "ASTM: 미국 시험재료학회 / 일반 금속재료·시험. 6개 기관 요약: ISO 국제표준, ASTM 금속재료·시험, ASME 압력용기·보일러, MIL-STD 군용기, SAE 항공기 설계·재료, AISI 철강 강종.",
+   "explanation": "ASTM = American Society for Testing and Materials = 미국 시험재료학회 (주 사용처: 일반 금속재료·시험).",
    "set": "theory"
   },
   {
@@ -151,15 +151,15 @@
    "topic": "표준 기관",
    "page": "항공 p.14 상",
    "priority": 0,
-   "question": "압력용기·보일러에 주로 사용되는 기준은 어느 기관에서 발표하는가?",
+   "question": "American Society of Mechanical Engineers 의 한국어 명칭은?",
    "choices": [
-    "ISO",
-    "ASME",
-    "ASTM",
-    "SAE"
+    "미국 시험재료학회",
+    "미국 기계공학회",
+    "미국철강협회",
+    "국제표준(모든 분야)"
    ],
    "answer": 2,
-   "explanation": "ASME: 미국 기계공학회 / 압력용기·보일러. 6개 기관 요약: ISO 국제표준, ASTM 금속재료·시험, ASME 압력용기·보일러, MIL-STD 군용기, SAE 항공기 설계·재료, AISI 철강 강종.",
+   "explanation": "ASME = American Society of Mechanical Engineers = 미국 기계공학회 (주 사용처: 압력용기·보일러).",
    "set": "theory"
   },
   {
@@ -167,15 +167,15 @@
    "topic": "표준 기관",
    "page": "항공 p.14 상",
    "priority": 0,
-   "question": "군용기에 주로 사용되는 기준은 어느 기관에서 발표하는가?",
+   "question": "Military Standard 의 한국어 명칭은?",
    "choices": [
-    "ASTM",
-    "ASME",
-    "MIL-STD",
-    "SAE"
+    "미국철강협회",
+    "미국 기계공학회",
+    "국방 규격",
+    "미국 시험재료학회"
    ],
    "answer": 3,
-   "explanation": "MIL-STD: 국방 규격 / 군용기. 6개 기관 요약: ISO 국제표준, ASTM 금속재료·시험, ASME 압력용기·보일러, MIL-STD 군용기, SAE 항공기 설계·재료, AISI 철강 강종.",
+   "explanation": "MIL-STD = Military Standard = 국방 규격 (주 사용처: 군용기).",
    "set": "theory"
   },
   {
@@ -183,15 +183,15 @@
    "topic": "표준 기관",
    "page": "항공 p.14 상",
    "priority": 0,
-   "question": "항공기 설계·재료(AMS)에 주로 사용되는 기준은 어느 기관에서 발표하는가?",
+   "question": "Society of Automotive Engineers 의 한국어 명칭은?",
    "choices": [
-    "ISO",
-    "ASTM",
-    "ASME",
-    "SAE"
+    "국방 규격",
+    "국제표준(모든 분야)",
+    "미국철강협회",
+    "자동차공학회"
    ],
    "answer": 4,
-   "explanation": "SAE: 자동차공학회 / 항공기 설계·재료(SAE-AMS). 6개 기관 요약: ISO 국제표준, ASTM 금속재료·시험, ASME 압력용기·보일러, MIL-STD 군용기, SAE 항공기 설계·재료, AISI 철강 강종.",
+   "explanation": "SAE = Society of Automotive Engineers = 자동차공학회 (주 사용처: 항공기 설계·재료(SAE-AMS)).",
    "set": "theory"
   },
   {
@@ -199,15 +199,15 @@
    "topic": "표준 기관",
    "page": "항공 p.14 상",
    "priority": 0,
-   "question": "철강 강종에 주로 사용되는 기준은 어느 기관에서 발표하는가?",
+   "question": "American Iron and Steel Institute 의 한국어 명칭은?",
    "choices": [
-    "ASME",
-    "SAE",
-    "AISI",
-    "ISO"
+    "미국 시험재료학회",
+    "국제표준(모든 분야)",
+    "미국철강협회",
+    "자동차공학회"
    ],
    "answer": 3,
-   "explanation": "AISI: 미국철강협회 / 철강 강종. 6개 기관 요약: ISO 국제표준, ASTM 금속재료·시험, ASME 압력용기·보일러, MIL-STD 군용기, SAE 항공기 설계·재료, AISI 철강 강종.",
+   "explanation": "AISI = American Iron and Steel Institute = 미국철강협회 (주 사용처: 철강 강종).",
    "set": "theory"
   },
   {
@@ -215,15 +215,15 @@
    "topic": "표준 기관",
    "page": "항공 p.14 상",
    "priority": 0,
-   "question": "국제 표준을 모든 분야에 걸쳐 정하는 국제표준화기구(International Organization for Standardization)가 발표하는 표준·규격의 약어는 무엇인가?",
+   "question": "ISO 에 해당하는 한국어 명칭은?",
    "choices": [
-    "ASTM",
-    "ISO",
-    "ASME",
-    "AISI"
+    "미국철강협회",
+    "국제표준(모든 분야)",
+    "미국 기계공학회",
+    "자동차공학회"
    ],
    "answer": 2,
-   "explanation": "ISO: 국제표준(모든 분야) / ISO 9001(품질), ISO 9712 or 3452 등(NDI). 6개 기관 요약: ISO 국제표준, ASTM 금속재료·시험, ASME 압력용기·보일러, MIL-STD 군용기, SAE 항공기 설계·재료, AISI 철강 강종.",
+   "explanation": "ISO = International Organization for Standardization = 국제표준(모든 분야) (주 사용처: ISO 9001(품질), ISO 9712 or 3452 등(NDI)).",
    "set": "theory"
   },
   {
@@ -231,15 +231,15 @@
    "topic": "표준 기관",
    "page": "항공 p.14 상",
    "priority": 0,
-   "question": "미국 시험재료학회(American Society for Testing and Materials)가 발표하는 표준·규격의 약어는 무엇인가?",
+   "question": "ASTM 에 해당하는 한국어 명칭은?",
    "choices": [
-    "AISI",
-    "ASTM",
-    "MIL-STD",
-    "ASME"
+    "자동차공학회",
+    "미국 시험재료학회",
+    "미국 기계공학회",
+    "국제표준(모든 분야)"
    ],
    "answer": 2,
-   "explanation": "ASTM: 미국 시험재료학회 / 일반 금속재료·시험. 6개 기관 요약: ISO 국제표준, ASTM 금속재료·시험, ASME 압력용기·보일러, MIL-STD 군용기, SAE 항공기 설계·재료, AISI 철강 강종.",
+   "explanation": "ASTM = American Society for Testing and Materials = 미국 시험재료학회 (주 사용처: 일반 금속재료·시험).",
    "set": "theory"
   },
   {
@@ -247,15 +247,15 @@
    "topic": "표준 기관",
    "page": "항공 p.14 상",
    "priority": 0,
-   "question": "미국 기계공학회(American Society of Mechanical Engineers)가 발표하는 표준·규격의 약어는 무엇인가?",
+   "question": "ASME 에 해당하는 한국어 명칭은?",
    "choices": [
-    "ASTM",
-    "ISO",
-    "ASME",
-    "MIL-STD"
+    "자동차공학회",
+    "국제표준(모든 분야)",
+    "미국 기계공학회",
+    "미국철강협회"
    ],
    "answer": 3,
-   "explanation": "ASME: 미국 기계공학회 / 압력용기·보일러. 6개 기관 요약: ISO 국제표준, ASTM 금속재료·시험, ASME 압력용기·보일러, MIL-STD 군용기, SAE 항공기 설계·재료, AISI 철강 강종.",
+   "explanation": "ASME = American Society of Mechanical Engineers = 미국 기계공학회 (주 사용처: 압력용기·보일러).",
    "set": "theory"
   },
   {
@@ -263,15 +263,15 @@
    "topic": "표준 기관",
    "page": "항공 p.14 상",
    "priority": 0,
-   "question": "국방 규격(Military Standard)가 발표하는 표준·규격의 약어는 무엇인가?",
+   "question": "MIL-STD 에 해당하는 한국어 명칭은?",
    "choices": [
-    "ISO",
-    "AISI",
-    "MIL-STD",
-    "ASTM"
+    "자동차공학회",
+    "국제표준(모든 분야)",
+    "국방 규격",
+    "미국 기계공학회"
    ],
    "answer": 3,
-   "explanation": "MIL-STD: 국방 규격 / 군용기. 6개 기관 요약: ISO 국제표준, ASTM 금속재료·시험, ASME 압력용기·보일러, MIL-STD 군용기, SAE 항공기 설계·재료, AISI 철강 강종.",
+   "explanation": "MIL-STD = Military Standard = 국방 규격 (주 사용처: 군용기).",
    "set": "theory"
   },
   {
@@ -279,15 +279,15 @@
    "topic": "표준 기관",
    "page": "항공 p.14 상",
    "priority": 0,
-   "question": "자동차공학회(Society of Automotive Engineers)가 발표하는 표준·규격의 약어는 무엇인가?",
+   "question": "SAE 에 해당하는 한국어 명칭은?",
    "choices": [
-    "ASTM",
-    "AISI",
-    "ISO",
-    "SAE"
+    "미국 시험재료학회",
+    "미국 기계공학회",
+    "국제표준(모든 분야)",
+    "자동차공학회"
    ],
    "answer": 4,
-   "explanation": "SAE: 자동차공학회 / 항공기 설계·재료(SAE-AMS). 6개 기관 요약: ISO 국제표준, ASTM 금속재료·시험, ASME 압력용기·보일러, MIL-STD 군용기, SAE 항공기 설계·재료, AISI 철강 강종.",
+   "explanation": "SAE = Society of Automotive Engineers = 자동차공학회 (주 사용처: 항공기 설계·재료(SAE-AMS)).",
    "set": "theory"
   },
   {
@@ -295,15 +295,15 @@
    "topic": "표준 기관",
    "page": "항공 p.14 상",
    "priority": 0,
-   "question": "미국철강협회(American Iron and Steel Institute)가 발표하는 표준·규격의 약어는 무엇인가?",
+   "question": "AISI 에 해당하는 한국어 명칭은?",
    "choices": [
-    "ISO",
-    "ASME",
-    "AISI",
-    "MIL-STD"
+    "미국 시험재료학회",
+    "자동차공학회",
+    "미국철강협회",
+    "국제표준(모든 분야)"
    ],
    "answer": 3,
-   "explanation": "AISI: 미국철강협회 / 철강 강종. 6개 기관 요약: ISO 국제표준, ASTM 금속재료·시험, ASME 압력용기·보일러, MIL-STD 군용기, SAE 항공기 설계·재료, AISI 철강 강종.",
+   "explanation": "AISI = American Iron and Steel Institute = 미국철강협회 (주 사용처: 철강 강종).",
    "set": "theory"
   },
   {
@@ -753,374 +753,6 @@
    "answer": 3,
    "explanation": "호의 중심점과 시작점, 현의 길이를 알고 있을 때 사용. 예제: l → 140.",
    "set": "cad"
-  },
-  {
-   "id": "O001",
-   "topic": "Circle",
-   "page": "교재 p.92",
-   "priority": 2,
-   "question": "Circle 명령에서 Ttr(tan tan radius) 옵션을 쓸 때 필요한 입력은?",
-   "choices": [
-    "중심점과 지름 값",
-    "원 위의 세 점",
-    "접하는 두 객체와 반지름 값",
-    "지름의 양 끝점"
-   ],
-   "answer": 3,
-   "explanation": "ttr → 첫 번째 접하는 객체 → 두 번째 접하는 객체 → 반지름. 3P=세 점, 2P=지름 양 끝점.",
-   "set": "cad_prev"
-  },
-  {
-   "id": "O002",
-   "topic": "Circle",
-   "page": "교재 p.89",
-   "priority": 2,
-   "question": "Circle 명령에서 반지름 대신 지름 값을 입력하려면 반지름 입력 단계에서 어떤 옵션을 선택하는가?",
-   "choices": [
-    "d (Diameter)",
-    "2p",
-    "c (Center)",
-    "r (Radius)"
-   ],
-   "answer": 1,
-   "explanation": "Specify radius of circle or [Diameter] 단계에서 d 입력 후 지름 값(예: 50).",
-   "set": "cad_prev"
-  },
-  {
-   "id": "O003",
-   "topic": "Line",
-   "page": "교재 p.91",
-   "priority": 2,
-   "question": "Line 명령에서 @80<0 입력의 의미는?",
-   "choices": [
-    "절대좌표 (80,0)까지의 선",
-    "현재 점에서 길이 80, 방향 0°(오른쪽)인 선",
-    "길이 80, 방향 90°(위쪽)인 선",
-    "길이 0, 방향 80°인 선"
-   ],
-   "answer": 2,
-   "explanation": "상대 극좌표 @길이<각도. 0°=오른쪽(+X), 90°=위, 180°=왼쪽, 270°=아래.",
-   "set": "cad_prev"
-  },
-  {
-   "id": "O004",
-   "topic": "Line",
-   "page": "교재 p.92",
-   "priority": 2,
-   "question": "Line 명령에서 @10<270을 입력하면 선은 어느 방향으로 그려지는가?",
-   "choices": [
-    "아래쪽 (−Y 방향)",
-    "위쪽 (+Y 방향)",
-    "왼쪽 (−X 방향)",
-    "오른쪽 (+X 방향)"
-   ],
-   "answer": 1,
-   "explanation": "각도는 반시계 방향으로 증가: 0° 오른쪽, 90° 위, 180° 왼쪽, 270° 아래.",
-   "set": "cad_prev"
-  },
-  {
-   "id": "O005",
-   "topic": "Line",
-   "page": "교재 p.92",
-   "priority": 2,
-   "question": "Line 명령에서 마지막 선을 시작점까지 이어 도형을 닫고 명령을 종료하는 옵션은?",
-   "choices": [
-    "d (Diameter)",
-    "e (End)",
-    "u (Undo)",
-    "c (Close)"
-   ],
-   "answer": 4,
-   "explanation": "[Close/Undo] 에서 c 입력으로 닫기 후 종료. Undo는 직전 선 취소. Spacebar(Enter)로도 종료.",
-   "set": "cad_prev"
-  },
-  {
-   "id": "O006",
-   "topic": "Osnap",
-   "page": "교재 p.87",
-   "priority": 2,
-   "question": "정사각형에 대각선을 그린 뒤 두 대각선의 교차점을 원의 중심으로 선택할 때 사용한 객체 스냅 입력은?",
-   "choices": [
-    "mid of (Midpoint)",
-    "end of (Endpoint)",
-    "tan to (Tangent)",
-    "int of (Intersection)"
-   ],
-   "answer": 4,
-   "explanation": "교차점=int, 끝점=end, 중간점=mid, 원 중심=cen, 접점=tan.",
-   "set": "cad_prev"
-  },
-  {
-   "id": "O007",
-   "topic": "Osnap",
-   "page": "교재 p.96",
-   "priority": 2,
-   "question": "원 안에 마름모를 그릴 때 원의 상·하·좌·우 점을 잡는 Osnap 옵션은?",
-   "choices": [
-    "Center (중심)",
-    "Quadrant (사분점)",
-    "Tangent (접점)",
-    "Midpoint (중간점)"
-   ],
-   "answer": 2,
-   "explanation": "마름모의 사각형은 중심선을 그린 후 교차점을 선택하거나 Osnap의 Quadrant(원의 사분점)를 이용.",
-   "set": "cad_prev"
-  },
-  {
-   "id": "O008",
-   "topic": "Arc",
-   "page": "교재 p.114",
-   "priority": 2,
-   "question": "시작점·끝점·반지름을 알 때 Arc 명령의 올바른 입력 순서는?",
-   "choices": [
-    "시작점 → e → 끝점 → r → 반지름 값",
-    "시작점 → c → 중심점 → r → 반지름 값",
-    "시작점 → l → 현의 길이 → r → 반지름 값",
-    "시작점 → a → 각도 → e → 끝점"
-   ],
-   "answer": 1,
-   "explanation": "arc → start(end of P1) → e → end(end of P2) → r → 40 (예제).",
-   "set": "cad_prev"
-  },
-  {
-   "id": "O009",
-   "topic": "Arc",
-   "page": "교재 p.113",
-   "priority": 2,
-   "question": "Arc를 반지름 값으로 작성할 때 주의사항으로 옳은 것은?",
-   "choices": [
-    "항상 시계 방향으로 작성해야 한다",
-    "방향과 무관하게 같은 호가 만들어진다",
-    "반지름은 음수로만 입력해야 한다",
-    "시계 방향으로 입력하면 반대 방향으로 작성되므로 반시계 방향으로 작성해야 한다"
-   ],
-   "answer": 4,
-   "explanation": "시작점→끝점을 반시계(CCW) 방향으로 잡아야 의도한 호가 나옴.",
-   "set": "cad_prev"
-  },
-  {
-   "id": "O010",
-   "topic": "Arc",
-   "page": "교재 p.118",
-   "priority": 2,
-   "question": "Arc 명령에서 Angle(내각) 옵션에 음수 각도를 입력하면?",
-   "choices": [
-    "오류가 발생한다",
-    "호가 시계 방향 작은 호로 만들어진다",
-    "반대 방향으로 큰 호가 작성된다",
-    "각도의 절댓값과 같은 호가 만들어진다"
-   ],
-   "answer": 3,
-   "explanation": "Angle 방식도 반시계 방향으로 작성. 음수를 넣으면 반대 방향으로 큰 호가 생성됨.",
-   "set": "cad_prev"
-  },
-  {
-   "id": "O011",
-   "topic": "Arc",
-   "page": "교재 p.116",
-   "priority": 2,
-   "question": "Arc의 Length 옵션에 입력하는 '현의 길이'는 무엇을 뜻하는가?",
-   "choices": [
-    "호의 곡선 길이",
-    "호의 내각",
-    "호의 양 끝점을 잇는 직선 길이",
-    "호의 반지름"
-   ],
-   "answer": 3,
-   "explanation": "chord length = 호의 양끝 직선 길이. 예제: l → 140.",
-   "set": "cad_prev"
-  },
-  {
-   "id": "O012",
-   "topic": "도면 표기",
-   "page": "교재 p.98",
-   "priority": 2,
-   "question": "도면 표기 '4-R5'의 의미는?",
-   "choices": [
-    "반지름 4, 개수 5",
-    "반지름 5인 동일한 원 4개",
-    "지름 5인 원 4개",
-    "5개의 반지름 4 원"
-   ],
-   "answer": 2,
-   "explanation": "앞 숫자=개수, R=반지름 값. 지름은 ø, 정사각형은 □.",
-   "set": "cad_prev"
-  },
-  {
-   "id": "X001",
-   "topic": "도면 표기",
-   "page": "교재 p.100",
-   "priority": 2,
-   "question": "도면 표기 4-(□20)의 의미는?",
-   "choices": [
-    "지름 20인 원 4개",
-    "반지름 20인 원 4개",
-    "가로·세로 20×4인 직사각형 1개",
-    "한 변이 20인 정사각형 4개"
-   ],
-   "answer": 4,
-   "explanation": "□는 정사각형 기호, 앞 숫자는 개수. 4-R5는 반지름 5인 원 4개.",
-   "set": "cad_other"
-  },
-  {
-   "id": "X002",
-   "topic": "도면 표기",
-   "page": "교재 p.131",
-   "priority": 2,
-   "question": "종합문제에서 '지시 없는 R'은 얼마로 작성하라고 했는가?",
-   "choices": [
-    "10",
-    "1",
-    "3",
-    "5"
-   ],
-   "answer": 3,
-   "explanation": "잠깐만요 박스: 지시 없는 R은 3으로 작성합니다.",
-   "set": "cad_other"
-  },
-  {
-   "id": "X003",
-   "topic": "Arc",
-   "page": "교재 p.110",
-   "priority": 2,
-   "question": "Start–End–Angle 방식으로 P1에서 P2까지 반원 호를 그릴 때 included angle에 입력하는 값은?",
-   "choices": [
-    "90",
-    "180",
-    "360",
-    "270"
-   ],
-   "answer": 2,
-   "explanation": "예제: arc → end of P1 → e → end of P2 → a → 180.",
-   "set": "cad_other"
-  },
-  {
-   "id": "X004",
-   "topic": "기출 도면",
-   "page": "기출 2026.07.11",
-   "priority": 2,
-   "question": "CAD실무능력평가 2급 기출 도면의 '축척 1/2' 도면에서 치수선에 기입된 값은?",
-   "choices": [
-    "실제 치수의 1/2",
-    "화면에서 잰 도면 길이",
-    "실제 치수의 2배",
-    "실제 치수 그대로"
-   ],
-   "answer": 4,
-   "explanation": "척도가 달라도 기입 치수는 실제 치수(항공 3.8.7 주의사항). 그림 크기만 1/2.",
-   "set": "cad_other"
-  },
-  {
-   "id": "X005",
-   "topic": "기출 도면",
-   "page": "기출 2026.07.11",
-   "priority": 2,
-   "question": "기출 도면(3면도)에서 노란색 점선으로 그려진 선은 무엇인가?",
-   "choices": [
-    "숨은선",
-    "중심선",
-    "치수선",
-    "가상선"
-   ],
-   "answer": 1,
-   "explanation": "보이지 않는 모서리·윤곽을 나타내는 숨은선(가는 점선). 초록 실선=외형선, 빨강=치수선.",
-   "set": "cad_other"
-  },
-  {
-   "id": "X006",
-   "topic": "편집 명령",
-   "page": "자료 외",
-   "priority": 0,
-   "question": "기존 선과 일정한 간격만큼 떨어진 평행선(또는 동심원)을 만드는 명령은?",
-   "choices": [
-    "OFFSET (O)",
-    "MIRROR (MI)",
-    "FILLET (F)",
-    "STRETCH (S)"
-   ],
-   "answer": 1,
-   "explanation": "[자료 외] OFFSET: 거리를 지정해 평행 복사. 치수 기반으로 선을 그릴 때 가장 많이 사용.",
-   "set": "cad_other"
-  },
-  {
-   "id": "X007",
-   "topic": "편집 명령",
-   "page": "자료 외",
-   "priority": 0,
-   "question": "경계가 되는 객체를 기준으로 선·호의 불필요한 부분을 잘라내는 명령은?",
-   "choices": [
-    "EXTEND (EX)",
-    "ERASE (E)",
-    "TRIM (TR)",
-    "STRETCH (S)"
-   ],
-   "answer": 3,
-   "explanation": "[자료 외] TRIM: 경계 객체 선택 후 잘라낼 부분 클릭. EXTEND는 경계까지 연장.",
-   "set": "cad_other"
-  },
-  {
-   "id": "X008",
-   "topic": "편집 명령",
-   "page": "자료 외",
-   "priority": 0,
-   "question": "두 선이 만나는 모서리를 지정한 반지름 R로 둥글게 연결하는 명령은?",
-   "choices": [
-    "FILLET (F)",
-    "SCALE (SC)",
-    "CHAMFER (CHA)",
-    "MIRROR (MI)"
-   ],
-   "answer": 1,
-   "explanation": "[자료 외] FILLET: R 값을 정해 모깎기. CHAMFER는 모따기(직선 모서리).",
-   "set": "cad_other"
-  },
-  {
-   "id": "X009",
-   "topic": "편집 명령",
-   "page": "자료 외",
-   "priority": 0,
-   "question": "대칭축을 기준으로 객체를 대칭 복사하는 명령은?",
-   "choices": [
-    "MOVE (M)",
-    "MIRROR (MI)",
-    "ROTATE (RO)",
-    "OFFSET (O)"
-   ],
-   "answer": 2,
-   "explanation": "[자료 외] MIRROR: 대칭축 두 점을 지정하고 원본 유지/삭제 선택.",
-   "set": "cad_other"
-  },
-  {
-   "id": "X010",
-   "topic": "편집 명령",
-   "page": "자료 외",
-   "priority": 0,
-   "question": "원주상에 같은 도형을 8개 배치(예: 8-R17)하는 것처럼 반복 복사할 때 쓰는 명령은?",
-   "choices": [
-    "EXTEND (EX)",
-    "STRETCH (S)",
-    "ARRAY (AR)",
-    "OFFSET (O)"
-   ],
-   "answer": 3,
-   "explanation": "[자료 외] ARRAY: 원형(Polar)·사각(Rectangular) 배열. 연습문제 p.105 8-R17 같은 도형에 활용.",
-   "set": "cad_other"
-  },
-  {
-   "id": "X011",
-   "topic": "도면 설정",
-   "page": "자료 외",
-   "priority": 0,
-   "question": "외형선·숨은선·중심선·치수선을 색과 선 종류로 구분해 관리하는 명령은?",
-   "choices": [
-    "ZOOM (Z)",
-    "LIMITS",
-    "ERASE (E)",
-    "LAYER (LA)"
-   ],
-   "answer": 4,
-   "explanation": "[자료 외] LAYER: 층별로 색·선종류(LINETYPE)·선굵기 지정. 기출 도면의 초록/노랑 점선/빨강 구분과 연결.",
-   "set": "cad_other"
   }
  ]
 }
