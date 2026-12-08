@@ -1,0 +1,1 @@
+https://github.com/i-smiling-buddha/ai-video-vision-skill (MIT) 77411c0, 2026-12-08 설치. claude-video 등 4개 스킬을 합친 것
