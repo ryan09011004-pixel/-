@@ -2,7 +2,7 @@
 
 - `bank.json` 문제은행 (출제된 문제 누적, 정답 번호는 1~4)
 - `progress.json` 회차별 출제·오답 기록
-- `roundNN_quiz.md` / `roundNN_answers.md` 문제 / 정답·해설
+- `theory_roundNN_*.md`(이론: 빨간 테두리당 1문제, 마지막은 중심선·치수선) / `cad_roundNN_*.md`(CAD) 문제·정답
 - 범위: 항공기 도면 이론(빨간 테두리) + CAD 명령어. 상세 정리는 `../시험범위_정리.md`
 
 ## priority
@@ -17,4 +17,4 @@
 - 앱: https://claude.ai/artifact/DCSUukZZYugDrZWUi7z8gm (`quiz.html`)
 - 문제는 파일 안에 들어 있고, 풀이 기록(오답)은 열어 본 브라우저에만 저장됨
 - 결과 화면의 "틀린 번호"를 Claude에게 알려주면 `progress.json`에 기록하고 다음 회차를 만듦
-- 새 회차 추가: `bank.json`에 문제를 더하고 `quiz.html`의 `ROUNDS`에 회차를 추가한 뒤 재게시
+- 이론(`T###`)과 CAD(`C###`)는 따로 출제. 새 회차는 `bank.json`에 문제를 더하고 `quiz.html`의 `ROUNDS`에 추가한 뒤 재게시
