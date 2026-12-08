@@ -1,117 +1,117 @@
 {
  "subject": "항공기설계 (박상욱)",
- "source": "항공기도면 PDF 빨간 테두리(이론, 표준 기관 집중) / CAD 교재 p.84~132(자료에 나온 명령어만)",
+ "source": "항공기도면 PDF 표준 기관 표(항공 p.14, 이론) / CAD 교재 p.84~132(자료에 나온 명령어만)",
  "questions": [
   {
    "id": "T001",
-   "topic": "투상법",
-   "page": "항공 p.4",
+   "topic": "표준 기관",
+   "page": "항공 p.14 상",
    "priority": 0,
-   "question": "관찰자 – 물체 – 투상면 순서로 배치하는 투상법은?",
+   "question": "[International Organization for Standardization] 는 어느 기관인가?",
    "choices": [
-    "제1각법",
-    "제2각법",
-    "등각투상법",
-    "제3각법"
+    "국제표준(모든 분야)",
+    "자동차공학회",
+    "미국철강협회",
+    "미국 기계공학회"
    ],
    "answer": 1,
-   "explanation": "1각법: 관찰자–물체–투상면(필기: 유럽), 3각법: 관찰자–투상면–물체(필기: 국내). 컴퓨터 모델을 쓰면 도면은 1각법·3각법에 제한되지 않음.",
+   "explanation": "International Organization for Standardization = ISO = 국제표준(모든 분야).",
    "set": "theory"
   },
   {
    "id": "T002",
-   "topic": "도면 취급",
-   "page": "항공 p.6",
-   "priority": 1,
-   "question": "도면을 사용한 뒤의 올바른 처리는?",
+   "topic": "표준 기관",
+   "page": "항공 p.14 상",
+   "priority": 0,
+   "question": "[American Society for Testing and Materials] 는 어느 기관인가?",
    "choices": [
-    "다음 사람이 보기 쉽게 접지 않고 쌓아 둔다",
-    "원래 접었던 대로 접어서 제자리에 놓는다",
-    "펼쳐 둔 채로 작업대에 둔다",
-    "둥글게 말아서 보관한다"
+    "국방 규격",
+    "미국 기계공학회",
+    "미국 시험재료학회",
+    "미국철강협회"
    ],
-   "answer": 2,
-   "explanation": "도면 사용 후에는 원래 접었던 대로 반드시 접어서 제자리에 놓는다.",
+   "answer": 3,
+   "explanation": "American Society for Testing and Materials = ASTM = 미국 시험재료학회.",
    "set": "theory"
   },
   {
    "id": "T003",
-   "topic": "도면의 종류",
-   "page": "항공 p.6",
-   "priority": 1,
-   "question": "제작·조립에 필요한 모든 정보(치수, 공차, 재질, 표면거칠기, 열처리, 가공 방법)를 담아 실제 생산 기준이 되는 도면은?",
+   "topic": "표준 기관",
+   "page": "항공 p.14 상",
+   "priority": 0,
+   "question": "[American Society of Mechanical Engineers] 는 어느 기관인가?",
    "choices": [
-    "계획도",
-    "제작도",
-    "설명도",
-    "설치도"
+    "미국 시험재료학회",
+    "국방 규격",
+    "국제표준(모든 분야)",
+    "미국 기계공학회"
    ],
-   "answer": 2,
-   "explanation": "제작도(Manufacturing Drawing): 예) 주익 리브 부품도, 스파 제작도. 계획도는 설계 초기 검토용, 설명도는 교육·매뉴얼용.",
+   "answer": 4,
+   "explanation": "American Society of Mechanical Engineers = ASME = 미국 기계공학회.",
    "set": "theory"
   },
   {
    "id": "T004",
-   "topic": "회전단면",
-   "page": "항공 p.10",
-   "priority": 1,
-   "question": "회전단면으로 단면 모양을 나타내기에 알맞은 구조는?",
+   "topic": "표준 기관",
+   "page": "항공 p.14 상",
+   "priority": 0,
+   "question": "[Military Standard] 는 어느 기관인가?",
    "choices": [
-    "두께가 일정한 평판 개스킷",
-    "여러 부품이 조립된 엔진 전체",
-    "바퀴의 살(spoke)처럼 길쭉한 구조",
-    "속이 빈 대형 탱크"
+    "미국 시험재료학회",
+    "국방 규격",
+    "미국 기계공학회",
+    "자동차공학회"
    ],
-   "answer": 3,
-   "explanation": "바퀴의 살(spoke)과 같은 구조에서 단면 모양을 회전시켜 외형상에 직접 표시.",
+   "answer": 2,
+   "explanation": "Military Standard = MIL-STD = 국방 규격.",
    "set": "theory"
   },
   {
    "id": "T005",
-   "topic": "표제란",
-   "page": "항공 p.11",
+   "topic": "표준 기관",
+   "page": "항공 p.14 상",
    "priority": 0,
-   "question": "표제란은 일반적으로 도면의 어디에 배치하는가?",
+   "question": "[Society of Automotive Engineers] 는 어느 기관인가?",
    "choices": [
-    "오른쪽 아래",
-    "왼쪽 위",
-    "왼쪽 아래",
-    "오른쪽 위"
+    "자동차공학회",
+    "미국 시험재료학회",
+    "국제표준(모든 분야)",
+    "미국 기계공학회"
    ],
    "answer": 1,
-   "explanation": "표제란: 도면의 신원과 주요 정보를 기록. 일반적으로 오른쪽 아래(경우에 따라 하단 전체). 척도 항목은 필기로 '축적→척도' 정정.",
+   "explanation": "Society of Automotive Engineers = SAE = 자동차공학회.",
    "set": "theory"
   },
   {
    "id": "T006",
-   "topic": "참조번호",
-   "page": "항공 p.12",
-   "priority": 1,
-   "question": "표제란에 'Reference: A-2050'이라고 적혀 있다면 의미는?",
+   "topic": "표준 기관",
+   "page": "항공 p.14 상",
+   "priority": 0,
+   "question": "[American Iron and Steel Institute] 는 어느 기관인가?",
    "choices": [
-    "A-2050은 이 도면의 개정 기호이다",
-    "A-2050 부품의 수량을 뜻한다",
-    "A-2050 도면은 폐기됐다",
-    "A-2050 도면을 참고하라"
+    "미국 기계공학회",
+    "미국철강협회",
+    "자동차공학회",
+    "국방 규격"
    ],
-   "answer": 4,
-   "explanation": "참조번호: 다른 도면의 숫자를 참조하도록 기재(필요 시). 대시번호는 -1, -2처럼 같은 번호의 도면/좌우 부품 구분.",
+   "answer": 2,
+   "explanation": "American Iron and Steel Institute = AISI = 미국철강협회.",
    "set": "theory"
   },
   {
    "id": "T007",
-   "topic": "도면 크기",
-   "page": "항공 p.13",
+   "topic": "표준 기관",
+   "page": "항공 p.14 상",
    "priority": 0,
-   "question": "KS/ISO 도면(A0~A4)에서 짧은 변과 긴 변의 비율은?",
+   "question": "[ISO] 는 어느 기관인가?",
    "choices": [
-    "3 : 4",
-    "1 : √2",
-    "1 : √3",
-    "1 : 2"
+    "미국 기계공학회",
+    "미국 시험재료학회",
+    "국제표준(모든 분야)",
+    "국방 규격"
    ],
-   "answer": 2,
-   "explanation": "A2 420×594, A3 297×420, A4 210×297 … 짧은 변 × 긴 변 비율 1 : √2.",
+   "answer": 3,
+   "explanation": "ISO = International Organization for Standardization = 국제표준(모든 분야).",
    "set": "theory"
   },
   {
@@ -119,15 +119,15 @@
    "topic": "표준 기관",
    "page": "항공 p.14 상",
    "priority": 0,
-   "question": "International Organization for Standardization 의 한국어 명칭은?",
+   "question": "[ASTM] 는 어느 기관인가?",
    "choices": [
-    "국제표준(모든 분야)",
-    "자동차공학회",
-    "미국철강협회",
-    "미국 시험재료학회"
+    "국방 규격",
+    "미국 기계공학회",
+    "미국 시험재료학회",
+    "국제표준(모든 분야)"
    ],
-   "answer": 1,
-   "explanation": "ISO = International Organization for Standardization = 국제표준(모든 분야) (주 사용처: ISO 9001(품질), ISO 9712 or 3452 등(NDI)).",
+   "answer": 3,
+   "explanation": "ASTM = American Society for Testing and Materials = 미국 시험재료학회.",
    "set": "theory"
   },
   {
@@ -135,15 +135,15 @@
    "topic": "표준 기관",
    "page": "항공 p.14 상",
    "priority": 0,
-   "question": "American Society for Testing and Materials 의 한국어 명칭은?",
+   "question": "[ASME] 는 어느 기관인가?",
    "choices": [
+    "미국 기계공학회",
     "미국철강협회",
     "자동차공학회",
-    "미국 시험재료학회",
-    "미국 기계공학회"
+    "미국 시험재료학회"
    ],
-   "answer": 3,
-   "explanation": "ASTM = American Society for Testing and Materials = 미국 시험재료학회 (주 사용처: 일반 금속재료·시험).",
+   "answer": 1,
+   "explanation": "ASME = American Society of Mechanical Engineers = 미국 기계공학회.",
    "set": "theory"
   },
   {
@@ -151,15 +151,15 @@
    "topic": "표준 기관",
    "page": "항공 p.14 상",
    "priority": 0,
-   "question": "American Society of Mechanical Engineers 의 한국어 명칭은?",
+   "question": "[MIL-STD] 는 어느 기관인가?",
    "choices": [
     "미국 시험재료학회",
-    "미국 기계공학회",
+    "국제표준(모든 분야)",
     "미국철강협회",
-    "국제표준(모든 분야)"
+    "국방 규격"
    ],
-   "answer": 2,
-   "explanation": "ASME = American Society of Mechanical Engineers = 미국 기계공학회 (주 사용처: 압력용기·보일러).",
+   "answer": 4,
+   "explanation": "MIL-STD = Military Standard = 국방 규격.",
    "set": "theory"
   },
   {
@@ -167,15 +167,15 @@
    "topic": "표준 기관",
    "page": "항공 p.14 상",
    "priority": 0,
-   "question": "Military Standard 의 한국어 명칭은?",
+   "question": "[SAE] 는 어느 기관인가?",
    "choices": [
-    "미국철강협회",
-    "미국 기계공학회",
+    "국제표준(모든 분야)",
     "국방 규격",
-    "미국 시험재료학회"
+    "미국 기계공학회",
+    "자동차공학회"
    ],
-   "answer": 3,
-   "explanation": "MIL-STD = Military Standard = 국방 규격 (주 사용처: 군용기).",
+   "answer": 4,
+   "explanation": "SAE = Society of Automotive Engineers = 자동차공학회.",
    "set": "theory"
   },
   {
@@ -183,15 +183,15 @@
    "topic": "표준 기관",
    "page": "항공 p.14 상",
    "priority": 0,
-   "question": "Society of Automotive Engineers 의 한국어 명칭은?",
+   "question": "[AISI] 는 어느 기관인가?",
    "choices": [
     "국방 규격",
-    "국제표준(모든 분야)",
+    "자동차공학회",
     "미국철강협회",
-    "자동차공학회"
+    "미국 기계공학회"
    ],
-   "answer": 4,
-   "explanation": "SAE = Society of Automotive Engineers = 자동차공학회 (주 사용처: 항공기 설계·재료(SAE-AMS)).",
+   "answer": 3,
+   "explanation": "AISI = American Iron and Steel Institute = 미국철강협회.",
    "set": "theory"
   },
   {
@@ -199,15 +199,15 @@
    "topic": "표준 기관",
    "page": "항공 p.14 상",
    "priority": 0,
-   "question": "American Iron and Steel Institute 의 한국어 명칭은?",
+   "question": "[International Organization for Standardization (ISO)] 의 한국어 기관명과 주 사용처를 바르게 짝지은 것은?",
    "choices": [
-    "미국 시험재료학회",
-    "국제표준(모든 분야)",
-    "미국철강협회",
-    "자동차공학회"
+    "미국철강협회 — 철강 강종",
+    "미국 기계공학회 — 압력용기·보일러",
+    "국제표준(모든 분야) — ISO 9001(품질), ISO 9712 or 3452 등(NDI)",
+    "국방 규격 — 군용기"
    ],
    "answer": 3,
-   "explanation": "AISI = American Iron and Steel Institute = 미국철강협회 (주 사용처: 철강 강종).",
+   "explanation": "ISO: 국제표준(모든 분야) / 주 사용처 ISO 9001(품질), ISO 9712 or 3452 등(NDI).",
    "set": "theory"
   },
   {
@@ -215,15 +215,15 @@
    "topic": "표준 기관",
    "page": "항공 p.14 상",
    "priority": 0,
-   "question": "ISO 에 해당하는 한국어 명칭은?",
+   "question": "[American Society for Testing and Materials (ASTM)] 의 한국어 기관명과 주 사용처를 바르게 짝지은 것은?",
    "choices": [
-    "미국철강협회",
-    "국제표준(모든 분야)",
-    "미국 기계공학회",
-    "자동차공학회"
+    "자동차공학회 — 항공기 설계·재료(SAE-AMS)",
+    "미국 시험재료학회 — 일반 금속재료·시험",
+    "미국철강협회 — 철강 강종",
+    "국방 규격 — 군용기"
    ],
    "answer": 2,
-   "explanation": "ISO = International Organization for Standardization = 국제표준(모든 분야) (주 사용처: ISO 9001(품질), ISO 9712 or 3452 등(NDI)).",
+   "explanation": "ASTM: 미국 시험재료학회 / 주 사용처 일반 금속재료·시험.",
    "set": "theory"
   },
   {
@@ -231,15 +231,15 @@
    "topic": "표준 기관",
    "page": "항공 p.14 상",
    "priority": 0,
-   "question": "ASTM 에 해당하는 한국어 명칭은?",
+   "question": "[American Society of Mechanical Engineers (ASME)] 의 한국어 기관명과 주 사용처를 바르게 짝지은 것은?",
    "choices": [
-    "자동차공학회",
-    "미국 시험재료학회",
-    "미국 기계공학회",
-    "국제표준(모든 분야)"
+    "미국 시험재료학회 — 일반 금속재료·시험",
+    "미국 기계공학회 — 압력용기·보일러",
+    "자동차공학회 — 항공기 설계·재료(SAE-AMS)",
+    "미국철강협회 — 철강 강종"
    ],
    "answer": 2,
-   "explanation": "ASTM = American Society for Testing and Materials = 미국 시험재료학회 (주 사용처: 일반 금속재료·시험).",
+   "explanation": "ASME: 미국 기계공학회 / 주 사용처 압력용기·보일러.",
    "set": "theory"
   },
   {
@@ -247,15 +247,15 @@
    "topic": "표준 기관",
    "page": "항공 p.14 상",
    "priority": 0,
-   "question": "ASME 에 해당하는 한국어 명칭은?",
+   "question": "[Military Standard (MIL-STD)] 의 한국어 기관명과 주 사용처를 바르게 짝지은 것은?",
    "choices": [
-    "자동차공학회",
-    "국제표준(모든 분야)",
-    "미국 기계공학회",
-    "미국철강협회"
+    "미국 시험재료학회 — 일반 금속재료·시험",
+    "미국 기계공학회 — 압력용기·보일러",
+    "국제표준(모든 분야) — ISO 9001(품질), ISO 9712 or 3452 등(NDI)",
+    "국방 규격 — 군용기"
    ],
-   "answer": 3,
-   "explanation": "ASME = American Society of Mechanical Engineers = 미국 기계공학회 (주 사용처: 압력용기·보일러).",
+   "answer": 4,
+   "explanation": "MIL-STD: 국방 규격 / 주 사용처 군용기.",
    "set": "theory"
   },
   {
@@ -263,15 +263,15 @@
    "topic": "표준 기관",
    "page": "항공 p.14 상",
    "priority": 0,
-   "question": "MIL-STD 에 해당하는 한국어 명칭은?",
+   "question": "[Society of Automotive Engineers (SAE)] 의 한국어 기관명과 주 사용처를 바르게 짝지은 것은?",
    "choices": [
-    "자동차공학회",
-    "국제표준(모든 분야)",
-    "국방 규격",
-    "미국 기계공학회"
+    "자동차공학회 — 항공기 설계·재료(SAE-AMS)",
+    "국방 규격 — 군용기",
+    "미국철강협회 — 철강 강종",
+    "미국 시험재료학회 — 일반 금속재료·시험"
    ],
-   "answer": 3,
-   "explanation": "MIL-STD = Military Standard = 국방 규격 (주 사용처: 군용기).",
+   "answer": 1,
+   "explanation": "SAE: 자동차공학회 / 주 사용처 항공기 설계·재료(SAE-AMS).",
    "set": "theory"
   },
   {
@@ -279,159 +279,15 @@
    "topic": "표준 기관",
    "page": "항공 p.14 상",
    "priority": 0,
-   "question": "SAE 에 해당하는 한국어 명칭은?",
+   "question": "[American Iron and Steel Institute (AISI)] 의 한국어 기관명과 주 사용처를 바르게 짝지은 것은?",
    "choices": [
-    "미국 시험재료학회",
-    "미국 기계공학회",
-    "국제표준(모든 분야)",
-    "자동차공학회"
-   ],
-   "answer": 4,
-   "explanation": "SAE = Society of Automotive Engineers = 자동차공학회 (주 사용처: 항공기 설계·재료(SAE-AMS)).",
-   "set": "theory"
-  },
-  {
-   "id": "T019",
-   "topic": "표준 기관",
-   "page": "항공 p.14 상",
-   "priority": 0,
-   "question": "AISI 에 해당하는 한국어 명칭은?",
-   "choices": [
-    "미국 시험재료학회",
-    "자동차공학회",
-    "미국철강협회",
-    "국제표준(모든 분야)"
-   ],
-   "answer": 3,
-   "explanation": "AISI = American Iron and Steel Institute = 미국철강협회 (주 사용처: 철강 강종).",
-   "set": "theory"
-  },
-  {
-   "id": "T020",
-   "topic": "개정란",
-   "page": "항공 p.15",
-   "priority": 1,
-   "question": "승인된 개정사항은 어떻게 기록해야 하는가?",
-   "choices": [
-    "복사된 모든 도면에도 주의하여 기록한다",
-    "기록하지 않고 구두로 전달한다",
-    "표제란에만 기록한다",
-    "원도면에만 기록한다"
+    "미국철강협회 — 철강 강종",
+    "국방 규격 — 군용기",
+    "미국 시험재료학회 — 일반 금속재료·시험",
+    "미국 기계공학회 — 압력용기·보일러"
    ],
    "answer": 1,
-   "explanation": "개정란: 대개 표제란 근처나 도면 한쪽 모퉁이. 승인된 개정사항은 복사된 모든 도면에도 기록.",
-   "set": "theory"
-  },
-  {
-   "id": "T021",
-   "topic": "스테이션 번호",
-   "page": "항공 p.16",
-   "priority": 1,
-   "question": "동체 스테이션(FS)의 기준선은 일반적으로 어디에 위치하는가?",
-   "choices": [
-    "항공기 기수",
-    "연료탱크 중심",
-    "꼬리날개 끝",
-    "주익 앞전 중앙"
-   ],
-   "answer": 1,
-   "explanation": "기준선은 일반적으로 항공기 기수. 때로는 방화벽이나 제작사가 지정한 지점에서 시작.",
-   "set": "theory"
-  },
-  {
-   "id": "T022",
-   "topic": "스테이션 번호",
-   "page": "항공 p.17 상",
-   "priority": 1,
-   "question": "FS·WL 그림의 NOTE에서 기준(datum)은 동체 스테이션 몇에 있다고 했는가?",
-   "choices": [
-    "FS 0.0",
-    "FS 100.0",
-    "FS 38.3",
-    "FS 350.2"
-   ],
-   "answer": 1,
-   "explanation": "그림 NOTE: Reference datum located at fuselage station 0.0.",
-   "set": "theory"
-  },
-  {
-   "id": "T023",
-   "topic": "스테이션 번호",
-   "page": "항공 p.17 하",
-   "priority": 1,
-   "question": "위에서 본 항공기 그림에서 중심선(BL 0.0) 오른쪽 위치를 나타내는 표기는?",
-   "choices": [
-    "FS",
-    "RBL",
-    "LBL",
-    "WL"
-   ],
-   "answer": 2,
-   "explanation": "BL(Buttock Line)=좌우 위치. 오른쪽은 RBL(예: 229.5), 왼쪽은 LBL.",
-   "set": "theory"
-  },
-  {
-   "id": "T024",
-   "topic": "허용공차",
-   "page": "항공 p.18",
-   "priority": 0,
-   "question": "기준 치수 0.500에 허용오차 +0.003, −0.001로 표기된 경우 허용공차는?",
-   "choices": [
-    "0.003",
-    "0.002",
-    "0.502",
-    "0.004"
-   ],
-   "answer": 4,
-   "explanation": "최대허용치수 0.503, 최소허용치수 0.499 → 허용공차 = 0.003 + 0.001 = 0.004. (슬라이드 예: 0.225 +0.0025/−0.0005 → 0.0030)",
-   "set": "theory"
-  },
-  {
-   "id": "T025",
-   "topic": "척도",
-   "page": "항공 p.19",
-   "priority": 0,
-   "question": "실제보다 크게 그리는 척도는?",
-   "choices": [
-    "실척 (1:1)",
-    "도면마다 임의로 정한다",
-    "축척 (1:2, 1:3, 1:4…)",
-    "배척 (2:1, 3:1, 4:1…)"
-   ],
-   "answer": 4,
-   "explanation": "실척 1:1, 배척 2:1·3:1·4:1(실제보다 크게), 축척 1:2·1:3·1:4(실제보다 작게). 척도가 달라도 기입 치수는 실제 치수.",
-   "set": "theory"
-  },
-  {
-   "id": "T026",
-   "topic": "기하학 기호",
-   "page": "항공 p.20",
-   "priority": 0,
-   "question": "경사도를 나타내는 기하학 기호는?",
-   "choices": [
-    "∠",
-    "⊥",
-    "◎",
-    "○"
-   ],
-   "answer": 1,
-   "explanation": "슬라이드 기호표: 직선도 ─, 진원도 ○, 평행도, 직각도 ⊥, 경사도 ∠, 동심도/동축도 ◎, 위치도 ⌖.",
-   "set": "theory"
-  },
-  {
-   "id": "T027",
-   "topic": "선의 종류",
-   "page": "항공 p.28",
-   "priority": 0,
-   "question": "중심선(Center line)의 선 종류는?",
-   "choices": [
-    "가는 2점쇄선",
-    "굵은 1점쇄선",
-    "가는 점선",
-    "가는 1점쇄선"
-   ],
-   "answer": 4,
-   "explanation": "중심선=가는 1점쇄선(긴 대시와 짧은 대시를 번갈아). 가상선=가는 2점쇄선, 기준선=굵은 1점쇄선, 숨은선=가는 점선.",
+   "explanation": "AISI: 미국철강협회 / 주 사용처 철강 강종.",
    "set": "theory"
   },
   {
