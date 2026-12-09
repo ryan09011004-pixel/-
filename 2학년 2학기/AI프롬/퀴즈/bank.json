@@ -1,6 +1,6 @@
 {
  "subject": "AI프롬프트활용능력과 문해력",
- "source": "시험범위 PDF 합본(243쪽, 2·3·5·6·8~14주차) · page=합본 쪽수",
+ "source": "시험범위 PDF 합본(243쪽, 2·3·5·6·8~14주차) · page=합본 쪽수 · 회차당 20문항",
  "questions": [
   {
    "id": "Q001",
@@ -481,6 +481,486 @@
    ],
    "answer": 1,
    "explanation": "지시(Instruction)→이해(Context)→수행절차(Skills)→연결된 실행(MCP). Takeaway: 좋은 결과는 좋은 지시를 넘어 좋은 환경에서 나온다. (14주차 SL11)"
+  },
+  {
+   "id": "Q031",
+   "topic": "신체화된 암묵지",
+   "week": "2주차",
+   "page": 10,
+   "priority": 1,
+   "question": "드라이퍼스가 말한 '암묵지(Tacit Knowledge)'에 가장 가까운 설명은?",
+   "choices": [
+    "책에서 외운 명시적 규칙의 집합",
+    "계산하지 않고 전체 상황을 직관적으로 '느끼는' 신체화된 지식",
+    "규칙서(Syntax)에 따라 기호를 맞추는 방식",
+    "상황을 수치화해 계산하는 AI의 데이터 처리 방식"
+   ],
+   "answer": 2,
+   "explanation": "AI·초보 운전자는 의식적이고 분절적인 연산(Syntax)으로 상황을 계산하고, 베테랑 운전자는 신체화된 암묵지로 전체 상황을 느낀다(Semantics). 의식의 계산 vs 무의식의 직관."
+  },
+  {
+   "id": "Q032",
+   "topic": "메타인지",
+   "week": "2주차",
+   "page": 14,
+   "priority": 2,
+   "question": "슬라이드가 'AI가 절대 가질 수 없는 인간만의 고유한 영역'이라고 한 능력은?",
+   "choices": [
+    "다음 Token의 확률을 예측하는 능력",
+    "방대한 문서에서 패턴을 학습하는 능력",
+    "메타인지: 내가 무언가를 생각하고 있다는 사실 자체를 인지하는 능력",
+    "대량 데이터를 병렬로 처리하는 능력"
+   ],
+   "answer": 3,
+   "explanation": "관찰의 대상(Data)을 생각하는 '나'(Cognition)를 다시 밖에서 관찰하고 인지하는 '나'(Metacognition). 마음이 있다는 것은 단순히 연산하는 것을 넘어 이것을 뜻한다."
+  },
+  {
+   "id": "Q033",
+   "topic": "프롬프트 방정식",
+   "week": "2주차",
+   "page": 17,
+   "priority": 2,
+   "question": "'궁극의 프롬프트 엔지니어링 방정식'에서 AI의 무한한 계산 능력(Syntax)과 곱해지는 인간의 몫은?",
+   "choices": [
+    "더 큰 Context Window",
+    "모델의 Parameter 수",
+    "더 많은 학습 데이터",
+    "인간의 메타인지적 프레임(Semantics)"
+   ],
+   "answer": 4,
+   "explanation": "AI의 무한한 계산 능력(Syntax) × 인간의 메타인지적 프레임(Semantics) = 완벽한 프롬프트 결과물. AI를 의인화하지 말고, 자신의 직관을 믿고, 프레임 밖의 관찰자가 되라."
+  },
+  {
+   "id": "Q034",
+   "topic": "2022 vs 2026 AI",
+   "week": "2주차",
+   "page": 20,
+   "priority": 2,
+   "question": "'AI는 3년 만에 얼마나 달라졌는가? (2022↔2026)'의 핵심 메시지는?",
+   "choices": [
+    "AI는 여전히 검색창보다 조금 똑똑한 챗봇일 뿐이다",
+    "2022년의 AI는 답하는 도구였고, 2026년의 AI는 일을 수행하는 시스템으로 진화하고 있다",
+    "2026년의 AI는 사람의 지시 없이 목표를 스스로 정한다",
+    "2022년과 2026년의 AI는 질문→답변 구조가 같다"
+   ],
+   "answer": 2,
+   "explanation": "2022: ChatGPT에게 질문 → 텍스트 답변(QUESTION→ANSWER). 2026: 목표 제시→검색→파일 분석→프로그램 조작→여러 AI 협업→결과물 제작→행동(GOAL→PLAN→TOOLS→ACTION)."
+  },
+  {
+   "id": "Q035",
+   "topic": "RLHF 이후 인간의 역할",
+   "week": "2주차",
+   "page": 34,
+   "priority": 2,
+   "question": "ISSUE 3 'RLHF 이후'에서 인간 피드백의 대상은 어떻게 바뀐다고 했는가?",
+   "choices": [
+    "'판단과 행동 감독'에서 '문장 평가'로 이동한다",
+    "AI가 강해질수록 인간 피드백은 필요 없어진다",
+    "'문장 평가'에서 '판단과 행동 감독'으로 이동한다",
+    "'모델 학습'에서 '모델 판매'로 이동한다"
+   ],
+   "answer": 3,
+   "explanation": "과거 Chatbot 시대(출력 중심): 어느 답변이 더 좋은가? 현재 Agent 시대(결정과 행동 중심): 이 행동이 맞는가? 어디까지 허용할 것인가? 주요 역할: 목표 설정·행동 범위 승인·위험 점검·결과 검증·지속적 감독."
+  },
+  {
+   "id": "Q036",
+   "topic": "Parameter와 MoE",
+   "week": "2주차",
+   "page": 35,
+   "priority": 2,
+   "question": "'400B 모델과 17B 모델 중 어느 것이 더 큰 모델인가?'에 대한 슬라이드의 정답은?",
+   "choices": [
+    "먼저 어떤 Parameter(Total인지 Active인지)를 말하는지부터 물어야 한다",
+    "Parameter 수는 모델 능력과 전혀 무관하다",
+    "400B 모델이 항상 더 크고 더 똑똑하다",
+    "17B 모델이 항상 더 크다"
+   ],
+   "answer": 1,
+   "explanation": "Llama 4 Maverick은 Total 400B·Active 17B, Scout는 Total 109B·Active 17B(MoE). 모델 능력은 Parameters×Data×Architecture×Post-training×Inference Compute×Tools×Agent Harness의 복합 결과. GPT-4·5.6·6 등의 공식 Parameter 수는 공개되지 않았다."
+  },
+  {
+   "id": "Q037",
+   "topic": "GPT-5.6 Family",
+   "week": "2주차",
+   "page": 37,
+   "priority": 1,
+   "question": "GPT-5.6 Family에서 성능과 비용의 균형이 좋아 일반적인 업무에 가장 효율적인 선택으로 소개된 것은?",
+   "choices": [
+    "Luna (빠르고 저렴한 대량 작업)",
+    "Sol (복잡한 전문업무·연구·코딩)",
+    "항상 가장 최근에 나온 모델",
+    "Terra"
+   ],
+   "answer": 4,
+   "explanation": "Sol=가장 높은 지능으로 가장 어려운 문제 해결 / Terra=일반적 업무에 가장 효율적 / Luna=반복적이고 대량의 작업을 신속·경제적으로. 모델 선택 기준이 '최신 버전인가?'에서 '이 작업에 어느 정도의 지능·비용·시간이 필요한가?'로 바뀌었다."
+  },
+  {
+   "id": "Q038",
+   "topic": "Bad → Better Prompt",
+   "week": "2주차",
+   "page": 40,
+   "priority": 1,
+   "question": "'AI의 미래를 알려줘.'가 Bad Prompt인 이유로 슬라이드가 든 것은?",
+   "choices": [
+    "문장이 너무 길어서 AI가 읽지 못한다",
+    "AI는 미래를 예측할 수 없기 때문이다",
+    "목표·대상·범위·시점·근거·출력이 정해지지 않아 무엇을 원하는지 명확하지 않다",
+    "존댓말로 쓰지 않았기 때문이다"
+   ],
+   "answer": 3,
+   "explanation": "BETTER는 목표(대학 1학년에게 2026 AI 산업 변화 설명)·기준시점(2026년 9월)·범위(기술·일자리·교육 각 1개)·근거(신뢰할 수 있는 최근 공개자료)·조건(사실과 전망 구분)·출력(800자 이내, 표 1개, 핵심문장 3개)을 지정한다."
+  },
+  {
+   "id": "Q039",
+   "topic": "LAB 1 Context Diet",
+   "week": "5주차",
+   "page": 52,
+   "priority": 1,
+   "question": "LAB 1 'Context Diet'에서 같은 질문에 Prompt Only(A) / All Context(B) / Curated Context(C)를 비교할 때 가장 좋은 결과가 기대되는 쪽은?",
+   "choices": [
+    "세 조건의 결과는 모두 같다",
+    "C — 목적에 맞는 자료만 선별한 Curated Context",
+    "B — 자료를 전부 넣은 All Context",
+    "A — Prompt Only"
+   ],
+   "answer": 2,
+   "explanation": "같은 질문도 어떤 맥락을 주느냐에 따라 답이 달라진다. 5분 실행 → 5분 비교. All Context는 불필요한 내용이 많아 정확성이 떨어질 수 있다."
+  },
+  {
+   "id": "Q040",
+   "topic": "Token Budget",
+   "week": "5주차",
+   "page": 53,
+   "priority": 2,
+   "question": "Token Budget 슬라이드에서 'LOW VALUE TOKENS'로 분류된 것은?",
+   "choices": [
+    "중복 설명",
+    "평가 기준",
+    "핵심 근거",
+    "성공 조건"
+   ],
+   "answer": 1,
+   "explanation": "LOW VALUE: 중복 설명·불필요한 문장·관련 없는 자료. HIGH VALUE: 핵심근거·성공조건·평가기준·필요한 데이터. 'Token을 다시 배우지 않는다, 이제 예산으로 본다 — 중요한 정보에 Token을 배분하라.'"
+  },
+  {
+   "id": "Q041",
+   "topic": "Context 재사용",
+   "week": "5주차",
+   "page": 55,
+   "priority": 1,
+   "question": "ISSUE 3에서 AI 비용 최적화의 초점은 어떻게 확장되었다고 했는가?",
+   "choices": [
+    "'짧게 쓰기'에서 'Context를 어떻게 재사용할 것인가'로",
+    "'Context 재사용'에서 '짧게 쓰기'로",
+    "'Context 저장'에서 'Context 삭제'로",
+    "'가장 싼 모델 고르기'에서 '무조건 새 대화 시작하기'로"
+   ],
+   "answer": 1,
+   "explanation": "OLD: Prompt를 짧게 써라(필요한 내용만 간단히·토큰을 아껴라). NEW: 공통 Context(System Prompt·Company Rule·Manual)를 한 번 저장하고 여러 질문에서 재사용 → Prompt Caching으로 비용 절감·응답 속도 향상."
+  },
+  {
+   "id": "Q042",
+   "topic": "모델 벤치마크 루브릭",
+   "week": "5주차",
+   "page": 64,
+   "priority": 1,
+   "question": "MODEL BENCHMARK SCORECARD의 평가 Rubric에서 가장 큰 가중치(30%)를 가진 항목은?",
+   "choices": [
+    "Efficiency (효율성)",
+    "Reasoning (추론)",
+    "Latency (응답 시간)",
+    "Factual Fidelity (사실 충실도)"
+   ],
+   "answer": 4,
+   "explanation": "Factual Fidelity 30 · Instruction Following 20 · Reasoning 20 · Structure 10 · Unsupported Claims 10 · Efficiency 5 · Latency 5 = 100. '가장 좋은 답변과 가장 효율적인 답변은 같은 모델이었는가?'"
+  },
+  {
+   "id": "Q043",
+   "topic": "Design the Board",
+   "week": "6주차",
+   "page": 75,
+   "priority": 2,
+   "question": "6주차 'DESIGN THE BOARD'에서 결과(OUTCOME)를 나타낸 식은?",
+   "choices": [
+    "OUTCOME = MODEL + PRICE",
+    "OUTCOME = MODEL × CONTEXT × WORKFLOW × EVALUATION",
+    "OUTCOME = PROMPT 하나의 품질",
+    "OUTCOME = PROMPT × LENGTH × SPEED"
+   ],
+   "answer": 2,
+   "explanation": "판의 7요소: Goal·Context·Data·Tools·Workflow·Constraint·Evaluation. Prompt는 이 판을 구성하는 하나의 부품일 뿐이다."
+  },
+  {
+   "id": "Q044",
+   "topic": "FRAME 프레임워크",
+   "week": "6주차",
+   "page": 79,
+   "priority": 1,
+   "question": "FRAME 프레임워크에서 'M'이 뜻하는 것은?",
+   "choices": [
+    "Multimodal (여러 형식을 쓴다)",
+    "Model routing (모델을 고른다)",
+    "Measure the output (결과를 측정한다)",
+    "Memory (기억을 저장한다)"
+   ],
+   "answer": 3,
+   "explanation": "F=Frame the problem / R=Resources & Context / A=Architect the workflow / M=Measure the output / E=Evaluate & Iterate. 2022 Prompt Literacy → 2026 AI Orchestration Literacy."
+  },
+  {
+   "id": "Q045",
+   "topic": "사서(Librarian)",
+   "week": "8주차",
+   "page": 96,
+   "priority": 1,
+   "question": "ALTER의 'L 사서(Librarian)'를 활용하는 원칙으로 알맞은 것은?",
+   "choices": [
+    "자료 10개를 빠르게 훑어 가장 많이 나온 주장을 택한다",
+    "AI가 준 링크를 열어보지 않고 인용한다",
+    "검색 결과를 모으는 데서 그치지 않고 검증된 핵심 자료 3개를 깊게 읽는다",
+    "검색 결과를 전부 요약해 달라고 한다"
+   ],
+   "answer": 3,
+   "explanation": "검색 결과를 모으는 것 ≠ 근거 자료를 선정하는 것. Signal을 남기고 Noise를 줄인다. NotebookLM: 자료를 넣는다 → 묻는다 → 원문을 확인한다."
+  },
+  {
+   "id": "Q046",
+   "topic": "Advisor의 다섯 질문",
+   "week": "8주차",
+   "page": 92,
+   "priority": 1,
+   "question": "AI Advisor가 결정할 다섯 질문 중 'Cut List'가 묻는 것은?",
+   "choices": [
+    "성취 증거는 무엇인가 (Milestones)",
+    "무엇을 뺄까 (이번에는 배우지 않을 것)",
+    "지금 수준은 어떤가 (Baseline)",
+    "무엇을 배울까 (Destination)"
+   ],
+   "answer": 2,
+   "explanation": "Destination(무엇을 배울까)·Baseline(지금 수준은)·Sequencing(순서는)·Cut List(무엇을 뺄까)·Milestones(성취 증거는). 좋은 Advisor는 답을 대신 주지 않고 배울 방향을 정한다."
+  },
+  {
+   "id": "Q047",
+   "topic": "AI 입력 금지 정보",
+   "week": "9주차",
+   "page": 116,
+   "priority": 2,
+   "question": "AI에 입력하지 않을 정보에 해당하지 않는 것은?",
+   "choices": [
+    "실명·학번 대신 가상 이름과 가상 번호로 바꾼 실습용 팀 명단",
+    "비공개 시험지·기업 기밀·미공개 연구 자료",
+    "비밀번호·주민등록번호",
+    "학생·환자 명단 등 타인의 개인정보"
+   ],
+   "answer": 1,
+   "explanation": "승인 전 입력 금지 4가지: 비밀번호·주민등록번호 / 학생·환자 명단 등 타인 개인정보 / 비공개 시험지·기업 기밀·미공개 연구 자료. 실습은 가상의 이름·숫자·과제로 대체(실명→학생 A, 학번·전화번호→가상 번호, 팀 명단 원본→가상 팀 명단)."
+  },
+  {
+   "id": "Q048",
+   "topic": "출처 확인 지침",
+   "week": "9주차",
+   "page": 129,
+   "priority": 2,
+   "question": "출처 확인과 학업 윤리 지침으로 슬라이드가 제시한 것은?",
+   "choices": [
+    "형식이 맞는 참고문헌이면 그대로 인용한다",
+    "과제 규정보다 AI의 답변을 우선한다",
+    "AI를 사용한 부분은 밝히지 않는다",
+    "사실·추론·의견을 구분하게 하고, 논문·통계·URL이 실제로 있는지 직접 확인한다"
+   ],
+   "answer": 4,
+   "explanation": "허위 참고문헌에 주의. 과제 작성 규정을 우선하고 AI 사용 부분을 표시한다. 근거 있는 답변 형식: 사실[원문 확인] / 추론[자료에 근거한 해석] / 의견[개인적 판단] / 출처[원문 확인]."
+  },
+  {
+   "id": "Q049",
+   "topic": "지침 충돌 우선순위",
+   "week": "9주차",
+   "page": 135,
+   "priority": 1,
+   "question": "ChatGPT 프로젝트 안에서 전역 맞춤 지침과 프로젝트 지침이 충돌하면?",
+   "choices": [
+    "그 프로젝트에서는 과목 전용 프로젝트 지침이 전역 맞춤 지침보다 우선한다",
+    "충돌하면 두 지침이 모두 삭제된다",
+    "두 지침이 합쳐져 항상 같은 답이 나온다",
+    "항상 전역 맞춤 지침이 우선한다"
+   ],
+   "answer": 1,
+   "explanation": "전역 맞춤 지침=계정의 평소 대화·오래 유지할 선호도 / 프로젝트 지침=현재 프로젝트 안에서만. 예: 전체는 한국어 설명이지만 영어회화 프로젝트는 영어 질문. 과목별 프로젝트를 분리하면 맥락 충돌을 줄이기 쉽다."
+  },
+  {
+   "id": "Q050",
+   "topic": "챗봇·워크플로·에이전트",
+   "week": "10주차",
+   "page": 144,
+   "priority": 1,
+   "question": "'워크플로'에 해당하는 설명은?",
+   "choices": [
+    "대화로 질문하고 답변·초안을 받는다",
+    "이미지·음성·영상을 함께 입력받아 이해한다",
+    "미리 정한 순서와 규칙으로 일을 처리한다",
+    "목표에 맞춰 다음 행동과 도구를 스스로 선택한다"
+   ],
+   "answer": 3,
+   "explanation": "챗봇=대화로 질문·답변·초안 / 워크플로=미리 정한 순서와 규칙 / 에이전트=목표에 맞춰 다음 행동과 도구를 선택. 다음 행동을 누가 정하고 실행하는지 살핀다. (Anthropic, Building effective agents)"
+  },
+  {
+   "id": "Q051",
+   "topic": "AI에게 허용한 범위",
+   "week": "10주차",
+   "page": 149,
+   "priority": 2,
+   "question": "10주차 실습에서 AI에게 허용한 일의 범위는?",
+   "choices": [
+    "신청 페이지를 게시하고 결제를 받는 것",
+    "제공된 자료를 읽고 초안을 작성하는 것까지",
+    "원본 파일을 마음대로 저장·수정하는 것",
+    "완성한 안내문을 학생들에게 직접 발송하는 것"
+   ],
+   "answer": 2,
+   "explanation": "허용 범위 3단계: 읽기·초안 작성 / 저장·수정(어느 파일까지 바꿀지) / 발송·게시·결제(대상과 조건 확인·승인). 초안 작성과 실제 발송은 서로 다른 권한. 자료가 없거나 조건이 충돌하면 멈추고 질문한다."
+  },
+  {
+   "id": "Q052",
+   "topic": "원문 대조 실습",
+   "week": "10주차",
+   "page": 150,
+   "priority": 1,
+   "question": "가상 행사 원자료(R01~R07)와 일치하지 않는 안내문 문장은?",
+   "choices": [
+    "'신청 링크와 문의 연락처는 아직 정해지지 않았습니다.'",
+    "'일시는 2026.11.12 15:00~16:30입니다.'",
+    "'대상은 재학생 1·2학년이며 정원은 30명입니다.'",
+    "'참가비는 1만 원입니다.' (R05는 무료)"
+   ],
+   "answer": 4,
+   "explanation": "R02 일시 16:30 종료 / R03 미래관 201호(가상) / R04 1·2학년 정원 30명 / R05 참가비 무료 / R06 AI 계정은 선택 / R07 신청 링크·연락처 미정. 오류를 찾아낸 이유가 검증 능력의 증거."
+  },
+  {
+   "id": "Q053",
+   "topic": "3층 스킬 스택",
+   "week": "11주차",
+   "page": 166,
+   "priority": 1,
+   "question": "Dan Koe 모델을 재구성한 'AI 시대의 3층 스킬 스택'에서 맨 아래 Layer 1은?",
+   "choices": [
+    "분야 지식·깊이 (Domain)",
+    "AI·도구 (Tools)",
+    "인간 이해·소통 (Human Nature)",
+    "검증과 책임"
+   ],
+   "answer": 3,
+   "explanation": "Layer 1 Human Nature(소통·심리·문제 이해) → Layer 2 Domain(자신의 관심·전문분야) → Layer 3 Tools(디자인·코딩·AI 등 변화하는 수단). 하나의 도구에 직업 정체성을 종속시키지 말자는 취지. 4번째 조건으로 Judgment & Verification을 추가."
+  },
+  {
+   "id": "Q054",
+   "topic": "WEF 핵심 역량",
+   "week": "11주차",
+   "page": 170,
+   "priority": 2,
+   "question": "WEF Future of Jobs 2025 기업 설문에서 '핵심 역량'이라고 평가한 비율이 가장 높은 것은?",
+   "choices": [
+    "AI·빅데이터 (45%)",
+    "창의적 사고 (57%)",
+    "리더십·사회적 영향력 (61%)",
+    "분석적 사고 (69%)"
+   ],
+   "answer": 4,
+   "explanation": "순위와 증가율이 아니라 2025년 핵심 역량 평가 비율이다. 기업 설문이지 개인 운명표가 아니다. 빠르게 중요성이 커질 역량: AI, 빅데이터, 보안, 기술 문해력."
+  },
+  {
+   "id": "Q055",
+   "topic": "자동화 vs 증강",
+   "week": "11주차",
+   "page": 172,
+   "priority": 2,
+   "question": "Anthropic Economic Index(Claude.ai 2025년 11월 표본)의 '증강 52%, 자동화 45%'를 올바르게 해석한 것은?",
+   "choices": [
+    "특정 시점·제품·표본의 비율이며 전 세계 노동시장 비율로 해석하면 안 된다",
+    "AI 시장 점유율이 증강 52%, 자동화 45%이다",
+    "자동화가 증강보다 더 많이 쓰인다",
+    "전 세계 직업의 52%는 증강되고 45%는 자동화된다"
+   ],
+   "answer": 1,
+   "explanation": "자동화(요청→AI→완료, 반복·정형 업무를 AI가 주도)와 증강(사람↔AI↔검토, 질문·피드백·수정으로 협력)을 구별. 나머지는 별도 분류."
+  },
+  {
+   "id": "Q056",
+   "topic": "피벗의 의미",
+   "week": "13주차",
+   "page": 199,
+   "priority": 2,
+   "question": "페달링(과외)에서 CLASS101(취미)로의 전환에 대한 경영학적 해석은?",
+   "choices": [
+    "과외 시장이 계속 확장되어 사업을 접은 것이다",
+    "상품을 바꾼 것이 아니라 해결할 문제를 다시 골랐다",
+    "같은 고객 문제에서 가격만 바꾼 것이다",
+    "단순히 상품 종류만 늘린 것이다"
+   ],
+   "answer": 2,
+   "explanation": "2017 페달링(입시·성적 개선, 좋은 과외 선생님 찾기) → 피벗 → 2018 CLASS101(취미·자기실현, 시작부터 완성까지 배우기). 과외를 접은 이유: 학부모 니즈 이해 부족·과외 시장 확장성의 한계·재계약 시 플랫폼 이탈 가능성(검증 가설)."
+  },
+  {
+   "id": "Q057",
+   "topic": "우선주 비율과 경영권",
+   "week": "13주차",
+   "page": 213,
+   "priority": 2,
+   "question": "총 발행주식 중 우선주가 61.92%라는 공시 정보에서 말할 수 있는 것은?",
+   "choices": [
+    "공시만으로 주주별 보유비율을 모두 알 수 있다",
+    "우선주가 많으므로 투자자가 경영권을 확보했다",
+    "주식 종류의 비율만으로는 투자자의 지분율과 경영권을 판정할 수 없다",
+    "우선주 비율이 곧 투자자의 지분율이다"
+   ],
+   "answer": 3,
+   "explanation": "공시로 확인: 총 발행주식 45,304,075주·우선주 61.92%·무의결권 우선주 630,697주. 아직 확인 필요(HOLD): 개별 주주별 보유비율·투자자의 실질 경영권·창업자 엑시트. 우선주 비율 ≠ 투자자 지분율."
+  },
+  {
+   "id": "Q058",
+   "topic": "답변 검증 체크포인트",
+   "week": "14주차",
+   "page": 227,
+   "priority": 2,
+   "question": "AI 답변 검증을 위한 4가지 체크포인트에 해당하지 않는 것은?",
+   "choices": [
+    "편향",
+    "사실성",
+    "최신성",
+    "속도 (응답이 얼마나 빠른가)"
+   ],
+   "answer": 4,
+   "explanation": "4가지는 사실성·근거·편향·최신성. 흐름: 생성 → 검증(사실·근거·편향·최신성) → 판단(수용·수정·보완). 핵심: AI의 답변은 초안이다. 최종 판단은 사람의 몫이다."
+  },
+  {
+   "id": "Q059",
+   "topic": "AI 협업 SOP",
+   "week": "14주차",
+   "page": 235,
+   "priority": 1,
+   "question": "AI 협업 표준 업무절차(SOP) 6단계를 순서대로 바르게 나열한 것은?",
+   "choices": [
+    "업무분해 → 목표정의 → AI 실행·생성 → 프롬프트 설계 → 성과화 → 검토·개선",
+    "목표정의 → 업무분해 → 프롬프트 설계 → AI 실행·생성 → 검토·개선 → 성과화",
+    "프롬프트 설계 → AI 실행·생성 → 목표정의 → 업무분해 → 성과화 → 검토·개선",
+    "목표정의 → 프롬프트 설계 → 업무분해 → 검토·개선 → AI 실행·생성 → 성과화"
+   ],
+   "answer": 2,
+   "explanation": "목표정의(무엇을·왜) → 업무분해(AI와 내가 할 일) → 프롬프트 설계(맥락·자료·형식·기준) → AI 실행·생성 → 검토·개선(정확성·근거·품질·윤리) → 성과화(보고서·발표·서비스). 'AI는 혼자 쓰는 도구가 아니라 절차를 설계하고 책임지는 협업 파트너.'"
+  },
+  {
+   "id": "Q060",
+   "topic": "Mollick의 네 가지 강점",
+   "week": "14주차",
+   "page": 239,
+   "priority": 2,
+   "question": "Ethan Mollick이 제안한 인간의 네 가지 강점에 해당하지 않는 것은?",
+   "choices": [
+    "Speed (빠른 처리 속도)",
+    "Taste (좋고 나쁜 결과를 구별하는 감각)",
+    "Wide Knowledge (다른 분야에 대한 폭넓은 이해)",
+    "Agency (스스로 시도하고 실행하는 주도성)"
+   ],
+   "answer": 1,
+   "explanation": "Deep Knowledge(한 분야의 깊은 전문 이해) · Wide Knowledge · Taste · Agency. 전문성 + 융합적 시야 + 감식안 + 실행력이 결합될 때 AI 시대에도 지속 가능한 경쟁력을 갖춘다."
   }
  ]
 }
