@@ -568,6 +568,39 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
   .rc-act a:hover{background:var(--sunken);color:var(--ink)}
 }
 @media (prefers-reduced-motion:reduce){.toast{transform:none}.pl.enter>*,.flap.flip{animation:none}}
+
+/* 출발 전 체크 */
+.tabs{grid-template-columns:repeat(8,minmax(0,1fr))}
+.tab.chk{color:var(--ok)}
+.ck-top{display:grid;gap:10px;margin:4px 2px 18px}
+.ck-top .ch-h{margin:0}
+.ck-meta{display:flex;align-items:baseline;gap:10px;font-family:var(--font-mono);font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.ck-meta b{font-family:var(--font-serif);font-weight:400;font-size:1.05rem;color:var(--sig)}
+.ck-bar{height:6px;border-radius:6px;background:var(--sunken);overflow:hidden}
+.ck-bar i{display:block;height:100%;width:100%;transform-origin:left center;background:var(--ok);border-radius:6px;transition:transform 320ms var(--ease-out)}
+.ck-sec{background:var(--surface);border-radius:var(--r);padding:14px 14px 8px}
+.ck-sec+.ck-sec{margin-top:10px}
+.ck-sec.now{box-shadow:0 0 0 1.5px rgba(111,168,255,.55)}
+.ck-h{display:flex;align-items:center;gap:8px;margin:0 2px 6px}
+.ck-h h3{margin:0;font-family:var(--font-serif);font-weight:400;font-size:1.08rem}
+.ck-h .now{font-size:.72rem;color:#000;background:var(--sig);border-radius:99px;padding:1px 8px;font-family:var(--font-serif)}
+.ck-h small{margin-left:auto;font-family:var(--font-mono);font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.ck-h small.all{color:var(--ok)}
+.ck-row{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;padding:10px 2px;border-top:1px solid var(--line);cursor:pointer;min-height:44px}
+.ck-row:first-of-type{border-top:0}
+.ck-row input{appearance:none;-webkit-appearance:none;width:24px;height:24px;min-height:0;margin:0;padding:0;border-radius:8px;border:1.5px solid rgba(237,241,245,.28);background:transparent;display:grid;place-items:center;cursor:pointer;transition:background-color 160ms ease,border-color 160ms ease}
+.ck-row input::after{content:"";width:6px;height:11px;border:solid #000;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg) scale(0);transition:transform 180ms var(--ease-out)}
+.ck-row input:checked{background:var(--ok);border-color:var(--ok)}
+.ck-row input:checked::after{transform:translateY(-1px) rotate(45deg) scale(1)}
+.ck-row input:focus-visible{outline:2px solid var(--sig);outline-offset:2px;box-shadow:none}
+.ck-row span{font-size:.98rem;line-height:1.45;padding-top:1px;transition:color 160ms ease}
+.ck-row span small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}
+.ck-row input:checked+span{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(237,241,245,.3)}
+.ck-skip{margin-top:10px;padding:14px 16px;border-radius:var(--r);border:1.5px dashed rgba(237,241,245,.12)}
+.ck-skip h3{margin:0 0 6px;font-family:var(--font-serif);font-weight:400;font-size:1rem;color:var(--muted)}
+.ck-skip p{margin:0;font-size:.9rem;color:var(--muted)}
+.ck-reset{display:block;margin:14px auto 0;border:0;background:transparent;color:var(--faint);font-size:.84rem;min-height:44px;padding:0 14px}
+@media (prefers-reduced-motion:reduce){.ck-row input::after,.ck-bar i{transition:none}}
 </style>
 
 <div class="app">
@@ -674,6 +707,14 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
     </div>
   </div>
 
+  <div class="sheet" id="chkSheet" role="dialog" aria-modal="true" aria-labelledby="chkTitle" aria-hidden="true">
+    <div class="sheet-bar">
+      <button class="back" id="chkClose" type="button">← 돌아가기</button>
+      <h2 id="chkTitle">출발 전 체크</h2>
+    </div>
+    <div class="sheet-body" id="chkBody"></div>
+  </div>
+
   <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true">
     <div class="sheet-bar">
       <button class="back" id="sheetClose" type="button">← 수정하기</button>
@@ -693,7 +734,7 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
   const blankFlight = () => ({ flightNo:"", fromAirport:"", toAirport:"", date:"", depart:"", arrive:"" });
   const blankStay = () => ({ id: uid(), name:"", checkIn:"", checkOut:"", loc:null });
   const blankPlan = () => ({ id: uid(), text:"", date:"", time:"", place:null });
-  const fresh = () => ({ from:"", to:"", backFrom:"", backTo:"", startDate:"", endDate:"", flights:{ out: blankFlight(), ret: blankFlight() }, stays:[blankStay()], plans:[blankPlan()], geo:{}, legs:{} });
+  const fresh = () => ({ from:"", to:"", backFrom:"", backTo:"", startDate:"", endDate:"", flights:{ out: blankFlight(), ret: blankFlight() }, stays:[blankStay()], plans:[blankPlan()], checks:{}, geo:{}, legs:{} });
 
   let S = fresh();
   let store = null;          // {save(state)} — db 또는 브라우저
@@ -1361,6 +1402,7 @@ If you are not confident which property this is, reply {"found":false,"reason":"
   }
   function renderAll() {
     renderBoard();
+    if ($("chkSheet")?.classList.contains("open")) renderChecks();
     stayRows.forEach(r => r.root.remove()); stayRows.clear();
     planRows.forEach(r => r.root.remove()); planRows.clear();
     bindTop(); renderPasses(); renderStays(); renderPlans(); renderPreview(); renderStarter();
@@ -1376,7 +1418,7 @@ If you are not confident which property this is, reply {"found":false,"reason":"
     const base = fresh();
     if (!d || typeof d !== "object") return base;
     const str = (v) => typeof v === "string" ? v : "";
-    const out = { from:str(d.from), to:str(d.to), backFrom:str(d.backFrom), backTo:str(d.backTo), startDate:str(d.startDate), endDate:str(d.endDate), flights:{}, stays:[], plans:[], geo:{}, legs:{} };
+    const out = { from:str(d.from), to:str(d.to), backFrom:str(d.backFrom), backTo:str(d.backTo), startDate:str(d.startDate), endDate:str(d.endDate), flights:{}, stays:[], plans:[], checks:{}, geo:{}, legs:{} };
     if (d.legs && typeof d.legs === "object") for (const [k, v] of Object.entries(d.legs).slice(0, 400)) {
       if (v && typeof v === "object" && LEG_MODES[v.mode] && Number.isFinite(+v.minutes)) out.legs[k] = { mode:v.mode, label: typeof v.label === "string" ? v.label.slice(0, 40) : "", minutes: Math.round(+v.minutes), note: typeof v.note === "string" ? v.note.slice(0, 80) : "" };
     }
@@ -1386,6 +1428,7 @@ If you are not confident which property this is, reply {"found":false,"reason":"
     }
     for (const k of ["out","ret"]) { const f = d.flights?.[k] || {}; out.flights[k] = {}; for (const kk of Object.keys(blankFlight())) out.flights[k][kk] = str(f[kk]); }
     for (const s of Array.isArray(d.stays) ? d.stays : []) out.stays.push({ id: str(s.id) || uid(), name:str(s.name), checkIn:str(s.checkIn), checkOut:str(s.checkOut), loc: s.loc && s.loc.status !== "pending" ? s.loc : null });
+    if (d.checks && typeof d.checks === "object") for (const [k, v] of Object.entries(d.checks).slice(0, 100)) if (v === true && /^[a-z0-9_]{1,24}$/.test(k)) out.checks[k] = true;
     for (const p of Array.isArray(d.plans) ? d.plans : []) out.plans.push({ id: str(p.id) || uid(), text:str(p.text), date:str(p.date), time:str(p.time), place: cleanPlace(p.place) });
     return out;
   };
@@ -1992,6 +2035,83 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
   $("recClose").onclick = closeRec;
   $("recForm").onsubmit = (e) => { e.preventDefault(); $("recDest").blur(); runRec(); };
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("recSheet").classList.contains("open")) closeRec(); });
+
+  // ---------- 출발 전 체크 ----------
+  const CHECK = [
+    { id:"d7", title:"D-7 서류·예약", from:7, items:[
+      ["pass", "여권 6개월 이상 남았나 + 사진 저장"],
+      ["name", "항공권 영문 이름이 여권과 같은지"],
+      ["stay", "숙소 체크인 시간·조식 확인"],
+      ["ins", "여행자보험 가입"],
+      ["book", "입장권·식당·교통 예약"],
+      ["vjw", "Visit Japan Web 등록", "일본 입국심사·세관 QR"] ] },
+    { id:"d5", title:"D-5 돈·통신", from:5, items:[
+      ["card", "트래블 카드 충전 + 현금 조금"],
+      ["sim", "eSIM 또는 로밍"],
+      ["omap", "구글 오프라인 지도 받기", "프로필 → 오프라인 지도 → 지도 선택"],
+      ["apps", "번역·교통 앱, 영상 다운로드"] ] },
+    { id:"d3", title:"D-3 동선", from:3, items:[
+      ["toair", "집 → 공항", "몇 터미널인지 확인"],
+      ["route", "공항 → 숙소, 귀국길"],
+      ["pins", "갈 곳 지도에 저장 + 휴무일 확인"],
+      ["oci", "출발 24시간 전 온라인 체크인"] ] },
+    { id:"bag", title:"짐", from:1, items:[
+      ["id", "여권 · 폰 · 지갑"],
+      ["batt", "보조배터리", "위탁 수하물 금지, 기내에 들고 타기"],
+      ["plug", "충전기 + 돼지코", "일본은 11자 납작 콘센트"],
+      ["med", "상비약", "코감기약은 성분 확인"],
+      ["wear", "옷 · 편한 신발 · 우산"],
+      ["eco", "장바구니 · 손수건"],
+      ["cos", "화장품 100ml 이하로 소분"] ] },
+  ];
+  const CK_IDS = CHECK.flatMap(sec => sec.items.map(([k]) => `${sec.id}_${k}`));
+  const daysLeft = () => { const d = parseD(S.startDate); if (!d) return null; const t = new Date(); t.setHours(0,0,0,0); return Math.round((d - t) / 864e5); };
+  function renderChecks() {
+    const body = $("chkBody"), st = body.scrollTop; body.textContent = "";
+    const done = CK_IDS.filter(k => S.checks?.[k]).length, left = daysLeft();
+    const nowSec = left == null || left < 0 ? null : left >= 6 ? "d7" : left >= 4 ? "d5" : left >= 2 ? "d3" : "bag";
+    const bar = el("i"); bar.style.transform = `scaleX(${CK_IDS.length ? done / CK_IDS.length : 0})`;
+    const meta = el("div", { class:"ck-meta" });
+    if (left != null && left >= 0) meta.append(el("b", { text: left === 0 ? "오늘 출발" : `출발 D-${left}` }));
+    meta.append(el("span", { text:`${done} / ${CK_IDS.length} 완료` }));
+    body.append(el("div", { class:"ck-top" }, el("header", { class:"ch-h" }, el("h2", { text:"떠나기 전에" })), meta, el("div", { class:"ck-bar", role:"progressbar", "aria-valuemin":"0", "aria-valuemax": String(CK_IDS.length), "aria-valuenow": String(done), "aria-label":"체크 진행" }, bar)));
+    for (const sec of CHECK) {
+      const ids = sec.items.map(([k]) => `${sec.id}_${k}`), n = ids.filter(k => S.checks?.[k]).length;
+      const box = el("section", { class:"ck-sec" + (nowSec === sec.id ? " now" : ""), "aria-label": sec.title },
+        el("div", { class:"ck-h" }, el("h3", { text: sec.title }), nowSec === sec.id ? el("span", { class:"now", text:"지금" }) : null, el("small", { class: n === ids.length ? "all" : "", text: n === ids.length ? "완료" : `${n}/${ids.length}` })));
+      for (const [k, t, sub] of sec.items) {
+        const id = `${sec.id}_${k}`;
+        const cb = el("input", { type:"checkbox", id:"ck_" + id });
+        cb.checked = !!S.checks?.[id];
+        cb.onchange = () => { S.checks = S.checks || {}; if (cb.checked) S.checks[id] = true; else delete S.checks[id]; changed(); renderChecks(); };
+        box.append(el("label", { class:"ck-row", for:"ck_" + id }, cb, el("span", { text: t }, sub ? el("small", { text: sub }) : null)));
+      }
+      body.append(box);
+    }
+    body.append(el("div", { class:"ck-skip" }, el("h3", { text:"빼도 돼요" }), el("p", { text:"재난용품 · 전기포트 · 김치·컵라면 · 다이소 확인" })));
+    if (done) {
+      const r = el("button", { class:"ck-reset", type:"button", text:"체크 모두 지우기" });
+      r.onclick = () => { const prev = { ...S.checks }; S.checks = {}; changed(); renderChecks(); undoable("체크를 모두 지움", () => { S.checks = prev; changed(); renderChecks(); }); };
+      body.append(r);
+    }
+    body.scrollTop = st;
+  }
+  let chkFocus = null;
+  function openChecks() {
+    const sh = $("chkSheet"); chkFocus = document.activeElement;
+    renderChecks(); $("chkBody").scrollTop = 0;
+    sh.classList.add("open"); sh.setAttribute("aria-hidden", "false");
+    setTimeout(() => $("chkClose").focus(), 60);
+  }
+  function closeChecks() { const sh = $("chkSheet"); sh.classList.remove("open"); sh.setAttribute("aria-hidden", "true"); chkFocus?.focus?.(); }
+  {
+    const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("viewBox","0 0 24 24"); s.setAttribute("fill","none"); s.setAttribute("stroke","currentColor"); s.setAttribute("stroke-width","1.9"); s.setAttribute("stroke-linecap","round"); s.setAttribute("stroke-linejoin","round"); s.setAttribute("aria-hidden","true");
+    for (const d of ["M4 5h16v14H4z","M8 12l3 3 5-6"]) { const p = document.createElementNS("http://www.w3.org/2000/svg","path"); p.setAttribute("d", d); s.append(p); }
+    $("tabs").insertBefore(el("button", { class:"tab chk", type:"button", id:"chkOpen", "aria-label":"출발 전 체크", "aria-haspopup":"dialog", onclick: openChecks }, s, el("span", { text:"체크" })), $("recOpen"));
+  }
+  $("chkClose").onclick = closeChecks;
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("chkSheet").classList.contains("open")) closeChecks(); });
 
   // ---------- boot ----------
   const bootAt = Date.now();
