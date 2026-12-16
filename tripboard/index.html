@@ -601,6 +601,36 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
 .ck-skip p{margin:0;font-size:.9rem;color:var(--muted)}
 .ck-reset{display:block;margin:14px auto 0;border:0;background:transparent;color:var(--faint);font-size:.84rem;min-height:44px;padding:0 14px}
 @media (prefers-reduced-motion:reduce){.ck-row input::after,.ck-bar i{transition:none}}
+
+/* 짐 싸기 · 규정 확인 */
+.bg{background:var(--surface);border-radius:var(--r);padding:14px;margin-top:10px}
+.bg-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--sunken);border-radius:999px;padding:4px;margin:10px 0 12px}
+.bg-seg button{border:0;background:transparent;color:var(--muted);border-radius:999px;min-height:40px;font-family:var(--font-serif);font-size:1rem;transition:background-color 160ms ease,color 160ms ease}
+.bg-seg button[aria-selected="true"]{background:var(--ink);color:#000}
+.bg-seg button small{font-family:var(--font-mono);font-size:.72rem;margin-left:4px;opacity:.7}
+.bg-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.bg-add .btn{padding:0 18px;border-radius:12px}
+.bg-note{font-size:.78rem;color:var(--muted);margin:8px 2px 0}
+.bg-sum{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 2px}
+.bg-sum span{font-size:.76rem;border-radius:99px;padding:3px 10px;background:var(--sunken);color:var(--muted)}
+.bg-list{display:grid;gap:8px;margin-top:10px}
+.bg-it{display:grid;grid-template-columns:26px minmax(0,1fr) 40px;gap:10px;align-items:start;background:var(--sunken);border-radius:14px;padding:12px 6px 12px 12px;border-left:3px solid transparent}
+.bg-it.ok{border-left-color:var(--ok)} .bg-it.cond{border-left-color:var(--warn)} .bg-it.no{border-left-color:var(--danger)}
+.bg-it input{appearance:none;-webkit-appearance:none;width:24px;height:24px;min-height:0;margin:0;padding:0;border-radius:8px;border:1.5px solid rgba(237,241,245,.28);background:transparent;display:grid;place-items:center;cursor:pointer}
+.bg-it input::after{content:"";width:6px;height:11px;border:solid #000;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg) scale(0);transition:transform 180ms var(--ease-out)}
+.bg-it input:checked{background:var(--ok);border-color:var(--ok)}
+.bg-it input:checked::after{transform:translateY(-1px) rotate(45deg) scale(1)}
+.bg-it .nm{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bg-it .nm b{font-family:var(--font-serif);font-weight:400;font-size:1.02rem;overflow-wrap:anywhere}
+.bg-it input:checked~div .nm b{color:var(--muted);text-decoration:line-through}
+.vd{font-size:.72rem;border-radius:99px;padding:2px 9px;font-family:var(--font-serif);white-space:nowrap}
+.vd.ok{background:rgba(91,214,154,.14);color:var(--ok)} .vd.cond{background:rgba(240,179,122,.14);color:var(--warn)} .vd.no{background:rgba(255,139,130,.14);color:var(--danger)} .vd.unk{background:rgba(237,241,245,.08);color:var(--muted)}
+.bg-it p{margin:6px 0 0;font-size:.84rem;line-height:1.5;color:rgba(237,241,245,.82)}
+.bg-it p em{font-style:normal;color:var(--muted);margin-right:4px}
+.bg-it p a{color:var(--sig)}
+.bg-mv{margin-top:8px;border:0;border-radius:99px;background:var(--ink);color:#000;font-family:var(--font-serif);font-size:.84rem;min-height:34px;padding:0 14px}
+.bg-it .icon-btn{width:40px;height:40px}
+.bg-empty{font-size:.88rem;color:var(--muted);padding:6px 2px}
 </style>
 
 <div class="app">
@@ -734,7 +764,7 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
   const blankFlight = () => ({ flightNo:"", fromAirport:"", toAirport:"", date:"", depart:"", arrive:"" });
   const blankStay = () => ({ id: uid(), name:"", checkIn:"", checkOut:"", loc:null });
   const blankPlan = () => ({ id: uid(), text:"", date:"", time:"", place:null });
-  const fresh = () => ({ from:"", to:"", backFrom:"", backTo:"", startDate:"", endDate:"", flights:{ out: blankFlight(), ret: blankFlight() }, stays:[blankStay()], plans:[blankPlan()], checks:{}, geo:{}, legs:{} });
+  const fresh = () => ({ from:"", to:"", backFrom:"", backTo:"", startDate:"", endDate:"", flights:{ out: blankFlight(), ret: blankFlight() }, stays:[blankStay()], plans:[blankPlan()], checks:{}, bags:{ cabin:[], hold:[] }, geo:{}, legs:{} });
 
   let S = fresh();
   let store = null;          // {save(state)} — db 또는 브라우저
@@ -1418,7 +1448,7 @@ If you are not confident which property this is, reply {"found":false,"reason":"
     const base = fresh();
     if (!d || typeof d !== "object") return base;
     const str = (v) => typeof v === "string" ? v : "";
-    const out = { from:str(d.from), to:str(d.to), backFrom:str(d.backFrom), backTo:str(d.backTo), startDate:str(d.startDate), endDate:str(d.endDate), flights:{}, stays:[], plans:[], checks:{}, geo:{}, legs:{} };
+    const out = { from:str(d.from), to:str(d.to), backFrom:str(d.backFrom), backTo:str(d.backTo), startDate:str(d.startDate), endDate:str(d.endDate), flights:{}, stays:[], plans:[], checks:{}, bags:{ cabin:[], hold:[] }, geo:{}, legs:{} };
     if (d.legs && typeof d.legs === "object") for (const [k, v] of Object.entries(d.legs).slice(0, 400)) {
       if (v && typeof v === "object" && LEG_MODES[v.mode] && Number.isFinite(+v.minutes)) out.legs[k] = { mode:v.mode, label: typeof v.label === "string" ? v.label.slice(0, 40) : "", minutes: Math.round(+v.minutes), note: typeof v.note === "string" ? v.note.slice(0, 80) : "" };
     }
@@ -1429,6 +1459,7 @@ If you are not confident which property this is, reply {"found":false,"reason":"
     for (const k of ["out","ret"]) { const f = d.flights?.[k] || {}; out.flights[k] = {}; for (const kk of Object.keys(blankFlight())) out.flights[k][kk] = str(f[kk]); }
     for (const s of Array.isArray(d.stays) ? d.stays : []) out.stays.push({ id: str(s.id) || uid(), name:str(s.name), checkIn:str(s.checkIn), checkOut:str(s.checkOut), loc: s.loc && s.loc.status !== "pending" ? s.loc : null });
     if (d.checks && typeof d.checks === "object") for (const [k, v] of Object.entries(d.checks).slice(0, 100)) if (v === true && /^[a-z0-9_]{1,24}$/.test(k)) out.checks[k] = true;
+    for (const b of ["cabin","hold"]) for (const it of Array.isArray(d.bags?.[b]) ? d.bags[b].slice(0, 80) : []) if (it && str(it.text).trim()) out.bags[b].push({ id: str(it.id) || uid(), text: str(it.text).slice(0, 40), packed: it.packed === true });
     for (const p of Array.isArray(d.plans) ? d.plans : []) out.plans.push({ id: str(p.id) || uid(), text:str(p.text), date:str(p.date), time:str(p.time), place: cleanPlace(p.place) });
     return out;
   };
@@ -2088,6 +2119,7 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
       }
       body.append(box);
     }
+    renderBags(body);
     body.append(el("div", { class:"ck-skip" }, el("h3", { text:"빼도 돼요" }), el("p", { text:"재난용품 · 전기포트 · 김치·컵라면 · 다이소 확인" })));
     if (done) {
       const r = el("button", { class:"ck-reset", type:"button", text:"체크 모두 지우기" });
@@ -2095,6 +2127,97 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
       body.append(r);
     }
     body.scrollTop = st;
+  }
+
+  // ---------- 짐 싸기 · 규정 확인 ----------
+  // 2026년 12월 기준: 국토부·ICAO(보조배터리 1인 2개·160Wh·기내 사용 금지, 2026.4.20~), 항공보안365, 항공사 안내, 일본 세관·검역·후생노동성.
+  const BAG_NAME = { cabin:"기내", hold:"위탁" };
+  const R = (v, t) => ({ v, t });
+  const BAG_RULES = [
+    { keys:["무선고데기","충전식고데기","무선매직기","무선헤어"], cabin:R("cond","배터리를 분리할 수 있으면 분리해서 기내로. 일체형은 항공사에 따라 기내만 되거나 아예 안 돼요."), hold:R("no","배터리 내장 열기구는 위탁 불가.") },
+    { keys:["살충","모기스프레이","모기약스프레이","벌레스프레이","해충","페브리즈","탈취스프레이","탈취제스프레이","진드기","방수스프레이","스프레이페인트","락카"], cabin:R("no","화장품이 아닌 스프레이는 기내 반입 불가."), hold:R("cond","'인화성·가연성' 표시가 있으면 위탁도 불가. 없으면 항공사에 확인.") },
+    { keys:["스프레이","미스트","쿨스프레이","선스프레이","데오드란트","무스","헤어픽서"], cabin:R("cond","100ml 이하 용기만, 액체류 지퍼백(1L)에 함께."), hold:R("cond","화장품 스프레이는 개당 500ml 이하, 1인 합계 2L 이하. 분사구 뚜껑 필수.") },
+    { keys:["부탄","캠핑가스","휴대용가스","라이터가스","가스","고체연료","캠핑연료","토치"], cabin:R("no","인화성 가스·연료는 기내 불가."), hold:R("no","위탁도 불가.") },
+    { keys:["라이터","성냥"], cabin:R("cond","1인 1개, 몸에 지니고 타기."), hold:R("no","위탁 불가 — 기내로.") },
+    { keys:["보조배터리","보조배터","파워뱅크","배터리팩","맥세이프"], cabin:R("cond","1인 2개, 개당 160Wh 이하(100Wh 넘으면 항공사 승인). 기내에서 사용·충전 금지."), hold:R("no","위탁 금지 — 반드시 기내로.") },
+    { keys:["건전지","aa","aaa"], cabin:R("ok","일반 건전지는 괜찮아요."), hold:R("ok","괜찮아요.") },
+    { keys:["배터리","카메라배터리","리튬"], cabin:R("cond","여분 리튬 배터리는 단자를 절연(테이프·케이스)해서 기내로. 100Wh 이하."), hold:R("no","여분 배터리는 위탁 불가.") },
+    { keys:["전자담배","아이코스","릴하이브리드","액상","쥴"], cabin:R("cond","몸에 지니고 타기. 기내 사용·충전 금지. 액상은 액체류 규정."), hold:R("no","위탁 불가 — 기내로.") },
+    { keys:["눈썹칼","면도","손톱깎이","족집게","손톱정리"], cabin:R("ok","괜찮아요. 덮개 없는 면도날(낱개 날)만 위탁으로."), hold:R("ok","괜찮아요.") },
+    { keys:["가위"], cabin:R("cond","날 길이 6cm 넘으면 기내 불가."), hold:R("ok","날을 감싸서 넣기.") },
+    { keys:["칼","커터","과도","맥가이버","멀티툴","레더맨","나이프"], cabin:R("no","칼·커터칼·멀티툴은 기내 불가(버터칼 같은 둥근 날 제외)."), hold:R("ok","날을 감싸서 넣기.") },
+    { keys:["고데기","매직기","드라이기","드라이어","헤어롤"], cabin:R("ok","유선 제품은 괜찮아요."), hold:R("ok","괜찮아요. 무선(배터리) 제품이면 '무선 고데기'로 적어 주세요.") },
+    { keys:["손풍기","휴대용선풍기","목풍기","충전식손난로","전기손난로","미니선풍기"], cabin:R("ok","괜찮아요(배터리 내장 기기는 꺼서)."), hold:R("cond","배터리 내장 — 기내 권장. 항공사에 따라 위탁 불가.") },
+    { keys:["노트북","아이패드","태블릿","카메라","휴대폰","핸드폰","폰","닌텐도","스위치","에어팟","버즈","이어폰","헤드폰","스마트워치","충전기","케이블","어댑터","돼지코","멀티탭"], cabin:R("ok","괜찮아요. 보안검색 때 노트북·태블릿은 꺼내야 할 수 있어요."), hold:R("cond","되지만 파손·분실 위험 — 배터리 달린 기기는 기내 권장. 완전히 꺼서.") },
+    { keys:["술","소주","와인","위스키","맥주","사케","보드카","양주","막걸리","데킬라"], cabin:R("cond","100ml 이하만. 면세점 구매품은 봉인 봉투째 그대로."), hold:R("cond","24~70도는 1인 5L까지, 70도 넘으면 불가. 24도 이하는 제한 없음.") },
+    { keys:["육포","소시지","햄","고기","스팸","만두","순대","장조림","베이컨","족발","치킨"], cabin:R("ok","항공 규정상은 괜찮아요."), hold:R("ok","항공 규정상은 괜찮아요."), jp:R("no","일본 반입 금지(육가공품 전부, 진공 포장도). 최대 300만 엔 벌금 또는 3년 이하 징역.") },
+    { keys:["라면","컵라면","봉지라면"], cabin:R("ok","괜찮아요."), hold:R("ok","괜찮아요."), jp:R("cond","스프에 고기 성분이 있으면 일본 반입 금지 대상. 성분 확인.") },
+    { keys:["김치","고추장","된장","쌈장","소스","잼","꿀","젓갈","국물","푸딩","요거트","참기름","간장"], cabin:R("cond","액체·젤 취급 — 100ml 넘으면 기내 불가."), hold:R("ok","새지 않게 밀봉해서."), jpOnly:["김치"], jp:R("cond","개인용 소량(약 1kg)은 대체로 가능하지만 검역에서 거부될 수 있어요.") },
+    { keys:["과일","사과","귤","망고","채소","야채","씨앗","흙","생화"], cabin:R("ok","항공 규정상은 괜찮아요."), hold:R("ok","항공 규정상은 괜찮아요."), jp:R("no","생과일·채소·씨앗·흙은 일본 반입 금지.") },
+    { keys:["화장품","스킨","토너","로션","에센스","세럼","크림","선크림","클렌징","샴푸","린스","트리트먼트","바디워시","향수","렌즈액","식염수","인공눈물","치약","가글","생수","물병","음료","젤","왁스","오일","폼클렌징","바세린","립"], cabin:R("cond","용기 100ml 이하, 1L 투명 지퍼백 1개. 100ml 넘는 용기는 내용물이 적어도 불가."), hold:R("ok","괜찮아요. 새지 않게 밀봉.") },
+    { keys:["감기약","코감기","진통제","해열제","소화제","지사제","상비약","처방약","영양제","비타민","유산균","파스","연고","약"], cabin:R("ok","괜찮아요. 물약은 필요한 만큼(보안검색 때 신고)."), hold:R("ok","괜찮아요. 매일 먹는 약은 기내로."), jp:R("cond","슈도에페드린이 10% 넘게 든 약·코데인 든 약은 일본 반입 금지. 개인용 소량을 원래 포장째.") },
+    { keys:["현금","엔화","달러"], cabin:R("ok","괜찮아요."), hold:R("cond","되지만 분실 위험 — 기내 권장."), jp:R("cond","100만 엔 상당을 넘으면 일본 세관 신고.") },
+    { keys:["셀카봉","삼각대"], cabin:R("cond","대부분 되지만 길거나 금속 다리가 굵으면 공항에 따라 위탁 요구."), hold:R("ok","괜찮아요.") },
+    { keys:["우산","양산"], cabin:R("ok","괜찮아요."), hold:R("ok","괜찮아요.") },
+    { keys:["핫팩","손난로"], cabin:R("ok","일회용 핫팩은 괜찮아요."), hold:R("ok","괜찮아요.") },
+    { keys:["여권","지갑","옷","신발","양말","속옷","잠옷","수건","손수건","모자","안경","선글라스","가방","파우치","인형","마스크","휴지","물티슈","화장지","펜","볼펜","수첩","책","목베개","슬리퍼","장바구니","담요","베개","우비","카드","과자","사탕","초콜릿","젤리","김","햇반"], cabin:R("ok","괜찮아요."), hold:R("ok","괜찮아요.") },
+  ];
+  const JP_WORDS = ["일본","japan","오사카","도쿄","교토","후쿠오카","나고야","삿포로","오키나와","나하","고베","요코하마","나라","히로시마","센다이","가나자와","하코다테","오타루","벳푸","유후인","구마모토","가고시마","시즈오카","마쓰야마","다카마쓰"];
+  const isJapanTrip = () => { const t = [S.to, S.backFrom, S.flights?.out?.toAirport].join(" ").toLowerCase(); return JP_WORDS.some(w => t.includes(w)) || /\b(nrt|hnd|kix|itm|ngo|fuk|cts|oka|ukb|sdj|hij|kmj|koj)\b/.test(t); };
+  const bagRule = (text) => { const k = String(text).toLowerCase().replace(/\s+/g, ""); return BAG_RULES.find(r => r.keys.some(w => k.includes(w))) || null; };
+  const LV = { ok:0, cond:1, no:2 };
+  function bagVerdict(text, bag) {
+    const r = bagRule(text);
+    if (!r) return { lv:"unk", lines:[] };
+    let f = r[bag];
+    const m = /(\d+(?:\.\d+)?)\s*(ml|l|리터)(?![a-z])/i.exec(text), ml = m ? (/^ml$/i.test(m[2]) ? +m[1] : +m[1] * 1000) : null;
+    if (bag === "cabin" && ml != null && /100ml/.test(r.cabin.t)) f = ml > 100 ? R("no", `${m[0]}는 100ml 넘는 용기라 기내 불가.`) : R("ok", "100ml 이하 — 1L 투명 지퍼백에 넣으면 돼요.");
+    const lines = [["항공", f.t]];
+    let lv = f.v;
+    if (r.jp && isJapanTrip() && (!r.jpOnly || r.jpOnly.some(w => text.replace(/\s+/g, "").includes(w)))) { lines.push(["일본 입국", r.jp.t]); if (LV[r.jp.v] > LV[lv]) lv = r.jp.v; }
+    const other = bag === "cabin" ? "hold" : "cabin";
+    return { lv, lines, flightNo: f.v === "no", move: f.v === "no" && r[other].v !== "no" ? other : null };
+  }
+  let bagTab = "cabin";
+  function renderBags(host) {
+    S.bags = S.bags || { cabin:[], hold:[] };
+    const wrap = el("section", { class:"bg", "aria-label":"짐 싸기" });
+    wrap.append(el("div", { class:"ck-h" }, el("h3", { text:"짐 싸기 · 규정 확인" }), el("small", { text: isJapanTrip() ? "일본 입국 규정 포함" : "" })));
+    const seg = el("div", { class:"bg-seg", role:"tablist" });
+    for (const b of ["cabin","hold"]) {
+      const bt = el("button", { type:"button", role:"tab", "aria-selected": bagTab === b ? "true" : "false" }, document.createTextNode(b === "cabin" ? "기내 (들고 타는 짐)" : "위탁 (부치는 짐)"), el("small", { text: String(S.bags[b].length) }));
+      bt.onclick = () => { bagTab = b; renderChecks(); };
+      seg.append(bt);
+    }
+    wrap.append(seg);
+    const inp = el("input", { placeholder: bagTab === "cabin" ? "예: 보조배터리, 선크림, 노트북" : "예: 샴푸, 고데기, 가위, 육포", "aria-label": BAG_NAME[bagTab] + " 짐에 넣을 물건", autocomplete:"off", enterkeyhint:"done", maxlength:"40" });
+    const add = () => { const t = inp.value.trim(); if (!t) return; S.bags[bagTab].unshift({ id: uid(), text: t, packed:false }); changed(); renderChecks(); setTimeout(() => document.querySelector(".bg-add input")?.focus(), 0); };
+    inp.onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); add(); } };
+    wrap.append(el("div", { class:"bg-add" }, inp, el("button", { class:"btn", type:"button", text:"확인", onclick: add })));
+    const items = S.bags[bagTab], vs = items.map(it => bagVerdict(it.text, bagTab));
+    const cnt = (lv) => vs.filter(v => v.lv === lv).length;
+    if (items.length) wrap.append(el("div", { class:"bg-sum" }, ...[["ok","가능"],["cond","조건부"],["no","불가"],["unk","확인 필요"]].filter(([lv]) => cnt(lv)).map(([lv, t]) => el("span", { class:"vd " + lv, text:`${t} ${cnt(lv)}` }))));
+    const list = el("div", { class:"bg-list" });
+    if (!items.length) list.append(el("p", { class:"bg-empty", text:"물건 이름을 적으면 이 짐에 넣어도 되는지 바로 알려 줘요." }));
+    items.forEach((it, i) => {
+      const v = vs[i], lab = { ok:"가능", cond:"조건부", no:"불가", unk:"확인 필요" }[v.lv];
+      const cb = el("input", { type:"checkbox", "aria-label": it.text + " 챙김" }); cb.checked = !!it.packed;
+      cb.onchange = () => { it.packed = cb.checked; changed(); };
+      const info = el("div", {}, el("div", { class:"nm" }, el("b", { text: it.text }), el("span", { class:"vd " + v.lv, text: lab })));
+      for (const [h, t] of v.lines) info.append(el("p", {}, el("em", { text: h }), document.createTextNode(t)));
+      if (v.lv === "unk") info.append(el("p", {}, document.createTextNode("규정 목록에 없는 물건이에요. 일반 생활용품이면 대부분 괜찮아요. 애매하면 "), link("https://www.avsec365.or.kr/", "항공보안365"), document.createTextNode("에서 검색해 보세요.")));
+      if (v.move) {
+        const mv = el("button", { class:"bg-mv", type:"button", text: `${BAG_NAME[v.move]}로 옮기기` });
+        mv.onclick = () => { S.bags[bagTab] = S.bags[bagTab].filter(x => x !== it); S.bags[v.move].unshift(it); changed(); renderChecks(); };
+        info.append(mv);
+      }
+      const del = el("button", { class:"icon-btn", type:"button", "aria-label": it.text + " 지우기" }, svgIcon("x"));
+      del.onclick = () => { const b = bagTab, at = S.bags[b].indexOf(it); S.bags[b] = S.bags[b].filter(x => x !== it); changed(); renderChecks(); undoable(`${it.text} 지움`, () => { S.bags[b].splice(Math.min(at, S.bags[b].length), 0, it); changed(); renderChecks(); }); };
+      list.append(el("div", { class:"bg-it " + v.lv }, cb, info, del));
+    });
+    wrap.append(list);
+    wrap.append(el("p", { class:"bg-note", text:"2026년 12월 기준 국토부·항공보안365·일본 세관 안내를 바탕으로 해요. 항공사마다 다를 수 있으니 애매하면 항공사에 확인하세요." }));
+    host.append(wrap);
   }
   let chkFocus = null;
   function openChecks() {
