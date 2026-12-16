@@ -740,7 +740,7 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
   <div class="sheet" id="chkSheet" role="dialog" aria-modal="true" aria-labelledby="chkTitle" aria-hidden="true">
     <div class="sheet-bar">
       <button class="back" id="chkClose" type="button">← 돌아가기</button>
-      <h2 id="chkTitle">출발 전 체크</h2>
+      <h2 id="chkTitle">짐 싸기</h2>
     </div>
     <div class="sheet-body" id="chkBody"></div>
   </div>
@@ -2099,33 +2099,10 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
   const daysLeft = () => { const d = parseD(S.startDate); if (!d) return null; const t = new Date(); t.setHours(0,0,0,0); return Math.round((d - t) / 864e5); };
   function renderChecks() {
     const body = $("chkBody"), st = body.scrollTop; body.textContent = "";
-    const done = CK_IDS.filter(k => S.checks?.[k]).length, left = daysLeft();
-    const nowSec = left == null || left < 0 ? null : left >= 6 ? "d7" : left >= 4 ? "d5" : left >= 2 ? "d3" : "bag";
-    const bar = el("i"); bar.style.transform = `scaleX(${CK_IDS.length ? done / CK_IDS.length : 0})`;
-    const meta = el("div", { class:"ck-meta" });
-    if (left != null && left >= 0) meta.append(el("b", { text: left === 0 ? "오늘 출발" : `출발 D-${left}` }));
-    meta.append(el("span", { text:`${done} / ${CK_IDS.length} 완료` }));
-    body.append(el("div", { class:"ck-top" }, el("header", { class:"ch-h" }, el("h2", { text:"떠나기 전에" })), meta, el("div", { class:"ck-bar", role:"progressbar", "aria-valuemin":"0", "aria-valuemax": String(CK_IDS.length), "aria-valuenow": String(done), "aria-label":"체크 진행" }, bar)));
-    for (const sec of CHECK) {
-      const ids = sec.items.map(([k]) => `${sec.id}_${k}`), n = ids.filter(k => S.checks?.[k]).length;
-      const box = el("section", { class:"ck-sec" + (nowSec === sec.id ? " now" : ""), "aria-label": sec.title },
-        el("div", { class:"ck-h" }, el("h3", { text: sec.title }), nowSec === sec.id ? el("span", { class:"now", text:"지금" }) : null, el("small", { class: n === ids.length ? "all" : "", text: n === ids.length ? "완료" : `${n}/${ids.length}` })));
-      for (const [k, t, sub] of sec.items) {
-        const id = `${sec.id}_${k}`;
-        const cb = el("input", { type:"checkbox", id:"ck_" + id });
-        cb.checked = !!S.checks?.[id];
-        cb.onchange = () => { S.checks = S.checks || {}; if (cb.checked) S.checks[id] = true; else delete S.checks[id]; changed(); renderChecks(); };
-        box.append(el("label", { class:"ck-row", for:"ck_" + id }, cb, el("span", { text: t }, sub ? el("small", { text: sub }) : null)));
-      }
-      body.append(box);
-    }
+    const left = daysLeft();
+    if (left != null && left >= 0) body.append(el("div", { class:"ck-meta", style:"margin:2px 4px 0" }, el("b", { text: left === 0 ? "오늘 출발" : `출발 D-${left}` })));
     renderBags(body);
     body.append(el("div", { class:"ck-skip" }, el("h3", { text:"빼도 돼요" }), el("p", { text:"재난용품 · 전기포트 · 김치·컵라면 · 다이소 확인" })));
-    if (done) {
-      const r = el("button", { class:"ck-reset", type:"button", text:"체크 모두 지우기" });
-      r.onclick = () => { const prev = { ...S.checks }; S.checks = {}; changed(); renderChecks(); undoable("체크를 모두 지움", () => { S.checks = prev; changed(); renderChecks(); }); };
-      body.append(r);
-    }
     body.scrollTop = st;
   }
 
@@ -2231,7 +2208,7 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
     const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     s.setAttribute("viewBox","0 0 24 24"); s.setAttribute("fill","none"); s.setAttribute("stroke","currentColor"); s.setAttribute("stroke-width","1.9"); s.setAttribute("stroke-linecap","round"); s.setAttribute("stroke-linejoin","round"); s.setAttribute("aria-hidden","true");
     for (const d of ["M4 5h16v14H4z","M8 12l3 3 5-6"]) { const p = document.createElementNS("http://www.w3.org/2000/svg","path"); p.setAttribute("d", d); s.append(p); }
-    $("tabs").insertBefore(el("button", { class:"tab chk", type:"button", id:"chkOpen", "aria-label":"출발 전 체크", "aria-haspopup":"dialog", onclick: openChecks }, s, el("span", { text:"체크" })), $("recOpen"));
+    $("tabs").insertBefore(el("button", { class:"tab chk", type:"button", id:"chkOpen", "aria-label":"짐 싸기", "aria-haspopup":"dialog", onclick: openChecks }, s, el("span", { text:"체크" })), $("recOpen"));
   }
   $("chkClose").onclick = closeChecks;
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("chkSheet").classList.contains("open")) closeChecks(); });
