@@ -11,7 +11,7 @@ API="https://api.netlify.com/api/v1"; AUTH="Authorization: Bearer proxy-injected
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 { cat "$DIR/web/head.html"; tail -n +8 "$SRC"; } > "$TMP/index.html"
 declare -A FILES=( ["/index.html"]="$TMP/index.html" )
-for f in manifest.webmanifest sw.js icon-192.png icon-512.png apple-touch-icon.png favicon.png _headers privacy.html; do FILES["/$f"]="$DIR/web/$f"; done
+for f in manifest.webmanifest sw.js icon-192.png icon-512.png apple-touch-icon.png favicon.png _headers privacy.html terms.html; do FILES["/$f"]="$DIR/web/$f"; done
 FJ=""; for k in "${!FILES[@]}"; do FJ+="\"$k\":\"$(sha1sum "${FILES[$k]}" | cut -d' ' -f1)\","; done
 NJ=""; for f in "${FNS[@]}"; do NJ+="\"$f\":\"$(sha256sum "$DIR/netlify/$f.zip" | cut -d' ' -f1)\","; done
 RES=$(curl -sS -X POST "$API/sites/$SITE/deploys" -H "$AUTH" -H "Content-Type: application/json" -d "{\"files\":{${FJ%,}},\"functions\":{${NJ%,}}}")
