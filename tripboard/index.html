@@ -770,12 +770,22 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
 .set-note{margin:0;font-size:.86rem;color:var(--muted);line-height:1.5}
 .set-link{border:0;background:transparent;color:var(--muted);text-decoration:underline;font-size:.84rem;justify-self:start;padding:6px 0;min-height:36px}
 .set-del{display:block;margin:18px auto 0;border:0;background:transparent;color:var(--danger);font-size:.9rem;min-height:44px;padding:0 16px}
+
+/* 안내판 국기 */
+.bflag{flex:none;width:36px;height:24px;border-radius:5px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 2px 6px rgba(0,0,0,.5);display:block}
+.bflag svg{width:100%;height:100%;display:block}
+.route-row{gap:8px}
+
+.route-row .flap{width:var(--fw,30px);height:calc(var(--fw,30px) * 1.34);font-size:calc(var(--fw,30px) * .72)}
+.route-row .flap.code{font-size:calc(var(--fw,30px) * .66)}
+.route-row .bflag{width:min(36px,calc(var(--fw,30px) * 1.1));height:auto;aspect-ratio:3/2}
+.route-row{min-width:0}
 </style>
 
 <div class="app">
   <header class="board" id="board">
     <div class="board-top"><button class="home-btn" id="homeBtn" type="button" aria-label="내 여행 목록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h1 id="tripTitle">트립보드</h1><span class="share-badge" id="shareBadge" hidden>같이</span><div class="status" id="status" role="status"><span class="dot"></span><span id="statusText">불러오는 중…</span></div><button class="set-btn" id="setBtn" type="button" aria-label="여행 설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
-    <div class="route-row" id="bRoute" role="img" aria-label="여정"><div class="flaps" id="bFrom"></div><svg class="jet" id="bJet" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path transform="rotate(90 12 12)" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg><div class="flaps" id="bTo"></div></div>
+    <div class="route-row" id="bRoute" role="img" aria-label="여정"><span class="bflag" id="bFromFlag" hidden></span><div class="flaps" id="bFrom"></div><svg class="jet" id="bJet" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path transform="rotate(90 12 12)" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg><span class="bflag" id="bToFlag" hidden></span><div class="flaps" id="bTo"></div></div>
     <div class="board-meta" id="bMeta"></div>
   </header>
   <div class="runway" id="runway" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -1160,12 +1170,82 @@ Rules: 24-hour times. For airports write a short Korean city/airport name plus t
       else f.className = cls + (f.classList.contains("flip") ? " flip" : "");
     });
   }
+  // ---------- 국기 (그림으로 그려서 어느 기기에서나 같게 보이게) ----------
+  const CC_AIR = { ICN:"kr",GMP:"kr",PUS:"kr",CJU:"kr",TAE:"kr",KWJ:"kr",CJJ:"kr",RSU:"kr",USN:"kr",YNY:"kr",MWX:"kr",
+    NRT:"jp",HND:"jp",KIX:"jp",ITM:"jp",UKB:"jp",NGO:"jp",FUK:"jp",CTS:"jp",OKA:"jp",KMJ:"jp",KOJ:"jp",SDJ:"jp",HIJ:"jp",OIT:"jp",MYJ:"jp",TAK:"jp",KMQ:"jp",FSZ:"jp",AOJ:"jp",HKD:"jp",
+    TPE:"tw",TSA:"tw",KHH:"tw",RMQ:"tw",BKK:"th",DMK:"th",HKT:"th",CNX:"th",USM:"th",DAD:"vn",SGN:"vn",HAN:"vn",CXR:"vn",PQC:"vn",
+    HKG:"hk",MFM:"mo",SIN:"sg",MNL:"ph",CEB:"ph",PVG:"cn",SHA:"cn",PEK:"cn",PKX:"cn",TAO:"cn",DLC:"cn",GUM:"us",SPN:"us",HNL:"us",LAX:"us",JFK:"us",SFO:"us",
+    CDG:"fr",LHR:"gb",FCO:"it",BCN:"es",MAD:"es",FRA:"de",MUC:"de",SYD:"au",BNE:"au",KUL:"my",DPS:"id",CGK:"id",ULN:"mn" };
+  const CC_CITY = [
+    ["kr",["서울","부산","제주","인천","김포","대구","광주","대전","울산","강릉","속초","여수","경주","전주","춘천","포항","양양","통영","남해","거제","평창","가평","단양","안동","목포","순천","수원","seoul","busan","jeju"]],
+    ["jp",["일본","도쿄","오사카","교토","후쿠오카","나고야","삿포로","오키나와","나하","고베","요코하마","나라","히로시마","센다이","가나자와","하코다테","오타루","벳푸","유후인","구마모토","가고시마","시즈오카","마쓰야마","다카마쓰","tokyo","osaka","kyoto","japan"]],
+    ["vn",["베트남","다낭","호이안","호치민","하노이","나트랑","냐짱","푸꾸옥","달랏","vietnam"]],["th",["태국","방콕","푸켓","치앙마이","파타야","끄라비","thailand"]],
+    ["tw",["대만","타이베이","타이페이","가오슝","타이중","taipei","taiwan"]],["hk",["홍콩","hong kong"]],["mo",["마카오"]],["sg",["싱가포르","singapore"]],
+    ["ph",["필리핀","세부","마닐라","보라카이","보홀"]],["cn",["중국","상하이","베이징","칭다오","다롄","청두","장자제"]],["us",["미국","괌","사이판","하와이","호놀룰루","뉴욕","로스앤젤레스","샌프란시스코","라스베이거스"]],
+    ["fr",["프랑스","파리"]],["gb",["영국","런던"]],["it",["이탈리아","로마","밀라노","피렌체","베네치아"]],["es",["스페인","바르셀로나","마드리드"]],["de",["독일","베를린","뮌헨","프랑크푸르트"]],
+    ["au",["호주","시드니","멜버른","브리즈번"]],["my",["말레이시아","쿠알라룸푸르","코타키나발루"]],["id",["인도네시아","발리","자카르타"]],["mn",["몽골","울란바토르"]],
+  ];
+  function countryOf(city, airport) {
+    const c = code(airport); if (c && CC_AIR[c]) return CC_AIR[c];
+    const t = String(city || "").toLowerCase().replace(/\s+/g, "");
+    if (!t) return "";
+    for (const [cc, ws] of CC_CITY) if (ws.some(w => t.includes(w.replace(/\s+/g, "")))) return cc;
+    return "";
+  }
+  const FLAG = {
+    jp: '<rect width="36" height="24" fill="#fff"/><circle cx="18" cy="12" r="7.2" fill="#bc002d"/>',
+    kr: '<rect width="36" height="24" fill="#fff"/><g transform="rotate(-33.69 18 12)"><circle cx="18" cy="12" r="6" fill="#0047a0"/><path d="M12 12a6 6 0 0 1 12 0 3 3 0 0 1-6 0 3 3 0 0 0-6 0z" fill="#cd2e3a"/></g>'
+      + '<g fill="#000"><g transform="translate(6.6 4.4) rotate(-56.31)"><rect x="-3" y="-2" width="6" height=".9"/><rect x="-3" y="-.45" width="6" height=".9"/><rect x="-3" y="1.1" width="6" height=".9"/></g>'
+      + '<g transform="translate(29.4 19.6) rotate(-56.31)"><rect x="-3" y="-2" width="2.6" height=".9"/><rect x=".4" y="-2" width="2.6" height=".9"/><rect x="-3" y="-.45" width="2.6" height=".9"/><rect x=".4" y="-.45" width="2.6" height=".9"/><rect x="-3" y="1.1" width="2.6" height=".9"/><rect x=".4" y="1.1" width="2.6" height=".9"/></g>'
+      + '<g transform="translate(29.4 4.4) rotate(56.31)"><rect x="-3" y="-2" width="2.6" height=".9"/><rect x=".4" y="-2" width="2.6" height=".9"/><rect x="-3" y="-.45" width="6" height=".9"/><rect x="-3" y="1.1" width="2.6" height=".9"/><rect x=".4" y="1.1" width="2.6" height=".9"/></g>'
+      + '<g transform="translate(6.6 19.6) rotate(56.31)"><rect x="-3" y="-2" width="6" height=".9"/><rect x="-3" y="-.45" width="2.6" height=".9"/><rect x=".4" y="-.45" width="2.6" height=".9"/><rect x="-3" y="1.1" width="6" height=".9"/></g></g>',
+    vn: '<rect width="36" height="24" fill="#da251d"/><path d="M18 5.5l1.6 4.9h5.1l-4.1 3 1.6 4.9-4.2-3-4.2 3 1.6-4.9-4.1-3h5.1z" fill="#ff0"/>',
+    th: '<rect width="36" height="24" fill="#a51931"/><rect y="4" width="36" height="16" fill="#f4f5f8"/><rect y="8" width="36" height="8" fill="#2d2a4a"/>',
+    tw: '<rect width="36" height="24" fill="#fe0000"/><rect width="18" height="12" fill="#000095"/><circle cx="9" cy="6" r="3.2" fill="#fff"/>',
+    cn: '<rect width="36" height="24" fill="#ee1c25"/><path d="M6 2.6l1.1 3.4h3.6l-2.9 2.1 1.1 3.4L6 9.4l-2.9 2.1 1.1-3.4-2.9-2.1h3.6z" fill="#ff0"/>',
+    hk: '<rect width="36" height="24" fill="#de2910"/><g fill="#fff">' + [0,72,144,216,288].map(a => `<ellipse cx="18" cy="8.6" rx="1.9" ry="3.4" transform="rotate(${a} 18 12)"/>`).join("") + '</g>',
+    mo: '<rect width="36" height="24" fill="#00785e"/><circle cx="18" cy="12" r="4" fill="#fff"/>',
+    sg: '<rect width="36" height="24" fill="#fff"/><rect width="36" height="12" fill="#ef3340"/><circle cx="8" cy="6" r="3.6" fill="#fff"/><circle cx="9.4" cy="6" r="3.4" fill="#ef3340"/>',
+    ph: '<rect width="36" height="24" fill="#ce1126"/><rect width="36" height="12" fill="#0038a8"/><path d="M0 0l15 12L0 24z" fill="#fff"/><circle cx="5" cy="12" r="2.2" fill="#fcd116"/>',
+    us: '<rect width="36" height="24" fill="#fff"/>' + [0,2,4,6,8,10,12].map(i => `<rect y="${i * 24 / 13}" width="36" height="${24 / 13}" fill="#b22234"/>`).join("") + '<rect width="15" height="13" fill="#3c3b6e"/>',
+    fr: '<rect width="36" height="24" fill="#fff"/><rect width="12" height="24" fill="#002395"/><rect x="24" width="12" height="24" fill="#ed2939"/>',
+    it: '<rect width="36" height="24" fill="#fff"/><rect width="12" height="24" fill="#009246"/><rect x="24" width="12" height="24" fill="#ce2b37"/>',
+    de: '<rect width="36" height="8" fill="#000"/><rect y="8" width="36" height="8" fill="#dd0000"/><rect y="16" width="36" height="8" fill="#ffce00"/>',
+    es: '<rect width="36" height="24" fill="#aa151b"/><rect y="6" width="36" height="12" fill="#f1bf00"/>',
+    gb: '<rect width="36" height="24" fill="#012169"/><path d="M0 0l36 24M36 0L0 24" stroke="#fff" stroke-width="4.8"/><path d="M0 0l36 24M36 0L0 24" stroke="#c8102e" stroke-width="1.6"/><path d="M18 0v24M0 12h36" stroke="#fff" stroke-width="8"/><path d="M18 0v24M0 12h36" stroke="#c8102e" stroke-width="4.8"/>',
+    au: '<rect width="36" height="24" fill="#012169"/><g fill="#fff"><circle cx="9" cy="18" r="2"/><circle cx="27" cy="5" r="1.2"/><circle cx="31" cy="11" r="1.2"/><circle cx="27" cy="19" r="1.2"/><circle cx="23" cy="12" r="1.2"/></g>',
+    my: '<rect width="36" height="24" fill="#fff"/>' + [0,2,4,6,8,10,12].map(i => `<rect y="${i * 24 / 14}" width="36" height="${24 / 14}" fill="#cc0001"/>`).join("") + '<rect width="18" height="13.7" fill="#010066"/><circle cx="7" cy="6.8" r="4" fill="#fc0"/><circle cx="8.4" cy="6.8" r="3.4" fill="#010066"/>',
+    id: '<rect width="36" height="24" fill="#fff"/><rect width="36" height="12" fill="#ce1126"/>',
+    mn: '<rect width="36" height="24" fill="#015197"/><rect width="12" height="24" fill="#c4272f"/><rect x="24" width="12" height="24" fill="#c4272f"/><circle cx="6" cy="9" r="1.6" fill="#f9cf02"/>',
+  };
+  const FLAG_NAME = { kr:"대한민국", jp:"일본", vn:"베트남", th:"태국", tw:"대만", cn:"중국", hk:"홍콩", mo:"마카오", sg:"싱가포르", ph:"필리핀", us:"미국", fr:"프랑스", it:"이탈리아", de:"독일", es:"스페인", gb:"영국", au:"호주", my:"말레이시아", id:"인도네시아", mn:"몽골" };
+  function setFlag(box, cc) {
+    box.textContent = ""; box.hidden = !FLAG[cc];
+    if (!FLAG[cc]) return;
+    box.setAttribute("title", FLAG_NAME[cc] || "");
+    box.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 36 24" aria-hidden="true">${FLAG[cc]}</svg>`);
+  }
+  // 글자판 크기를 안내판 폭에 맞춘다 (긴 도시 이름도 넘치지 않게)
+  function fitBoard() {
+    const row = $("bRoute"); if (!row || !row.clientWidth) return;
+    const n = row.querySelectorAll(".flap").length || 1;
+    const flags = [...row.querySelectorAll(".bflag")].filter(f => !f.hidden).length;
+    const groups = 3 + flags;                       // 사이 간격 수
+    const avail = row.clientWidth - flags * 32 - 22 - groups * 8 - (n - 2) * 3;
+    const w = Math.max(18, Math.min(30, Math.floor(avail / n)));
+    row.style.setProperty("--fw", w + "px");
+  }
+  window.addEventListener("resize", () => fitBoard());
   function renderBoard() {
     $("tripTitle").textContent = S.meta?.name || "트립보드";
     $("shareBadge").hidden = !S.meta?.code;
-    const a = code(S.flights.out.fromAirport), b = code(S.flights.out.toAirport);
-    const from = a || S.from.trim(), to = b || S.to.trim();
-    setFlaps($("bFrom"), from, !!a); setFlaps($("bTo"), to, !!b);
+    // 약자(공항 코드) 대신 나라 국기 + 도시 이름
+    const fo = S.flights.out, from = S.from.trim() || code(fo.fromAirport), to = S.to.trim() || code(fo.toAirport);
+    let ccFrom = countryOf(S.from, fo.fromAirport), ccTo = countryOf(S.to, fo.toAirport);
+    if (S.meta?.kind === "domestic") { ccFrom = ccFrom || "kr"; ccTo = ccTo || "kr"; }
+    setFlag($("bFromFlag"), ccFrom); setFlag($("bToFlag"), ccTo);
+    setFlaps($("bFrom"), from, false); setFlaps($("bTo"), to, false);
+    fitBoard();
     $("bRoute").setAttribute("aria-label", from || to ? `${from || "출발지 미정"}에서 ${to || "도착지 미정"}` : "여정 미정");
     const m = $("bMeta"); m.textContent = "";
     const sd = parseD(S.startDate), ed = parseD(S.endDate), f = (d) => `${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getDate()).padStart(2,"0")}`;
