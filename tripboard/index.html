@@ -645,6 +645,30 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
 .pk-help{margin:0;font-size:.8rem;color:var(--muted);line-height:1.5}
 .pk-ok{margin:0;font-size:.8rem;color:var(--ok);font-family:var(--font-mono);font-variant-numeric:tabular-nums}
 .stay.empty .pickrow{display:none}
+
+/* 앱 안 지도에서 위치 고르기 */
+#mapSheet{display:flex;flex-direction:column}
+.mp-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:0 14px 10px}
+.mp-search .btn{padding:0 18px;border-radius:12px}
+.mp-wrap{position:relative;flex:1;min-height:0;margin:0 14px;border-radius:22px;overflow:hidden;background:#0a0c0f}
+.mp-box{position:absolute;inset:0}
+.mp-pin{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-38px 0 0 -20px;z-index:500;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6));transition:transform 160ms var(--ease-out)}
+.mp-wrap.moving .mp-pin{transform:translateY(-8px)}
+.mp-pin svg{width:100%;height:100%}
+.mp-hint{position:absolute;left:12px;right:12px;top:12px;z-index:500;margin:0 auto;width:fit-content;max-width:calc(100% - 24px);background:rgba(0,0,0,.72);backdrop-filter:blur(8px);color:var(--ink);font-size:.82rem;border-radius:99px;padding:6px 14px;pointer-events:none}
+.mp-foot{padding:12px 14px max(14px,env(safe-area-inset-bottom,0px));display:grid;gap:10px}
+.mp-foot .make{margin:0}
+.mp-here{display:grid;gap:2px;min-height:2.6em}
+.mp-here b{font-family:var(--font-serif);font-weight:400;font-size:1.05rem;overflow-wrap:anywhere}
+.mp-here small{color:var(--muted);font-size:.8rem;overflow-wrap:anywhere}
+.leaflet-container{background:#0a0c0f;font-family:var(--font-body)}
+.mp-tiles{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.55)}
+.leaflet-control-attribution{background:rgba(0,0,0,.6)!important;color:#9aa1ab!important;font-size:10px!important}
+.leaflet-control-attribution a{color:#9aa1ab!important}
+.leaflet-bar a{background:#16191e!important;color:var(--ink)!important;border-color:rgba(255,255,255,.08)!important}
+.pk-acts.three{grid-template-columns:1fr 1fr}
+.pk-acts .wide{grid-column:1/-1}
+.pk-paste-link{border:0;background:transparent;color:var(--muted);font-size:.8rem;text-decoration:underline;padding:4px 2px;justify-self:start;min-height:32px}
 </style>
 
 <div class="app">
@@ -748,6 +772,23 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
       </form>
       <div class="rec-cities" id="recCities" aria-label="조사한 여행지"></div>
       <div id="recOut"></div>
+    </div>
+  </div>
+
+  <div class="sheet" id="mapSheet" role="dialog" aria-modal="true" aria-labelledby="mapTitle" aria-hidden="true">
+    <div class="sheet-bar">
+      <button class="back" id="mapClose" type="button">← 취소</button>
+      <h2 id="mapTitle">위치 고르기</h2>
+    </div>
+    <div class="mp-search"><input id="mapQ" placeholder="장소 이름으로 지도 이동" autocomplete="off" enterkeyhint="search" aria-label="지도에서 장소 검색"><button class="btn" id="mapGo" type="button">이동</button></div>
+    <div class="mp-wrap">
+      <div id="mapBox" class="mp-box" aria-label="지도"></div>
+      <div class="mp-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s-7-6.4-7-12a7 7 0 0 1 14 0c0 5.6-7 12-7 12z" fill="#6fa8ff" stroke="#000" stroke-width="1.2"/><circle cx="12" cy="10" r="2.6" fill="#000"/></svg></div>
+      <div class="mp-hint" id="mapHint">지도를 움직여 핀을 숙소에 맞추세요</div>
+    </div>
+    <div class="mp-foot">
+      <div class="mp-here"><b id="mapHereName">가운데 위치</b><small id="mapHereAddr"></small></div>
+      <button class="make" id="mapSet" type="button">여기로 설정</button>
     </div>
   </div>
 
@@ -1215,7 +1256,7 @@ Rules: name = the property's name as written. If the year is missing use ${year}
       if (!s.name.trim()) return;
       const nm = s.name.trim(), city = S.to.trim();
       const q = encodeURIComponent(city && !nm.includes(city) ? `${nm} ${city}` : nm);
-      const find = el("a", { class:"pk-btn", href:`https://www.google.com/maps/search/?api=1&query=${q}`, target:"_blank", rel:"noopener" }, svgIcon("pin"), el("span", { text:"지도에서 찾기" }));
+      const find = el("a", { class: CAN_MAP ? "pk-btn wide" : "pk-btn", href:`https://www.google.com/maps/search/?api=1&query=${q}`, target:"_blank", rel:"noopener" }, svgIcon("pin"), el("span", { text:"지도에서 찾기" }));
       const set = el("button", { class:"pk-btn main", type:"button" }, svgIcon("spot"), el("span", { text:"여기로 설정" }));
       const msg = el("span", { class: pickMsg ? "msg err" : "msg", text: pickMsg }); pickMsg = "";
       set.onclick = async () => {
@@ -1225,7 +1266,17 @@ Rules: name = the property's name as written. If the year is missing use ${year}
         pickMsg = t ? msg.textContent : ""; pickOpen = true; renderPick();
         pick.querySelector("input")?.focus();
       };
-      pick.append(el("div", { class:"pk-acts" }, find, set));
+      if (CAN_MAP) {
+        const mp = el("button", { class:"pk-btn main wide", type:"button" }, svgIcon("pin"), el("span", { text:"지도에서 고르기" }));
+        mp.onclick = () => openMapPicker({
+          start: s.loc?.status === "found" && Number.isFinite(s.loc.lat) ? { lat: s.loc.lat, lng: s.loc.lng } : null,
+          query: city && !nm.includes(city) ? `${nm} ${city}` : nm,
+          onPick: (g) => setPicked(g, s.name.trim()),
+        });
+        find.querySelector("span").textContent = "구글 지도로 보기";
+        set.className = "pk-paste-link"; set.textContent = "구글 지도에서 복사한 좌표·링크로 설정";
+        pick.append(el("div", { class:"pk-acts three" }, mp, find), set);
+      } else pick.append(el("div", { class:"pk-acts" }, find, set));
       if (s.loc?.picked) pick.append(el("p", { class:"pk-ok", text:`지도에서 고른 위치로 설정됨 · ${s.loc.lat.toFixed(4)}, ${s.loc.lng.toFixed(4)}` }));
       if (pickOpen) {
         const inp = el("input", { placeholder:"복사한 좌표나 구글 지도 링크 붙여넣기", "aria-label":"구글 지도에서 복사한 좌표 또는 링크", autocomplete:"off", spellcheck:"false" });
@@ -1456,6 +1507,78 @@ If you are not confident which property this is, reply {"found":false,"reason":"
     t.classList.add("on"); undoExpire = expire || null;
     undoTimer = setTimeout(() => { t.classList.remove("on"); if (undoExpire) { undoExpire(); undoExpire = null; } }, 5000);
   }
+
+  // ---------- 앱 안 지도 (OpenStreetMap, Leaflet) ----------
+  const CAN_MAP = !window.claude?.use;   // 공개 사이트에서만. Claude 화면은 외부 지도 이미지를 막는다.
+  let leafletP = null, mapObj = null, mapCb = null, mapRevT = null, mapRevSeq = 0;
+  function loadLeaflet() {
+    if (window.L) return Promise.resolve(window.L);
+    if (leafletP) return leafletP;
+    leafletP = new Promise((res, rej) => {
+      const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.append(css);
+      const js = document.createElement("script"); js.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
+      js.onload = () => res(window.L); js.onerror = () => { leafletP = null; rej(new Error("leaflet")); };
+      document.head.append(js);
+    });
+    return leafletP;
+  }
+  async function reverseName(lat, lng) {
+    try {
+      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 5000);
+      const r = await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&limit=1`, { signal: ctl.signal }); clearTimeout(t);
+      const j = await r.json(); const pr = j?.features?.[0]?.properties || {};
+      const addr = [pr.street && [pr.street, pr.housenumber].filter(Boolean).join(" "), pr.district || pr.locality, pr.city].filter(Boolean);
+      return { name: pr.name || addr[0] || "", address: [...new Set(addr)].join(", ") };
+    } catch { return null; }
+  }
+  function mapCenterInfo() {
+    if (!mapObj) return;
+    const c = mapObj.getCenter(), seq = ++mapRevSeq;
+    $("mapHereName").textContent = "가운데 위치"; $("mapHereAddr").textContent = `${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}`;
+    clearTimeout(mapRevT);
+    mapRevT = setTimeout(async () => { const r = await reverseName(c.lat, c.lng); if (seq !== mapRevSeq || !r) return; if (r.name) $("mapHereName").textContent = r.name; if (r.address) $("mapHereAddr").textContent = r.address; }, 450);
+  }
+  async function openMapPicker({ start, query, onPick }) {
+    mapCb = onPick;
+    const sh = $("mapSheet"); sh.classList.add("open"); sh.setAttribute("aria-hidden", "false");
+    $("mapQ").value = query || ""; $("mapHint").textContent = "지도를 불러오는 중…";
+    let L;
+    try { L = await loadLeaflet(); } catch { $("mapHint").textContent = "지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."; return; }
+    let c = start && Number.isFinite(start.lat) ? start : null;
+    if (!c && query) { const r = await photon(query, 1); if (r && r[0]) c = r[0]; }
+    if (!c && destBias) c = destBias;
+    const z = start && Number.isFinite(start.lat) ? 17 : c ? 16 : 5;
+    c = c || { lat: 36.2, lng: 138.25 };
+    if (!mapObj) {
+      mapObj = L.map("mapBox", { zoomControl: true, attributionControl: true }).setView([c.lat, c.lng], z);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, className:"mp-tiles",
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(mapObj);
+      const wrap = document.querySelector(".mp-wrap");
+      mapObj.on("movestart", () => wrap.classList.add("moving"));
+      mapObj.on("moveend", () => { wrap.classList.remove("moving"); mapCenterInfo(); });
+      mapObj.on("click", (e) => mapObj.panTo(e.latlng));
+    } else { mapObj.invalidateSize(); mapObj.setView([c.lat, c.lng], z); }
+    setTimeout(() => { mapObj.invalidateSize(); mapCenterInfo(); }, 350);
+    $("mapHint").textContent = "지도를 움직여 핀을 숙소에 맞추세요";
+  }
+  function closeMapPicker() { const sh = $("mapSheet"); sh.classList.remove("open"); sh.setAttribute("aria-hidden", "true"); mapCb = null; }
+  $("mapClose").onclick = closeMapPicker;
+  $("mapSet").onclick = () => {
+    if (!mapObj || !mapCb) return;
+    const c = mapObj.getCenter(), nm = $("mapHereName").textContent;
+    const cb = mapCb; closeMapPicker();
+    cb({ lat: +c.lat.toFixed(6), lng: +c.lng.toFixed(6), name: nm && nm !== "가운데 위치" ? nm : "" });
+  };
+  const mapSearch = async () => {
+    const q = $("mapQ").value.trim(); if (!q || !mapObj) return;
+    $("mapHint").textContent = "찾는 중…";
+    const r = await photon(q, 1);
+    if (r && r[0]) { mapObj.setView([r[0].lat, r[0].lng], 17); $("mapHint").textContent = "지도를 움직여 핀을 숙소에 맞추세요"; }
+    else $("mapHint").textContent = "찾지 못했어요. 지도를 직접 움직여 보세요.";
+  };
+  $("mapGo").onclick = mapSearch;
+  $("mapQ").onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); $("mapQ").blur(); mapSearch(); } };
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("mapSheet").classList.contains("open")) closeMapPicker(); });
 
   // 구글 지도에서 복사한 텍스트(좌표, 링크, 공유 문구)에서 위치 읽기
   function parseMapText(text) {
