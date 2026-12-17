@@ -697,6 +697,20 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
 .phours.warn{background:rgba(240,179,122,.09)} .phours.warn b,.phours.warn>svg{color:var(--warn)}
 .phours.no{background:rgba(255,139,130,.1)} .phours.no b,.phours.no>svg{color:var(--danger)}
 .phours.unk b{color:var(--ink)}
+
+/* 일정: 주소 붙여넣기 · 영업시간 한 줄 */
+.ppaste{grid-column:2/3;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center}
+.ppaste[hidden]{display:none}
+.ppaste input{padding:10px 12px;font-size:15px;min-height:42px}
+.ppaste .btn{padding:0 14px;border-radius:12px;min-height:42px}
+.ppaste .msg{grid-column:1/-1}
+.pp-g{display:flex;align-items:center;gap:4px;min-height:42px;padding:0 10px;border-radius:12px;background:var(--sunken);color:var(--sig);text-decoration:none;font-family:var(--font-serif);font-size:.86rem;white-space:nowrap}
+.pp-g svg{width:14px;height:14px}
+.phours{grid-template-columns:16px minmax(0,1fr) auto;align-items:center;padding:7px 6px 7px 10px}
+.phours>span{font-size:.88rem;color:inherit}
+.phours.ok>span{color:var(--ok)} .phours.no>span{color:var(--danger)} .phours.warn>span{color:var(--warn)}
+.phours>svg{margin-top:0}
+.ph-edit{border:0;background:transparent;color:var(--muted);font-size:.76rem;min-height:30px;padding:0 6px;text-decoration:underline}
 </style>
 
 <div class="app">
@@ -1397,6 +1411,29 @@ If you are not confident which property this is, reply {"found":false,"reason":"
 
   // ---------- section 5: plans ----------
   const planRows = new Map();
+  // ---------- 붙여 넣은 구글 지도 주소 읽기 (일정용) ----------
+  async function resolvePasted(raw, fallbackName) {
+    raw = String(raw || "").trim(); if (!raw) return null;
+    const r = parseMapText(raw);
+    const lines = raw.split(/\n+/).map(x => x.trim()).filter(x => x && !/^https?:\/\//i.test(x) && !/^-?\d+\.\d+\s*,\s*-?\d+\.\d+$/.test(x));
+    const looksAddr = (x) => /\d|〒|[都道府県市区町村郡丁目番号]|[,，]|-ro|-gil|Street|St\.|Ave/i.test(x);
+    let label = "", address = "";
+    if (lines.length > 1 && !looksAddr(lines[0])) { label = lines[0]; address = lines.slice(1).join(" "); } else address = lines.join(" ");
+    address = address.slice(0, 200); label = label.slice(0, 80);
+    if (!address && r.lat == null) return { error:"주소를 찾지 못했어요. 구글 지도에서 주소를 길게 눌러 복사해 주세요." };
+    let g = r.lat != null ? { lat: r.lat, lng: r.lng } : null;
+    if (!g && address) { const list = await photon(address.replace(/〒\s*\d{3}-?\d{4}\s*/, ""), 1); if (list && list[0]) g = { lat: list[0].lat, lng: list[0].lng }; }
+    if (!g && address && sample) {
+      try { const j = await sample.json(`Give the coordinates of this street address. Address: "${address.replace(/"/g, "'")}". Reply ONLY JSON {"lat":0,"lng":0} or {"found":false} if unsure.`, { cache: { gcTime: 86400000 } });
+        if (j && Number.isFinite(+j.lat) && Number.isFinite(+j.lng) && (+j.lat || +j.lng)) g = { lat: +j.lat, lng: +j.lng }; } catch {}
+    }
+    // 영업시간을 찾으려고 그 자리의 가게(OSM)도 찾아 둔다
+    let osm = "", cc = "";
+    const nm = label || fallbackName;
+    if (g && nm) { const near = await photon(nm, 3, g); const hit = (near || []).find(x => x.osm && kmBetween(g, x) < 0.35); if (hit) { osm = hit.osm; cc = hit.cc; } }
+    return { name: nm || address, address, lat: g ? g.lat : null, lng: g ? g.lng : null, osm, cc };
+  }
+
   // ---------- 숙소 기준 · 영업시간 ----------
   const stayFor = (d) => { if (!d) return null; const st = S.stays.filter(x => x.name.trim()); return st.find(x => x.checkIn && x.checkOut && x.checkIn <= d && d < x.checkOut) || st.find(x => x.checkOut === d) || null; };
   const stayGeo = (x) => x?.loc?.status === "found" && x.loc.lat != null && Number.isFinite(x.loc.lat) ? { lat: x.loc.lat, lng: x.loc.lng } : null;
@@ -1525,9 +1562,11 @@ Reply ONLY JSON: {"known":true,"opening_hours":"<OpenStreetMap opening_hours syn
     const del = el("button", { class:"icon-btn", type:"button", "aria-label":"일정 지우기" }, svgIcon("x"));
     const chip = el("div", { class:"pplace", hidden:"" });
     const hoursEl = el("div", { class:"phours", hidden:"" });
-    const root = el("div", { class:"plan" }, num, text, del, el("div", { class:"plan-meta" }, el("label", { class:"f" }, el("span", { text:"날짜" }), date), el("label", { class:"f" }, el("span", { text:"방문 시간" }), time)), chip, hoursEl);
+    const pasteEl = el("div", { class:"ppaste", hidden:"" });
+    let pasteOpen = false, pasteBusy = false, pasteMsg = "";
+    const root = el("div", { class:"plan" }, num, text, del, el("div", { class:"plan-meta" }, el("label", { class:"f" }, el("span", { text:"날짜" }), date), el("label", { class:"f" }, el("span", { text:"방문 시간" }), time)), pasteEl, hoursEl);
     const renderChip = () => {
-      chip.textContent = "";
+      chip.textContent = ""; chip.hidden = true; return;
       if (!p.place || isBlankPlan(p)) { chip.hidden = true; return; }
       chip.hidden = false;
       const sg = stayGeo(stayFor(p.date)), dkm = sg ? kmBetween(sg, p.place) : null;
@@ -1551,18 +1590,44 @@ Reply ONLY JSON: {"known":true,"opening_hours":"<OpenStreetMap opening_hours syn
       hoursBusy = true; renderHours();
       try { p.hours = await fetchHours(p); changed({ noRender: true }); } finally { hoursBusy = false; renderHours(); }
     };
+    const renderPaste = () => {
+      pasteEl.textContent = "";
+      const show = !isBlankPlan(p) && (!p.place || pasteOpen);
+      pasteEl.hidden = !show; if (!show) return;
+      const nm = p.text.trim(), city = S.to.trim();
+      const find = el("a", { class:"pp-g", href: gq(city && !nm.includes(city) ? `${nm} ${city}` : nm), target:"_blank", rel:"noopener", "aria-label":"구글 지도에서 찾기" }, svgIcon("pin"), el("span", { text:"구글 지도" }));
+      const inp = el("input", { placeholder:"주소 붙여넣기", "aria-label": nm + " 주소 붙여넣기", autocomplete:"off", spellcheck:"false" });
+      const ok = el("button", { class:"btn", type:"button", text: pasteBusy ? "…" : "등록" }); ok.disabled = pasteBusy;
+      const go = async (t) => {
+        if (pasteBusy || !String(t || "").trim()) return;
+        pasteBusy = true; pasteMsg = ""; renderPaste();
+        let r = null; try { r = await resolvePasted(t, nm); } finally { pasteBusy = false; }
+        if (!r || r.error) { pasteMsg = r?.error || "등록하지 못했어요."; renderPaste(); return; }
+        p.place = { name: r.name, address: r.address, lat: r.lat, lng: r.lng, osm: r.osm, cc: r.cc }; p.hours = null; pasteOpen = false;
+        renderChip(); renderPaste(); renderHours(); changed(); loadHours(true);
+      };
+      ok.onclick = () => go(inp.value);
+      inp.onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); go(inp.value); } };
+      inp.onpaste = (e) => { const t = e.clipboardData?.getData("text"); if (t) { e.preventDefault(); inp.value = t; go(t); } };
+      pasteEl.append(find, inp, ok);
+      if (pasteMsg) pasteEl.append(el("span", { class:"msg err", text: pasteMsg }));
+    };
     const renderHours = () => {
       hoursEl.textContent = ""; hoursEl.className = "phours";
       if (isBlankPlan(p) || !p.place) { hoursEl.hidden = true; return; }
       hoursEl.hidden = false;
-      const glink = el("a", { href: gq([p.place.name || p.text, p.place.address].filter(Boolean).join(" ")), target:"_blank", rel:"noopener", text:"구글 지도에서 확인" });
-      if (hoursBusy) { hoursEl.append(svgIcon("clock"), el("span", { text:"영업시간 확인 중…" })); return; }
-      const h = p.hours;
-      if (!h || !h.text) { hoursEl.classList.add("unk"); hoursEl.append(svgIcon("clock"), el("span", {}, document.createTextNode("영업시간 정보가 없어요 · "), glink)); return; }
-      const v = judgeHours(h.text, p.date);
-      hoursEl.classList.add(v.lv);
-      const line = el("span", {}, el("b", { text: v.head }), v.sub ? document.createTextNode(" · " + v.sub) : null);
-      hoursEl.append(svgIcon("clock"), el("div", {}, line, el("small", {}, document.createTextNode(`${h.src === "ai" ? "Claude 추정 — 확인 필요" : "OpenStreetMap 정보"}${v.ph ? " · 공휴일엔 다를 수 있어요" : ""} · `), glink)));
+      const edit = el("button", { class:"ph-edit", type:"button", text:"변경", "aria-label":"주소 바꾸기" });
+      edit.onclick = () => { pasteOpen = !pasteOpen; renderPaste(); };
+      let txt, lv = "unk";
+      if (hoursBusy) txt = "영업시간 확인 중…";
+      else if (!p.hours || !p.hours.text) txt = "영업시간 정보 없음";
+      else {
+        const v = judgeHours(p.hours.text, p.date); lv = v.lv;
+        txt = v.lv === "no" ? v.head : v.sub ? `${v.head} ${v.sub}` : v.head;
+        if (p.hours.src === "ai") txt += " (추정)";
+      }
+      hoursEl.classList.add(lv);
+      hoursEl.append(svgIcon("clock"), el("span", { text: txt }), edit);
     };
     const fillDates = () => {
       date.textContent = ""; date.append(el("option", { value:"", text:"날짜 미정" }));
@@ -1578,12 +1643,13 @@ Reply ONLY JSON: {"known":true,"opening_hours":"<OpenStreetMap opening_hours syn
       root.classList.toggle("empty", blank); del.style.visibility = blank ? "hidden" : "visible";
       date.disabled = time.disabled = blank;
       renderChip();
+      renderPaste();
       renderHours();
       if (p.place && !p.hours && !hoursBusy) loadHours(false);
     };
     text.oninput = () => {
       p.text = text.value;
-      if (isBlankPlan(p)) p.place = null;
+      if (isBlankPlan(p)) { p.place = null; p.hours = null; }
       ensureTrailing(S.plans, isBlankPlan, blankPlan); renderPlans(); changed();
     };
     text.onkeydown = (e) => {
