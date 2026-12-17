@@ -1062,7 +1062,7 @@ Rules: 24-hour times. For airports write a short Korean city/airport name plus t
   let photonOK = null;            // null 모름, true 됨, false 막힘
   let destBias = null;            // 여행지 중심 좌표 (검색 우선순위용)
   let destBiasFor = "";
-  const gq = (q) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+  const gq = (q) => `https://www.google.com/maps/search/?api=1&hl=ko&query=${encodeURIComponent(q)}`;
   async function photon(q, limit = 6) {
     if (photonOK === false) return null;
     const bias = destBias ? `&lat=${destBias.lat}&lon=${destBias.lng}&location_bias_scale=0.4` : "";
@@ -1233,62 +1233,63 @@ Rules: name = the property's name as written. If the year is missing use ${year}
       renderLoc();
       renderPick();
     };
-    let pickOpen = false, pickMsg = "";
+    let pickMsg = "", pickBusy = false;
     const setPicked = (g, label) => {
       s.loc = { status:"found", source:"map", picked:true, query: s.name.trim(), officialName: label || s.name.trim(), address:"", city:"", station:"", walkMin:null, lat: g.lat, lng: g.lng };
-      lastLooked = s.name.trim(); pickOpen = false;
+      lastLooked = s.name.trim();
       renderLoc(); renderPick(); changed();
     };
-    const applyMapText = async (text, msg) => {
-      const r = parseMapText(text);
-      if (r.lat != null) { setPicked(r, r.name); return true; }
-      const q = r.name || "";
-      if (q && photonOK !== false) {
-        msg.className = "msg"; msg.textContent = "위치를 찾는 중…";
-        try { const list = await photon(q, 1); if (list[0]) { setPicked(list[0], q); return true; } } catch {}
-      }
-      msg.className = "msg err";
-      msg.textContent = /goo\.gl|maps\.app/.test(text) ? "짧은 공유 링크라 위치를 읽지 못했어요. 지도에서 숙소 핀을 꾹 눌러 위에 뜨는 좌표를 복사해 붙여 넣어 주세요." : "좌표나 구글 지도 링크를 찾지 못했어요. 지도에서 핀을 꾹 눌러 뜨는 좌표(예: 35.1709, 136.8815)를 복사해 주세요.";
-      return false;
+    // 구글 지도에서 복사한 주소(또는 공유 문구·좌표)를 붙여 넣으면 그 주소로 숙소 위치를 등록
+    const applyAddress = async (text) => {
+      const raw = String(text || "").trim();
+      if (!raw || pickBusy) return;
+      const r = parseMapText(raw);
+      const lines = raw.split(/\n+/).map(x => x.trim()).filter(x => x && !/^https?:\/\//i.test(x) && !/^-?\d+\.\d+\s*,\s*-?\d+\.\d+$/.test(x));
+      const looksAddr = (x) => /\d|〒|[都道府県市区町村郡丁目番号]|[,，]|-ro|-gil|Street|St\.|Ave/i.test(x);
+      let label = "", address = "";
+      if (lines.length > 1 && !looksAddr(lines[0])) { label = lines[0]; address = lines.slice(1).join(" "); }
+      else address = lines.join(" ");
+      address = address.slice(0, 200); label = label.slice(0, 80);
+      if (!address && r.lat == null) { pickMsg = "주소를 찾지 못했어요. 구글 지도에서 숙소 주소를 길게 눌러 복사해 붙여 넣어 주세요."; renderPick(); return; }
+      let g = r.lat != null ? { lat: r.lat, lng: r.lng } : null;
+      pickBusy = true; pickMsg = "주소 위치를 찾는 중…"; renderPick();
+      try {
+        if (!g && address) { const list = await photon(address.replace(/〒\s*\d{3}-?\d{4}\s*/, ""), 1); if (list && list[0]) g = { lat: list[0].lat, lng: list[0].lng }; }
+        if (!g && address && sample) {
+          try {
+            const j = await sample.json(`Give the coordinates of this street address. Address: "${address.replace(/"/g, "'")}". Reply ONLY JSON {"lat":0,"lng":0} or {"found":false} if unsure.`, { cache: { gcTime: 86400000 } });
+            if (j && Number.isFinite(+j.lat) && Number.isFinite(+j.lng) && (+j.lat || +j.lng)) g = { lat: +j.lat, lng: +j.lng };
+          } catch {}
+        }
+      } finally { pickBusy = false; }
+      s.loc = { status:"found", source:"addr", picked:true, query: s.name.trim(), officialName: label || s.name.trim(), address, city:"", station:"", walkMin:null, lat: g ? g.lat : null, lng: g ? g.lng : null };
+      lastLooked = s.name.trim(); pickMsg = "";
+      renderLoc(); renderPick(); changed();
     };
     const renderPick = () => {
       pick.textContent = "";
       if (!s.name.trim()) return;
       const nm = s.name.trim(), city = S.to.trim();
       const q = encodeURIComponent(city && !nm.includes(city) ? `${nm} ${city}` : nm);
-      const find = el("a", { class: CAN_MAP ? "pk-btn wide" : "pk-btn", href:`https://www.google.com/maps/search/?api=1&query=${q}`, target:"_blank", rel:"noopener" }, svgIcon("pin"), el("span", { text:"지도에서 찾기" }));
-      const set = el("button", { class:"pk-btn main", type:"button" }, svgIcon("spot"), el("span", { text:"여기로 설정" }));
-      const msg = el("span", { class: pickMsg ? "msg err" : "msg", text: pickMsg }); pickMsg = "";
-      set.onclick = async () => {
-        let t = "";
-        try { if (navigator.clipboard?.readText) t = await Promise.race([navigator.clipboard.readText(), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 4000))]); } catch {}
-        if (t && await applyMapText(t, msg)) return;
-        pickMsg = t ? msg.textContent : ""; pickOpen = true; renderPick();
-        pick.querySelector("input")?.focus();
-      };
+      const find = el("a", { class:"pk-btn", href:`https://www.google.com/maps/search/?api=1&hl=ko&query=${q}`, target:"_blank", rel:"noopener" }, svgIcon("pin"), el("span", { text:"구글 지도에서 찾기" }));
+      const inp = el("input", { placeholder:"복사한 주소 붙여넣기", "aria-label":"구글 지도에서 복사한 숙소 주소", autocomplete:"off", spellcheck:"false" });
+      const ok = el("button", { class:"btn", type:"button", text: pickBusy ? "찾는 중…" : "등록" });
+      ok.disabled = pickBusy;
+      const go = () => applyAddress(inp.value);
+      ok.onclick = go;
+      inp.onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); go(); } };
+      inp.onpaste = (e) => { const t = e.clipboardData?.getData("text"); if (t) { e.preventDefault(); inp.value = t; applyAddress(t); } };
+      pick.append(find, el("div", { class:"pk-paste" }, inp, ok));
+      const L = s.loc;
+      if (L?.picked && L.source === "addr") pick.append(el("p", { class:"pk-ok", text: Number.isFinite(L.lat) && L.lat != null ? `주소로 등록됨 · 지도 위치 ${L.lat.toFixed(4)}, ${L.lng.toFixed(4)}` : "주소로 등록됨 · 길찾기는 이 주소로 연결돼요" }));
+      else if (L?.picked) pick.append(el("p", { class:"pk-ok", text:`지도에서 고른 위치로 설정됨 · ${L.lat.toFixed(4)}, ${L.lng.toFixed(4)}` }));
+      if (pickMsg) pick.append(el("span", { class: pickBusy ? "msg" : "msg err", text: pickMsg }));
+      pick.append(el("p", { class:"pk-help", text:"구글 지도에서 숙소를 찾고 주소를 길게 눌러 복사한 뒤, 여기에 붙여 넣으면 바로 등록돼요." }));
       if (CAN_MAP) {
-        const mp = el("button", { class:"pk-btn main wide", type:"button" }, svgIcon("pin"), el("span", { text:"지도에서 고르기" }));
-        mp.onclick = () => openMapPicker({
-          start: s.loc?.status === "found" && Number.isFinite(s.loc.lat) ? { lat: s.loc.lat, lng: s.loc.lng } : null,
-          query: city && !nm.includes(city) ? `${nm} ${city}` : nm,
-          onPick: (g) => setPicked(g, s.name.trim()),
-        });
-        find.querySelector("span").textContent = "구글 지도로 보기";
-        set.className = "pk-paste-link"; set.textContent = "구글 지도에서 복사한 좌표·링크로 설정";
-        pick.append(el("div", { class:"pk-acts three" }, mp, find), set);
-      } else pick.append(el("div", { class:"pk-acts" }, find, set));
-      if (s.loc?.picked) pick.append(el("p", { class:"pk-ok", text:`지도에서 고른 위치로 설정됨 · ${s.loc.lat.toFixed(4)}, ${s.loc.lng.toFixed(4)}` }));
-      if (pickOpen) {
-        const inp = el("input", { placeholder:"복사한 좌표나 구글 지도 링크 붙여넣기", "aria-label":"구글 지도에서 복사한 좌표 또는 링크", autocomplete:"off", spellcheck:"false" });
-        const ok = el("button", { class:"btn", type:"button", text:"설정" });
-        const go = async () => { const v = inp.value.trim(); if (v) await applyMapText(v, msg); };
-        ok.onclick = go;
-        inp.onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); go(); } };
-        inp.onpaste = () => setTimeout(go, 0);
-        pick.append(el("div", { class:"pk-paste" }, inp, ok),
-          el("p", { class:"pk-help", text:"구글 지도에서 숙소를 찾은 뒤 ① 핀을 꾹 눌러 위에 뜨는 좌표를 복사하거나 ② 공유 → 링크 복사 후, 여기에 붙여 넣으세요." }));
+        const mp = el("button", { class:"pk-paste-link", type:"button", text:"지도에서 직접 고르기" });
+        mp.onclick = () => openMapPicker({ start: Number.isFinite(L?.lat) && L?.lat != null ? { lat: L.lat, lng: L.lng } : null, query: city && !nm.includes(city) ? `${nm} ${city}` : nm, onPick: (g) => setPicked(g, nm) });
+        pick.append(mp);
       }
-      pick.append(msg);
     };
     const renderLoc = () => {
       loc.textContent = ""; loc.className = "";
@@ -1296,25 +1297,25 @@ Rules: name = the property's name as written. If the year is missing use ${year}
       if (!s.name.trim()) return;
       if (L?.status === "pending") { loc.className = "loc pending"; loc.append(svgIcon("pin"), el("div", { text:"위치를 찾는 중…" })); return; }
       if (L?.status === "found") {
-        const q = encodeURIComponent([L.officialName || s.name, L.address].filter(Boolean).join(" "));
+        const q = encodeURIComponent(L.source === "addr" && L.address ? L.address : [L.officialName || s.name, L.address].filter(Boolean).join(" "));
         loc.className = "loc";
         const lines = el("div", {},
           el("b", { text: L.officialName || s.name }),
           el("small", { text: L.address || "" }),
           L.station ? el("small", { text: `가까운 역: ${L.station}${L.walkMin ? ` · 도보 ${L.walkMin}분` : ""}` }) : null,
-          el("small", {}, el("a", { href: L.source === "map" && Number.isFinite(L.lat) ? `https://www.google.com/maps/search/?api=1&query=${L.lat},${L.lng}` : `https://www.google.com/maps/search/?api=1&query=${q}`, target:"_blank", rel:"noopener", text:"구글 지도에서 확인" }), null));
+          el("small", {}, el("a", { href: L.source === "map" && Number.isFinite(L.lat) ? `https://www.google.com/maps/search/?api=1&hl=ko&query=${L.lat},${L.lng}` : `https://www.google.com/maps/search/?api=1&hl=ko&query=${q}`, target:"_blank", rel:"noopener", text:"구글 지도에서 확인" }), null));
         loc.append(svgIcon("pin"), lines); return;
       }
       if (L?.status === "notfound" || L?.status === "error") {
         loc.className = "loc err";
         const q = encodeURIComponent(s.name);
         loc.append(svgIcon("pin"), el("div", {}, el("small", { text: L.message || "위치를 확실히 찾지 못했어요." }),
-          el("small", {}, el("a", { href:`https://www.google.com/maps/search/?api=1&query=${q}`, target:"_blank", rel:"noopener", text:"지도에서 이름으로 검색" }))));
+          el("small", {}, el("a", { href:`https://www.google.com/maps/search/?api=1&hl=ko&query=${q}`, target:"_blank", rel:"noopener", text:"지도에서 이름으로 검색" }))));
         return;
       }
       if (!sample || photonOK === true) {
         loc.className = "loc"; const q = encodeURIComponent(s.name);
-        loc.append(svgIcon("pin"), el("div", {}, el("small", {}, el("a", { href:`https://www.google.com/maps/search/?api=1&query=${q}`, target:"_blank", rel:"noopener", text:"구글 지도에서 위치 보기" }))));
+        loc.append(svgIcon("pin"), el("div", {}, el("small", {}, el("a", { href:`https://www.google.com/maps/search/?api=1&hl=ko&query=${q}`, target:"_blank", rel:"noopener", text:"구글 지도에서 위치 보기" }))));
       }
     };
     const lookup = async (force) => {
@@ -1389,7 +1390,7 @@ If you are not confident which property this is, reply {"found":false,"reason":"
       if (!p.place || isBlankPlan(p)) { chip.hidden = true; return; }
       chip.hidden = false;
       chip.append(svgIcon("pin"), el("span", { text: [p.place.name, p.place.address].filter(Boolean).join(" · ") }),
-        el("a", { href:`https://www.google.com/maps/search/?api=1&query=${p.place.lat},${p.place.lng}`, target:"_blank", rel:"noopener", text:"구글 지도" }));
+        el("a", { href:`https://www.google.com/maps/search/?api=1&hl=ko&query=${p.place.lat},${p.place.lng}`, target:"_blank", rel:"noopener", text:"구글 지도" }));
       const x = el("button", { class:"icon-btn", type:"button", "aria-label":"위치 빼기", style:"width:32px;height:32px" }, svgIcon("x"));
       x.onclick = () => { p.place = null; renderChip(); changed(); };
       chip.append(x);
@@ -1901,7 +1902,7 @@ If you are not confident which property this is, reply {"found":false,"reason":"
     const g = ai || guessLeg(km) || {};
     const mode = g.mode || "transit";
     const travel = mode === "walk" ? "walking" : mode === "taxi" || mode === "car" ? "driving" : "transit";
-    const url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(qOf(a))}&destination=${encodeURIComponent(qOf(b))}&travelmode=${travel}`;
+    const url = `https://www.google.com/maps/dir/?api=1&hl=ko&origin=${encodeURIComponent(qOf(a))}&destination=${encodeURIComponent(qOf(b))}&travelmode=${travel}`;
     let depart = "", tight = false, gap = null;
     const tb = toMin(b.time);
     if (g.minutes && tb != null) {
@@ -1978,11 +1979,11 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
   }
   const dirUrl = (pts) => {
     const use = pts.length > 10 ? [pts[0], ...pts.slice(1, -1).filter((_, i, a) => i % Math.ceil(a.length / 8) === 0).slice(0, 8), pts[pts.length - 1]] : pts;
-    if (use.length < 2) return use.length ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(qOf(use[0]))}` : "";
+    if (use.length < 2) return use.length ? `https://www.google.com/maps/search/?api=1&hl=ko&query=${encodeURIComponent(qOf(use[0]))}` : "";
     const mid = use.slice(1, -1).map(qOf).join("|");
-    return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(qOf(use[0]))}&destination=${encodeURIComponent(qOf(use[use.length - 1]))}${mid ? `&waypoints=${encodeURIComponent(mid)}` : ""}`;
+    return `https://www.google.com/maps/dir/?api=1&hl=ko&origin=${encodeURIComponent(qOf(use[0]))}&destination=${encodeURIComponent(qOf(use[use.length - 1]))}${mid ? `&waypoints=${encodeURIComponent(mid)}` : ""}`;
   };
-  const placeUrl = (p) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(qOf(p))}`;
+  const placeUrl = (p) => `https://www.google.com/maps/search/?api=1&hl=ko&query=${encodeURIComponent(qOf(p))}`;
   function drawMap(located) {
     const W = 340, H = 240, pad = 30;
     const midLat = located.reduce((a, p) => a + p.geo.lat, 0) / located.length;
@@ -2171,7 +2172,7 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
     const e = encodeURIComponent(q);
     const h = (tag || q).replace(/[\s·.,'’&()\-]/g, "");
     return [
-      link(`https://www.google.com/maps/search/?api=1&query=${e}`, "지도"),
+      link(`https://www.google.com/maps/search/?api=1&hl=ko&query=${e}`, "지도"),
       link(`https://www.youtube.com/results?search_query=${e}`, "유튜브"),
       h ? link(`https://www.instagram.com/explore/tags/${encodeURIComponent(h)}/`, "인스타") : null,
     ];
@@ -2226,7 +2227,7 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
     if (dest) box.append(el("div", { class:"rc-act" },
       link(`https://www.youtube.com/results?search_query=${encodeURIComponent(dest + " 여행 브이로그")}`, "유튜브 여행 영상"),
       link(`https://www.instagram.com/explore/tags/${encodeURIComponent(dest.replace(/\s/g, "") + "여행")}/`, "인스타 #" + dest.replace(/\s/g, "") + "여행"),
-      link(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dest + " 맛집")}`, "지도에서 맛집")));
+      link(`https://www.google.com/maps/search/?api=1&hl=ko&query=${encodeURIComponent(dest + " 맛집")}`, "지도에서 맛집")));
     out.append(box);
   }
   function renderCities(active) {
