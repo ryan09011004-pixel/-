@@ -778,8 +778,15 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
 .set-del{display:block;margin:18px auto 0;border:0;background:transparent;color:var(--danger);font-size:.9rem;min-height:44px;padding:0 16px}
 
 /* 안내판 국기 */
-.bflag{flex:none;width:36px;height:24px;border-radius:5px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 2px 6px rgba(0,0,0,.5);display:block}
-.bflag svg{width:100%;height:100%;display:block}
+.bflag,.flagcloth{flex:none;position:relative;display:block;width:36px;height:24px;border-radius:3px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.55),0 4px 10px rgba(0,0,0,.35)}
+.bflag svg,.flagcloth svg{width:100%;height:100%;display:block}
+/* 천 느낌: 부드러운 주름 음영 + 가장자리 얇은 선, 천천히 흔들림 */
+.bflag::after,.flagcloth::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(100deg,rgba(255,255,255,.20) 0%,rgba(0,0,0,.10) 18%,rgba(255,255,255,.14) 36%,rgba(0,0,0,.14) 56%,rgba(255,255,255,.10) 74%,rgba(0,0,0,.12) 92%,rgba(255,255,255,.18) 100%) 0 0/200% 100%,
+    linear-gradient(rgba(255,255,255,.12),transparent 40%,rgba(0,0,0,.12));
+  box-shadow:inset 0 0 0 .5px rgba(0,0,0,.28),inset 0 0 0 1px rgba(255,255,255,.06);animation:cloth 7s ease-in-out infinite alternate}
+@keyframes cloth{from{background-position:0 0,0 0}to{background-position:100% 0,0 0}}
+@media (prefers-reduced-motion:reduce){.bflag::after,.flagcloth::after{animation:none}}
 .route-row{gap:8px}
 
 .route-row .flap{width:var(--fw,30px);height:calc(var(--fw,30px) * 1.34);font-size:calc(var(--fw,30px) * .72)}
@@ -788,7 +795,7 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
 .route-row{min-width:0}
 
 .trip-card .tc-ic.flagimg,.trip-card[style*="--tc"] .tc-ic.flagimg{background:transparent}
-.tc-ic.flagimg svg{width:40px;height:27px;border-radius:5px;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 2px 6px rgba(0,0,0,.45)}
+.tc-ic.flagimg .flagcloth{width:38px;height:25.33px}
 </style>
 
 <div class="app">
@@ -1201,38 +1208,48 @@ Rules: 24-hour times. For airports write a short Korean city/airport name plus t
     for (const [cc, ws] of CC_CITY) if (ws.some(w => t.includes(w.replace(/\s+/g, "")))) return cc;
     return "";
   }
+  // 별 모양 (중심, 바깥 반지름, 회전)
+  const star = (cx, cy, R, rot = 0, n = 5, k = .382) => "M" + Array.from({ length: n * 2 }, (_, i) => {
+    const r = i % 2 ? R * k : R, a = (rot - 90 + i * 180 / n) * Math.PI / 180;
+    return (cx + r * Math.cos(a)).toFixed(2) + " " + (cy + r * Math.sin(a)).toFixed(2);
+  }).join("L") + "z";
+  // 태극기: 국기 규격(괘 길이 H/4, 두께 H/24, 태극 지름 H/2, 대각선 33.69°)에 맞춘다
+  const KR_GWAE = (x, y, rot, bars) => `<g transform="translate(${x} ${y}) rotate(${rot})">` + bars.map((solid, i) => {
+    const yy = -2 + i * 1.5;
+    return solid ? `<rect x="-3" y="${yy}" width="6" height="1"/>` : `<rect x="-3" y="${yy}" width="2.75" height="1"/><rect x=".25" y="${yy}" width="2.75" height="1"/>`;
+  }).join("") + "</g>";
+  const UJ = (w, h) => `<svg width="${w}" height="${h}" viewBox="0 0 60 30" preserveAspectRatio="none"><clipPath id="ujc"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#ujc)" stroke="#c8102e" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6"/></svg>`;
   const FLAG = {
     jp: '<rect width="36" height="24" fill="#fff"/><circle cx="18" cy="12" r="7.2" fill="#bc002d"/>',
-    kr: '<rect width="36" height="24" fill="#fff"/><g transform="rotate(-33.69 18 12)"><circle cx="18" cy="12" r="6" fill="#0047a0"/><path d="M12 12a6 6 0 0 1 12 0 3 3 0 0 1-6 0 3 3 0 0 0-6 0z" fill="#cd2e3a"/></g>'
-      + '<g fill="#000"><g transform="translate(6.6 4.4) rotate(-56.31)"><rect x="-3" y="-2" width="6" height=".9"/><rect x="-3" y="-.45" width="6" height=".9"/><rect x="-3" y="1.1" width="6" height=".9"/></g>'
-      + '<g transform="translate(29.4 19.6) rotate(-56.31)"><rect x="-3" y="-2" width="2.6" height=".9"/><rect x=".4" y="-2" width="2.6" height=".9"/><rect x="-3" y="-.45" width="2.6" height=".9"/><rect x=".4" y="-.45" width="2.6" height=".9"/><rect x="-3" y="1.1" width="2.6" height=".9"/><rect x=".4" y="1.1" width="2.6" height=".9"/></g>'
-      + '<g transform="translate(29.4 4.4) rotate(56.31)"><rect x="-3" y="-2" width="2.6" height=".9"/><rect x=".4" y="-2" width="2.6" height=".9"/><rect x="-3" y="-.45" width="6" height=".9"/><rect x="-3" y="1.1" width="2.6" height=".9"/><rect x=".4" y="1.1" width="2.6" height=".9"/></g>'
-      + '<g transform="translate(6.6 19.6) rotate(56.31)"><rect x="-3" y="-2" width="6" height=".9"/><rect x="-3" y="-.45" width="2.6" height=".9"/><rect x=".4" y="-.45" width="2.6" height=".9"/><rect x="-3" y="1.1" width="6" height=".9"/></g></g>',
-    vn: '<rect width="36" height="24" fill="#da251d"/><path d="M18 5.5l1.6 4.9h5.1l-4.1 3 1.6 4.9-4.2-3-4.2 3 1.6-4.9-4.1-3h5.1z" fill="#ff0"/>',
+    kr: '<rect width="36" height="24" fill="#fff"/><g transform="translate(18 12) rotate(-56.31)"><circle r="6" fill="#cd2e3a"/><path d="M0-6a3 3 0 0 0 0 6a3 3 0 0 1 0 6a6 6 0 0 1 0-12z" fill="#0047a0"/></g>'
+      + '<g fill="#000">' + KR_GWAE(8.85, 5.9, -56.31, [1,1,1]) + KR_GWAE(27.15, 18.1, -56.31, [0,0,0]) + KR_GWAE(27.15, 5.9, 56.31, [0,1,0]) + KR_GWAE(8.85, 18.1, 56.31, [1,0,1]) + '</g>',
+    vn: `<rect width="36" height="24" fill="#da251d"/><path d="${star(18, 12.4, 7.2)}" fill="#ff0"/>`,
     th: '<rect width="36" height="24" fill="#a51931"/><rect y="4" width="36" height="16" fill="#f4f5f8"/><rect y="8" width="36" height="8" fill="#2d2a4a"/>',
-    tw: '<rect width="36" height="24" fill="#fe0000"/><rect width="18" height="12" fill="#000095"/><circle cx="9" cy="6" r="3.2" fill="#fff"/>',
-    cn: '<rect width="36" height="24" fill="#ee1c25"/><path d="M6 2.6l1.1 3.4h3.6l-2.9 2.1 1.1 3.4L6 9.4l-2.9 2.1 1.1-3.4-2.9-2.1h3.6z" fill="#ff0"/>',
-    hk: '<rect width="36" height="24" fill="#de2910"/><g fill="#fff">' + [0,72,144,216,288].map(a => `<ellipse cx="18" cy="8.6" rx="1.9" ry="3.4" transform="rotate(${a} 18 12)"/>`).join("") + '</g>',
-    mo: '<rect width="36" height="24" fill="#00785e"/><circle cx="18" cy="12" r="4" fill="#fff"/>',
-    sg: '<rect width="36" height="24" fill="#fff"/><rect width="36" height="12" fill="#ef3340"/><circle cx="8" cy="6" r="3.6" fill="#fff"/><circle cx="9.4" cy="6" r="3.4" fill="#ef3340"/>',
-    ph: '<rect width="36" height="24" fill="#ce1126"/><rect width="36" height="12" fill="#0038a8"/><path d="M0 0l15 12L0 24z" fill="#fff"/><circle cx="5" cy="12" r="2.2" fill="#fcd116"/>',
-    us: '<rect width="36" height="24" fill="#fff"/>' + [0,2,4,6,8,10,12].map(i => `<rect y="${i * 24 / 13}" width="36" height="${24 / 13}" fill="#b22234"/>`).join("") + '<rect width="15" height="13" fill="#3c3b6e"/>',
+    tw: `<rect width="36" height="24" fill="#fe0000"/><rect width="18" height="12" fill="#000095"/><path d="${star(9, 6, 4.4, 0, 12, .62)}" fill="#fff"/><circle cx="9" cy="6" r="2.25" fill="#000095"/><circle cx="9" cy="6" r="1.9" fill="#fff"/>`,
+    cn: `<rect width="36" height="24" fill="#ee1c25"/><g fill="#ffde00"><path d="${star(6, 6, 3.6)}"/><path d="${star(12, 2.4, 1.2, 23)}"/><path d="${star(14.4, 4.8, 1.2, 46)}"/><path d="${star(14.4, 8.4, 1.2, 70)}"/><path d="${star(12, 10.8, 1.2, 21)}"/></g>`,
+    hk: '<rect width="36" height="24" fill="#de2910"/><g fill="#fff">' + [0,72,144,216,288].map(a => `<path d="M18 12c-2.6-1.2-3.2-4.6-1-6.6c.4 1.6 1.6 2.4 2.6 2.6c-1.6.8-2 2.6-1.6 4z" transform="rotate(${a} 18 12)"/>`).join("") + '</g>',
+    mo: `<rect width="36" height="24" fill="#00785e"/><path d="M13 15.2q5 2.4 10 0l-.6 1.4q-4.4 1.8-8.8 0z" fill="#fff"/><path d="M14.4 13.6c0-3 1.6-5.2 3.6-6.2c2 1 3.6 3.2 3.6 6.2z" fill="#fff"/><g fill="#fc0"><path d="${star(18, 4.6, 1.3)}"/><path d="${star(14.2, 6, .8, -30)}"/><path d="${star(21.8, 6, .8, 30)}"/><path d="${star(11.8, 8.4, .8, -55)}"/><path d="${star(24.2, 8.4, .8, 55)}"/></g>`,
+    sg: `<rect width="36" height="24" fill="#fff"/><rect width="36" height="12" fill="#ef3340"/><circle cx="7.6" cy="6" r="3.8" fill="#fff"/><circle cx="9.2" cy="6" r="3.6" fill="#ef3340"/><g fill="#fff">${[[11.4,3.6],[13.6,5.2],[12.8,7.9],[10,7.9],[9.2,5.2]].map(([x, y]) => `<path d="${star(x, y, .8)}"/>`).join("")}</g>`,
+    ph: `<rect width="36" height="24" fill="#ce1126"/><rect width="36" height="12" fill="#0038a8"/><path d="M0 0l20.8 12L0 24z" fill="#fff"/><path d="${star(7, 12, 3.6, 0, 8, .45)}" fill="#fcd116"/><circle cx="7" cy="12" r="1.7" fill="#fcd116"/><g fill="#fcd116"><path d="${star(2.2, 3, .9)}"/><path d="${star(2.2, 21, .9)}"/><path d="${star(16.6, 12, .9, 90)}"/></g>`,
+    us: '<rect width="36" height="24" fill="#fff"/>' + [0,2,4,6,8,10,12].map(i => `<rect y="${(i * 24 / 13).toFixed(2)}" width="36" height="${(24 / 13).toFixed(2)}" fill="#b22234"/>`).join("") + '<rect width="14.4" height="12.92" fill="#3c3b6e"/><g fill="#fff">'
+      + Array.from({ length: 9 }, (_, r) => Array.from({ length: r % 2 ? 5 : 6 }, (_, c) => `<circle cx="${(1.2 + c * 2.4 + (r % 2 ? 1.2 : 0)).toFixed(1)}" cy="${(.75 + r * 1.42).toFixed(2)}" r=".42"/>`).join("")).join("") + '</g>',
     fr: '<rect width="36" height="24" fill="#fff"/><rect width="12" height="24" fill="#002395"/><rect x="24" width="12" height="24" fill="#ed2939"/>',
     it: '<rect width="36" height="24" fill="#fff"/><rect width="12" height="24" fill="#009246"/><rect x="24" width="12" height="24" fill="#ce2b37"/>',
     de: '<rect width="36" height="8" fill="#000"/><rect y="8" width="36" height="8" fill="#dd0000"/><rect y="16" width="36" height="8" fill="#ffce00"/>',
     es: '<rect width="36" height="24" fill="#aa151b"/><rect y="6" width="36" height="12" fill="#f1bf00"/>',
-    gb: '<rect width="36" height="24" fill="#012169"/><path d="M0 0l36 24M36 0L0 24" stroke="#fff" stroke-width="4.8"/><path d="M0 0l36 24M36 0L0 24" stroke="#c8102e" stroke-width="1.6"/><path d="M18 0v24M0 12h36" stroke="#fff" stroke-width="8"/><path d="M18 0v24M0 12h36" stroke="#c8102e" stroke-width="4.8"/>',
-    au: '<rect width="36" height="24" fill="#012169"/><g fill="#fff"><circle cx="9" cy="18" r="2"/><circle cx="27" cy="5" r="1.2"/><circle cx="31" cy="11" r="1.2"/><circle cx="27" cy="19" r="1.2"/><circle cx="23" cy="12" r="1.2"/></g>',
-    my: '<rect width="36" height="24" fill="#fff"/>' + [0,2,4,6,8,10,12].map(i => `<rect y="${i * 24 / 14}" width="36" height="${24 / 14}" fill="#cc0001"/>`).join("") + '<rect width="18" height="13.7" fill="#010066"/><circle cx="7" cy="6.8" r="4" fill="#fc0"/><circle cx="8.4" cy="6.8" r="3.4" fill="#010066"/>',
+    gb: UJ(36, 24),
+    au: `<rect width="36" height="24" fill="#012169"/>${UJ(18, 12)}<g fill="#fff"><path d="${star(9, 18, 2.6, 0, 7, .45)}"/><path d="${star(27, 20, 1.3, 0, 7, .45)}"/><path d="${star(22.6, 11, 1.3, 0, 7, .45)}"/><path d="${star(27, 4.6, 1.3, 0, 7, .45)}"/><path d="${star(31, 9.6, 1.3, 0, 7, .45)}"/><path d="${star(29.4, 13.4, .7)}"/></g>`,
+    my: '<rect width="36" height="24" fill="#fff"/>' + [0,2,4,6,8,10,12].map(i => `<rect y="${(i * 24 / 14).toFixed(2)}" width="36" height="${(24 / 14).toFixed(2)}" fill="#cc0001"/>`).join("") + `<rect width="18" height="13.71" fill="#010066"/><circle cx="6.6" cy="6.86" r="4.4" fill="#fc0"/><circle cx="8.1" cy="6.86" r="3.7" fill="#010066"/><path d="${star(12.6, 6.86, 3.1, 0, 14, .45)}" fill="#fc0"/>`,
     id: '<rect width="36" height="24" fill="#fff"/><rect width="36" height="12" fill="#ce1126"/>',
-    mn: '<rect width="36" height="24" fill="#015197"/><rect width="12" height="24" fill="#c4272f"/><rect x="24" width="12" height="24" fill="#c4272f"/><circle cx="6" cy="9" r="1.6" fill="#f9cf02"/>',
+    mn: `<rect width="36" height="24" fill="#015197"/><rect width="12" height="24" fill="#c4272f"/><rect x="24" width="12" height="24" fill="#c4272f"/><g fill="#f9cf02"><path d="M6 3.2l.9 1.6H5.1z"/><circle cx="6" cy="6.4" r="1.2"/><path d="M4.2 8.2h3.6v.7H4.2zM4.2 16.6h3.6v.7H4.2zM4.2 9.6h3.6l-1.8 1.2zM4.2 15.2h3.6l-1.8-1.2zM3.2 9.6h.7v7.7h-.7zM8.1 9.6h.7v7.7h-.7z"/><circle cx="6" cy="12.7" r="1.4"/></g>`,
   };
   const FLAG_NAME = { kr:"대한민국", jp:"일본", vn:"베트남", th:"태국", tw:"대만", cn:"중국", hk:"홍콩", mo:"마카오", sg:"싱가포르", ph:"필리핀", us:"미국", fr:"프랑스", it:"이탈리아", de:"독일", es:"스페인", gb:"영국", au:"호주", my:"말레이시아", id:"인도네시아", mn:"몽골" };
+  const flagSvg = cc => `<svg viewBox="0 0 36 24" preserveAspectRatio="none" aria-hidden="true">${FLAG[cc].replace(/id="ujc"/g, 'id="ujc-' + cc + '"').replace(/url\(#ujc\)/g, 'url(#ujc-' + cc + ')')}</svg>`;
   function setFlag(box, cc) {
     box.textContent = ""; box.hidden = !FLAG[cc];
     if (!FLAG[cc]) return;
     box.setAttribute("title", FLAG_NAME[cc] || "");
-    box.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 36 24" aria-hidden="true">${FLAG[cc]}</svg>`);
+    box.insertAdjacentHTML("afterbegin", flagSvg(cc));
   }
   // 글자판 크기를 안내판 폭에 맞춘다 (긴 도시 이름도 넘치지 않게)
   function fitBoard() {
@@ -3013,7 +3030,7 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
       const TC = ["#6fa8ff","#86e0b8","#f2b27a","#d79bff","#ff8fb1","#7fd8e6","#e6d36f","#ff9f86"];
       let h = 0; for (const ch of String(r.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
       const card = el("button", { class:"trip-card", type:"button", style:`--tc:${TC[h % TC.length]}` },
-        (() => { const cc = ccOf(r), lc = { GU:"us", MP:"us" }[cc] || cc.toLowerCase(); if (FLAG[lc]) { const f = el("span", { class:"tc-ic flagimg", role:"img", "aria-label": FLAG_NAME[lc] || cc }); f.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 36 24" aria-hidden="true">${FLAG[lc]}</svg>`); return f; } return el("span", { class:"tc-ic" }, globeSvg()); })(),
+        (() => { const cc = ccOf(r), lc = { GU:"us", MP:"us" }[cc] || cc.toLowerCase(); if (FLAG[lc]) { const f = el("span", { class:"tc-ic flagimg", role:"img", "aria-label": FLAG_NAME[lc] || cc }); f.insertAdjacentHTML("afterbegin", `<i class="flagcloth">${flagSvg(lc)}</i>`); return f; } return el("span", { class:"tc-ic" }, globeSvg()); })(),
         el("span", { class:"tc-tx" },
           el("b", { text: r.name || [r.to, "여행"].filter(Boolean).join(" ") || "이름 없는 여행" }),
           el("small", { text: [r.from && r.to ? `${r.from} → ${r.to}` : r.to || "", r.startDate ? `${r.startDate.slice(5).replace("-", ".")}${r.endDate ? " – " + r.endDate.slice(5).replace("-", ".") : ""}` : "", n ? `${n}박 ${n + 1}일` : ""].filter(Boolean).join(" · ") || (r.kind === "domestic" ? "국내 여행" : "국외 여행") })),
