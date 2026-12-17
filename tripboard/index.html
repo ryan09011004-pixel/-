@@ -761,7 +761,7 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
 
     <section class="screen" data-ch="5" aria-labelledby="t5">
       <header class="ch-h"><span class="no">06</span><h2 id="t5">여행 일정표</h2></header>
-      <div class="preview" aria-label="여정 일정표" id="preview"></div>
+      <div class="preview" aria-label="여정 일정표" id="preview" hidden></div>
       <button class="make" id="make" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>여행 계획표 만들기</button>
     </section>
   </main>
@@ -1436,31 +1436,28 @@ If you are not confident which property this is, reply {"found":false,"reason":"
     }
     return rules.length ? { rules, ph, complex, raw:t } : { complex:true, raw:t, ph };
   }
-  const hm = (m) => { m = ((m % 1440) + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
-  const rangesTxt = (rs) => rs.map(([a, b]) => `${hm(a)}–${b >= 1440 ? "다음날 " : ""}${hm(b)}`).join(", ");
-  function judgeHours(text, date, time) {
+  // 오전/오후 표기: 11:00 → 오전 11:00, 17:30 → 오후 5:30, 24:00 → 자정
+  const hm = (m) => { if (m === 1440) return "자정"; m = ((m % 1440) + 1440) % 1440; const h = Math.floor(m / 60), mm = String(m % 60).padStart(2, "0"); return `${h < 12 ? "오전" : "오후"} ${h % 12 || 12}:${mm}`; };
+  const rangesTxt = (rs) => rs.map(([a, b]) => (a === 0 && b >= 1440) ? "24시간" : `${hm(a)} – ${b > 1440 ? "다음날 " + hm(b - 1440) : hm(b)}`).join(", ");
+  const ohKo = (raw) => String(raw).replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su)\b/g, (d) => OH_K[OH_D.indexOf(d)]).replace(/\bPH\b/g, "공휴일").replace(/\boff\b|\bclosed\b/gi, "휴무").replace(/(\d{1,2}):(\d{2})/g, (_, h, m) => hm(+h * 60 + +m));
+  // 그날(또는 요일별) 영업시간만 보여 준다
+  function judgeHours(text, date) {
     const oh = parseOH(text), d = parseD(date);
-    if (!oh || (!oh.rules?.length && !oh.all)) return { lv:"unk", head:"영업시간", sub: text, ph: oh?.ph };
+    if (!oh || (!oh.rules?.length && !oh.all)) return { lv:"unk", head:"영업시간", sub: ohKo(text), ph: oh?.ph };
     const dayRule = (dow) => { if (oh.all) return { ranges:[[0, 1440]] }; let cur = null; for (const r of oh.rules) if (!r.days || r.days.has(dow)) cur = r; return cur; };
     if (!d) {
-      const offDays = [0,1,2,3,4,5,6].filter(k => { const r = dayRule(k); return r ? r.off : !oh.complex; });
-      return { lv:"unk", head: oh.all ? "24시간 영업" : "영업시간", sub: `${text}${offDays.length && offDays.length < 7 ? ` (${offDays.map(k => OH_K[k]).join("·")} 휴무)` : ""} · 날짜를 고르면 그날 영업 여부를 알려 줘요`, ph: oh.ph };
+      // 날짜가 없으면 요일별로 같은 시간끼리 묶어 보여 준다
+      const per = [1,2,3,4,5,6,0].map(k => { const r = dayRule(k); return [k, !r ? (oh.complex ? "?" : "휴무") : r.off ? "휴무" : rangesTxt(r.ranges)]; });
+      const groups = []; for (const [k, t] of per) { const g = groups[groups.length - 1]; if (g && g.t === t) g.ks.push(k); else groups.push({ t, ks:[k] }); }
+      const lab = (ks) => ks.length > 2 ? `${OH_K[ks[0]]}–${OH_K[ks[ks.length - 1]]}` : ks.map(k => OH_K[k]).join("·");
+      const off = per.filter(([, t]) => t === "휴무").map(([k]) => OH_K[k]);
+      if (groups.length === 1) return { lv:"ok", head: oh.all ? "24시간 영업" : `매일 ${groups[0].t}`, sub:"", ph: oh.ph };
+      return { lv:"ok", head:`영업시간`, sub: groups.map(g => `${lab(g.ks)} ${g.t}`).join(" / "), ph: oh.ph };
     }
-    const dow = d.getDay(), lab = shortD(date), r = dayRule(dow);
-    if (!r) return oh.complex ? { lv:"unk", head:`${lab} 영업시간`, sub:text, ph:oh.ph } : { lv:"no", head:`${lab} 휴무`, sub:"이날은 영업하지 않아요", ph:oh.ph };
-    if (r.off) return { lv:"no", head:`${lab} 휴무`, sub:"이날은 문을 닫아요. 다른 날로 옮겨 보세요", ph:oh.ph };
-    const rs = r.ranges, hours = rangesTxt(rs);
-    const tm = /^(\d{2}):(\d{2})$/.exec(time || "");
-    if (!tm) return { lv:"ok", head:`${lab} 영업 ${hours}`, sub:"", ph:oh.ph };
-    const v = +tm[1] * 60 + +tm[2];
-    if (rs.some(([a, b]) => (v >= a && v < b) || (v + 1440 >= a && v + 1440 < b))) {
-      const end = rs.find(([a, b]) => v >= a && v < b)?.[1];
-      const left = end != null ? end - v : null;
-      return { lv: left != null && left < 60 ? "warn" : "ok", head:`${time} 방문 가능`, sub: left != null && left < 60 ? `${hm(end)}에 문 닫아요 (${left}분 남음)` : `영업 ${hours}`, ph:oh.ph };
-    }
-    const next = rs.map(x => x[0]).filter(a => a > v).sort((a, b) => a - b)[0];
-    if (next != null) return { lv:"warn", head: rs.some(([a, b]) => b <= v) ? `${time}은 브레이크타임` : `${time}은 영업 전`, sub:`${hm(next)}부터 영업 · ${hours}`, ph:oh.ph };
-    return { lv:"no", head:`${time}엔 영업 끝`, sub:`영업 ${hours}`, ph:oh.ph };
+    const lab = shortD(date), r = dayRule(d.getDay());
+    if (!r) return oh.complex ? { lv:"unk", head:`${lab} 영업시간`, sub: ohKo(text), ph: oh.ph } : { lv:"no", head:`${lab} 휴무`, sub:"이날은 문을 닫아요", ph: oh.ph };
+    if (r.off) return { lv:"no", head:`${lab} 휴무`, sub:"이날은 문을 닫아요. 다른 날로 옮겨 보세요", ph: oh.ph };
+    return { lv:"ok", head:`${lab} 영업`, sub: rangesTxt(r.ranges), ph: oh.ph };
   }
   async function fetchHours(p) {
     const pl = p.place || {};
@@ -1562,7 +1559,7 @@ Reply ONLY JSON: {"known":true,"opening_hours":"<OpenStreetMap opening_hours syn
       if (hoursBusy) { hoursEl.append(svgIcon("clock"), el("span", { text:"영업시간 확인 중…" })); return; }
       const h = p.hours;
       if (!h || !h.text) { hoursEl.classList.add("unk"); hoursEl.append(svgIcon("clock"), el("span", {}, document.createTextNode("영업시간 정보가 없어요 · "), glink)); return; }
-      const v = judgeHours(h.text, p.date, p.time);
+      const v = judgeHours(h.text, p.date);
       hoursEl.classList.add(v.lv);
       const line = el("span", {}, el("b", { text: v.head }), v.sub ? document.createTextNode(" · " + v.sub) : null);
       hoursEl.append(svgIcon("clock"), el("div", {}, line, el("small", {}, document.createTextNode(`${h.src === "ai" ? "Claude 추정 — 확인 필요" : "OpenStreetMap 정보"}${v.ph ? " · 공휴일엔 다를 수 있어요" : ""} · `), glink)));
@@ -1596,7 +1593,7 @@ Reply ONLY JSON: {"known":true,"opening_hours":"<OpenStreetMap opening_hours syn
       const from = editDay; p.date = date.value; renderHours(); renderPlans(); changed();
       if (days().length && planDayOf(p) !== from) { const i = days().indexOf(p.date); undoable(`${p.text.trim()} → ${i >= 0 ? `${i + 1}일차` : "날짜 미정"}`, () => { p.date = from; renderPlans(); changed(); }); }
     };
-    time.oninput = () => { p.time = time.value; renderHours(); changed(); };
+    time.oninput = () => { p.time = time.value; changed(); };
     del.onclick = () => {
       const at = S.plans.indexOf(p);
       S.plans = S.plans.filter(x => x !== p); renderPlans(); changed();
@@ -1609,6 +1606,7 @@ Reply ONLY JSON: {"known":true,"opening_hours":"<OpenStreetMap opening_hours syn
   // ---------- preview ----------
   const renderPreview = () => {
     const pv = $("preview"); pv.textContent = "";
+    if (pv.hidden) return;
     const from = S.from.trim(), to = S.to.trim();
     pv.append(el("div", { class:"pv-route" }, from || "출발지", el("i", { text:"→" }), to || "도착지"));
     if (backFromV() && (backFromV() !== to || backToV() !== from)) pv.append(el("div", { class:"pv-meta", text:`오는 편 ${backFromV()} → ${backToV() || "도착지"}` }));
@@ -2013,8 +2011,8 @@ Reply ONLY JSON: {"known":true,"opening_hours":"<OpenStreetMap opening_hours syn
     tight.forEach(t => checks.push(`이동 시간이 빠듯해요 — ${t}`));
     for (const p of S.plans) {
       if (isBlankPlan(p) || !p.hours?.text || !p.date) continue;
-      const v = judgeHours(p.hours.text, p.date, p.time);
-      if (v.lv === "no" || v.lv === "warn") checks.push(`${p.text.trim()} — ${v.head}${v.sub ? ` (${v.sub})` : ""}`);
+      const v = judgeHours(p.hours.text, p.date);
+      if (v.lv === "no") checks.push(`${p.text.trim()} — ${v.head}${v.sub ? ` (${v.sub})` : ""}`);
     }
     const loose = plans.filter(p => !p.date || !ds.includes(p.date));
     if (loose.length) checks.push(`날짜를 안 정한 일정 ${loose.length}개: ${loose.map(p => p.text.trim()).join(", ")}`);
