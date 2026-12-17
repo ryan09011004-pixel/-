@@ -15,7 +15,8 @@ for f in manifest.webmanifest sw.js icon-192.png icon-512.png apple-touch-icon.p
 FJ=""; for k in "${!FILES[@]}"; do FJ+="\"$k\":\"$(sha1sum "${FILES[$k]}" | cut -d' ' -f1)\","; done
 NJ=""; for f in "${FNS[@]}"; do NJ+="\"$f\":\"$(sha256sum "$DIR/netlify/$f.zip" | cut -d' ' -f1)\","; done
 RES=$(curl -sS -X POST "$API/sites/$SITE/deploys" -H "$AUTH" -H "Content-Type: application/json" -d "{\"files\":{${FJ%,}},\"functions\":{${NJ%,}}}")
-ID=$(echo "$RES" | python3 -c "import json,sys;print(json.load(sys.stdin)['id'])")
+ID=$(echo "$RES" | python3 -c "import json,sys;print(json.load(sys.stdin).get('id',''))" 2>/dev/null || true)
+if [ -z "$ID" ]; then echo "넷이 배포를 거절했어요: $(echo "$RES" | head -c 400)"; exit 3; fi
 NEED=$(echo "$RES" | python3 -c "import json,sys;d=json.load(sys.stdin);print(' '.join(d.get('required') or []),'|',' '.join(d.get('required_functions') or []))")
 for k in "${!FILES[@]}"; do
   if echo "$NEED" | grep -q "$(sha1sum "${FILES[$k]}" | cut -d' ' -f1)"; then curl -sS -X PUT "$API/deploys/$ID/files${k}" -H "$AUTH" -H "Content-Type: application/octet-stream" --data-binary @"${FILES[$k]}" -o /dev/null -w "$k %{http_code}\n"; fi
