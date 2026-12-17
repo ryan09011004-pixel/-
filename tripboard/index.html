@@ -739,7 +739,8 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
 .trip-card{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border:0;background:var(--surface);color:var(--ink);border-radius:var(--r);padding:14px;transition:transform 160ms var(--ease-out),background-color 160ms ease}
 .trip-card:active{transform:scale(.98)}
 .tc-ic{width:44px;height:44px;border-radius:14px;background:rgba(111,168,255,.12);color:var(--sig);display:grid;place-items:center}
-.trip-card[style*="--tc"]{background:color-mix(in srgb,var(--tc) 9%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc) 30%,transparent)}
+.trip-card[style*="--tc"]{background:color-mix(in srgb,var(--tc) 30%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc) 55%,transparent)}
+.trip-card[style*="--tc"] .tc-tx small{color:rgba(237,241,245,.78)}
 .trip-card[style*="--tc"] .tc-ic{background:color-mix(in srgb,var(--tc) 20%,transparent);color:var(--tc)}
 .tc-ic svg{width:22px;height:22px}
 .tc-ic.flag{font-size:1.6rem;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
@@ -750,9 +751,31 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
 .tc-tx small{display:block;color:var(--muted);font-size:.8rem;font-family:var(--font-mono);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tc-share{font-family:var(--font-serif);font-size:.74rem;color:#000;background:var(--sig);border-radius:99px;padding:2px 9px}
 .home .make{margin-top:4px}
+.home{display:flex;flex-direction:column}
+.home-in{flex:none}
+.home-foot{position:sticky;bottom:0;margin-top:auto;display:flex;justify-content:flex-end;padding:0 18px max(16px,env(safe-area-inset-bottom,0px));pointer-events:none}
+.home-edit{pointer-events:auto;border:0;border-radius:99px;background:var(--surface);color:var(--ink);font-family:var(--font-serif);font-size:.86rem;min-height:36px;padding:0 16px;box-shadow:var(--shadow)}
+.home.editing .home-edit{background:var(--ink);color:#000}
+.tc-row{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:center}
+.home.editing .tc-row{grid-template-columns:minmax(0,1fr) 44px}
+.tc-del{display:none;width:44px;height:44px;border:0;border-radius:14px;background:rgba(255,139,130,.14);color:var(--danger);place-items:center}
+.home.editing .tc-del{display:grid}
+.tc-del svg{width:20px;height:20px}
+.cfm{position:absolute;inset:0;z-index:45;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:24px}
+.cfm-box{background:var(--surface);border-radius:var(--r);padding:20px;width:min(100%,340px);display:grid;gap:8px;box-shadow:var(--shadow)}
+.cfm-box h3{margin:0;font-family:var(--font-serif);font-weight:400;font-size:1.15rem;overflow-wrap:anywhere}
+.cfm-box p{margin:0;color:var(--muted);font-size:.86rem;line-height:1.5}
+.cfm-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cfm-acts button{border:0;border-radius:12px;min-height:46px;font-family:var(--font-serif);font-size:.95rem}
+.cfm-no{background:var(--sunken);color:var(--ink)}
+.cfm-yes{background:var(--danger);color:#000}
+.cfm-yes:disabled{opacity:.5}
 .join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}
 .join input{font-family:var(--font-mono);letter-spacing:.2em;text-transform:uppercase}
 .join .btn{padding:0 20px;border-radius:12px}
+.nt-join-h{margin-top:28px}
+#nt1 .join{margin-top:0;min-height:48px}
+#joinMsg{margin:8px 2px 0}
 .pick2,.pick3{display:grid;gap:10px}
 .pick2{grid-template-columns:1fr 1fr}
 .pick3{grid-template-columns:1fr 1fr 1fr}
@@ -909,16 +932,22 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
       <h2 class="home-h">내 여행</h2>
       <div class="trip-list" id="tripList"></div>
       <button class="make" id="newTrip" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>새로 만들기</button>
-      <div class="join"><input id="joinCode" style="text-transform:uppercase" placeholder="같이 하기 코드 6자리" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="같이 하기 코드"><button class="btn" id="joinGo" type="button">참여</button></div>
-      <p class="msg" id="joinMsg" role="status"></p>
     </div>
+    <div class="home-foot"><button class="home-edit" id="homeEdit" type="button" hidden>편집</button></div>
+  </div>
+  <div class="cfm" id="delAsk" role="alertdialog" aria-modal="true" aria-labelledby="delAskT" aria-describedby="delAskP" hidden>
+    <div class="cfm-box"><h3 id="delAskT"></h3><p id="delAskP"></p>
+      <div class="cfm-acts"><button class="cfm-no" id="delNo" type="button">취소</button><button class="cfm-yes" id="delYes" type="button">지우기</button></div></div>
   </div>
 
   <div class="sheet" id="newSheet" role="dialog" aria-modal="true" aria-labelledby="ntTitle" aria-hidden="true">
     <div class="sheet-bar"><button class="back" id="ntBack" type="button">← 취소</button><h2 id="ntTitle">새 여행</h2></div>
     <div class="sheet-body">
       <div id="nt1"><header class="ch-h"><h2>어디로 가세요?</h2></header>
-        <div class="pick2"><button type="button" class="pick-card" data-kind="domestic"><b>국내</b><small>국내 여행</small></button><button type="button" class="pick-card" data-kind="abroad"><b>국외</b><small>해외 여행</small></button></div></div>
+        <div class="pick2"><button type="button" class="pick-card" data-kind="domestic"><b>국내</b><small>국내 여행</small></button><button type="button" class="pick-card" data-kind="abroad"><b>국외</b><small>해외 여행</small></button></div>
+        <header class="ch-h nt-join-h"><h2>참여하기</h2></header>
+        <div class="join"><input id="joinCode" placeholder="같이 하기 코드 6자리" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="같이 하기 코드"><button class="btn" id="joinGo" type="button">참여</button></div>
+        <p class="msg" id="joinMsg" role="status"></p></div>
       <div id="nt2" hidden><header class="ch-h"><h2>무엇을 타고 가세요?</h2></header>
         <div class="pick3"><button type="button" class="pick-card" data-mode="car"><span class="pc-ic" data-icon="car"></span><b>자동차</b></button><button type="button" class="pick-card" data-mode="transit"><span class="pc-ic" data-icon="transit"></span><b>대중교통</b></button><button type="button" class="pick-card" data-mode="plane"><span class="pc-ic" data-icon="plane"></span><b>비행기</b></button></div></div>
       <div id="nt3" hidden><header class="ch-h"><h2>여행 이름</h2></header>
@@ -3021,9 +3050,31 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
   const flagOf = (cc) => String.fromCodePoint(...[...cc].map(c => 127397 + c.charCodeAt(0)));
   const globeSvg = () => { const s = modeSvg("plane"); s.textContent = ""; for (const d of ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z","M3 12h18","M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"]) { const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", d); s.append(p); } return s; };
   document.querySelectorAll(".pc-ic[data-icon]").forEach(n => n.append(modeSvg(n.dataset.icon)));
+  let homeEdit = false, delRow = null;
+  const setHomeEdit = (on) => { homeEdit = on; $("home").classList.toggle("editing", on); $("homeEdit").textContent = on ? "완료" : "편집"; };
+  const trashSvg = () => { const s = modeSvg("plane"); s.textContent = ""; for (const d of ["M3 6h18","M8 6V4h8v2","M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6","M10 11v6","M14 11v6"]) { const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", d); s.append(p); } return s; };
+  function askDel(r, title) {
+    delRow = r;
+    $("delAskT").textContent = `'${title}' 여행을 지울까요?`;
+    $("delAskP").textContent = r.code ? "내 목록에서만 지워져요. 같이 하는 사람의 여행은 그대로 남아요." : "지운 여행은 되돌릴 수 없어요.";
+    $("delAsk").hidden = false; $("delNo").focus();
+  }
+  const closeDel = () => { $("delAsk").hidden = true; delRow = null; };
+  $("homeEdit").onclick = () => setHomeEdit(!homeEdit);
+  $("delNo").onclick = closeDel;
+  $("delAsk").onclick = (e) => { if (e.target === $("delAsk")) closeDel(); };
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("delAsk").hidden) closeDel(); });
+  $("delYes").onclick = async () => {
+    const r = delRow; if (!r) return;
+    $("delYes").disabled = true;
+    if (r.id === curId) { stopShared(); clearTimeout(saveTimer); saveTimer = null; curId = null; }
+    await backend.remove(r.id).catch(() => {});
+    $("delYes").disabled = false; closeDel(); renderHome();
+  };
   async function renderHome() {
     const box = $("tripList"); box.textContent = "";
     const rows = await backend.list().catch(() => []);
+    $("homeEdit").hidden = !rows.length; if (!rows.length) setHomeEdit(false);
     if (!rows.length) box.append(el("p", { class:"home-empty", text:"아직 만든 여행이 없어요" }));
     for (const r of rows) {
       const n = nightsBetween(r.startDate, r.endDate);
@@ -3035,11 +3086,14 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
           el("b", { text: r.name || [r.to, "여행"].filter(Boolean).join(" ") || "이름 없는 여행" }),
           el("small", { text: [r.from && r.to ? `${r.from} → ${r.to}` : r.to || "", r.startDate ? `${r.startDate.slice(5).replace("-", ".")}${r.endDate ? " – " + r.endDate.slice(5).replace("-", ".") : ""}` : "", n ? `${n}박 ${n + 1}일` : ""].filter(Boolean).join(" · ") || (r.kind === "domestic" ? "국내 여행" : "국외 여행") })),
         el("span", { class:"tc-end" }, r.code ? el("span", { class:"tc-share", text:"같이" }) : null, el("span", { class:"tc-mode", title: MODE_NAME[r.mode || "plane"] }, modeSvg(r.mode || "plane"))));
-      card.onclick = () => openTrip(r.id);
-      box.append(card);
+      const title = card.querySelector(".tc-tx b").textContent;
+      card.onclick = () => homeEdit ? askDel(r, title) : openTrip(r.id);
+      const del = el("button", { class:"tc-del", type:"button", "aria-label": `${title} 지우기` }, trashSvg());
+      del.onclick = () => askDel(r, title);
+      box.append(el("div", { class:"tc-row" }, card, del));
     }
   }
-  function showHome() { renderHome(); $("home").hidden = false; $("home").scrollTop = 0; }
+  function showHome() { setHomeEdit(false); renderHome(); $("home").hidden = false; $("home").scrollTop = 0; }
   function hideHome() { $("home").hidden = true; }
   $("homeBtn").onclick = () => { stopShared(); if (touched && saveTimer) { clearTimeout(saveTimer); saveTimer = null; store.save(JSON.parse(JSON.stringify(S))).catch(() => {}); } showHome(); };
 
@@ -3053,7 +3107,7 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
   }
   function openSheet(id) { const sh = $(id); sh.classList.add("open"); sh.setAttribute("aria-hidden", "false"); }
   function closeSheet(id) { const sh = $(id); sh.classList.remove("open"); sh.setAttribute("aria-hidden", "true"); }
-  $("newTrip").onclick = () => { NT.kind = NT.mode = ""; $("ntName").value = ""; ntStep(1); openSheet("newSheet"); };
+  $("newTrip").onclick = () => { NT.kind = NT.mode = ""; $("ntName").value = ""; $("joinCode").value = ""; $("joinMsg").textContent = ""; ntStep(1); openSheet("newSheet"); };
   document.querySelectorAll("[data-kind]").forEach(b => b.onclick = () => { NT.kind = b.dataset.kind; if (NT.kind === "abroad") { NT.mode = "plane"; ntStep(3); } else ntStep(2); });
   document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { NT.mode = b.dataset.mode; ntStep(3); });
   const ntMake = () => { closeSheet("newSheet"); createTrip(NT.kind || "abroad", NT.mode || "plane", $("ntName").value.trim().slice(0, 40)); };
@@ -3067,14 +3121,14 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
     if (c.length !== 6) { msg.className = "msg err"; msg.textContent = "영어와 숫자 6자리 코드를 넣어 주세요."; return; }
     if (!shareDb) { msg.className = "msg err"; msg.textContent = "지금은 같이 하기를 쓸 수 없어요."; return; }
     const rows = await backend.list(); const have = rows.find(r => r.code === c);
-    if (have) { openTrip(have.id); return; }
+    if (have) { closeSheet("newSheet"); openTrip(have.id); return; }
     msg.textContent = "찾는 중…";
     let snap = null; try { snap = await shareDb.doc(`shared/${c}`).get(); } catch { snap = null; }
     if (!snap?.exists || !snap.data()?.state) { msg.className = "msg err"; msg.textContent = "그 코드의 여행을 찾지 못했어요. 코드를 다시 확인해 주세요."; return; }
     const st = normalize(snap.data().state); st.meta.code = c;
     const id = "s_" + c; await backend.save(id, st);
     $("joinCode").value = ""; msg.textContent = "";
-    openTrip(id);
+    closeSheet("newSheet"); openTrip(id);
   }
   $("joinGo").onclick = joinCode;
   $("joinCode").onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); joinCode(); } };
@@ -3116,7 +3170,7 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
       ensureCode().then(() => { if ($("setSheet").classList.contains("open")) renderSettings(); });
     } else {
       const cb = el("button", { class:"code-box", type:"button", "aria-label":"코드 복사" }, ...S.meta.code.split("").map(ch => el("span", { class:"flap code", text: ch })));
-      const m = el("p", { class:"set-note", text: joined ? "같이 하자고 받은 코드예요. 다른 사람도 이 코드를 넣으면 같은 여행을 함께 고칠 수 있어요. 누르면 복사돼요." : "같이 가는 사람이 첫 화면에서 이 코드를 넣으면 이 여행을 같이 고칠 수 있어요. 대소문자는 상관없어요. 누르면 복사돼요." });
+      const m = el("p", { class:"set-note", text: joined ? "같이 하자고 받은 코드예요. 다른 사람도 이 코드를 넣으면 같은 여행을 함께 고칠 수 있어요. 누르면 복사돼요." : "같이 가는 사람이 새로 만들기 › 참여하기에 이 코드를 넣으면 이 여행을 같이 고칠 수 있어요. 대소문자는 상관없어요. 누르면 복사돼요." });
       cb.onclick = async () => { try { await navigator.clipboard.writeText(S.meta.code); m.textContent = "코드를 복사했어요."; } catch { m.textContent = `코드: ${S.meta.code}`; } };
       const stop = el("button", { class:"set-link", type:"button", text: joined ? "같이 그만하기 (내 계획으로 따로 두기)" : "새 코드로 바꾸기 (지금까지 같이 하던 사람과 끊기)" });
       stop.onclick = async () => {
