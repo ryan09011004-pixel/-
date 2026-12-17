@@ -717,12 +717,65 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
 .plan-meta.only-date label.f:last-child{display:none}
 .plan-meta.only-date label.f>span{font-size:0}
 .plan-meta.only-date label.f>span::after{content:"날짜 정하기";font-size:.72rem}
+
+/* 첫 화면 · 새 여행 · 설정 */
+.tabs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.runway{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.board-top{gap:6px}
+.home-btn,.set-btn{width:36px;height:36px;border:0;border-radius:12px;background:rgba(255,255,255,.06);color:var(--ink);display:grid;place-items:center;flex:none}
+.home-btn svg,.set-btn svg{width:18px;height:18px}
+.home-btn{margin-left:-6px}
+.set-btn{margin-left:4px}
+.board-top h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.share-badge{font-family:var(--font-serif);font-size:.72rem;color:#000;background:var(--sig);border-radius:99px;padding:1px 8px;letter-spacing:0;flex:none}
+#newSheet{z-index:38}
+.home{position:absolute;inset:0;z-index:35;background:#000;overflow-y:auto;overscroll-behavior:contain}
+.home-in{padding:max(22px,env(safe-area-inset-top,0px)) 18px 32px;display:grid;gap:14px}
+.home-top{display:flex;gap:4px;margin:8px 0 6px}
+.home-top .flap{width:36px;height:48px;font-size:1.7rem}
+.home-h{margin:6px 2px 0;font-family:var(--font-serif);font-weight:400;font-size:1.9rem}
+.trip-list{display:grid;gap:10px}
+.home-empty{margin:0;color:var(--muted);font-size:.95rem;padding:18px;border-radius:var(--r);border:1.5px dashed rgba(237,241,245,.12);text-align:center}
+.trip-card{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border:0;background:var(--surface);color:var(--ink);border-radius:var(--r);padding:14px;transition:transform 160ms var(--ease-out),background-color 160ms ease}
+.trip-card:active{transform:scale(.98)}
+.tc-ic{width:44px;height:44px;border-radius:14px;background:rgba(111,168,255,.12);color:var(--sig);display:grid;place-items:center}
+.tc-ic svg{width:22px;height:22px}
+.tc-tx b{display:block;font-family:var(--font-serif);font-weight:400;font-size:1.12rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc-tx small{display:block;color:var(--muted);font-size:.8rem;font-family:var(--font-mono);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc-share{font-family:var(--font-serif);font-size:.74rem;color:#000;background:var(--sig);border-radius:99px;padding:2px 9px}
+.home .make{margin-top:4px}
+.join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}
+.join input{font-family:var(--font-mono);letter-spacing:.2em;text-transform:uppercase}
+.join .btn{padding:0 20px;border-radius:12px}
+.pick2,.pick3{display:grid;gap:10px}
+.pick2{grid-template-columns:1fr 1fr}
+.pick3{grid-template-columns:1fr 1fr 1fr}
+.pick-card{border:0;background:var(--surface);color:var(--ink);border-radius:var(--r);min-height:120px;display:grid;place-items:center;align-content:center;gap:6px;padding:16px 8px;transition:transform 160ms var(--ease-out),background-color 160ms ease}
+.pick-card:active{transform:scale(.97)}
+.pick-card b{font-family:var(--font-serif);font-weight:400;font-size:1.3rem}
+.pick-card small{color:var(--muted);font-size:.8rem}
+.pc-ic{width:40px;height:40px;color:var(--sig);display:grid;place-items:center}
+.pc-ic svg{width:30px;height:30px}
+#nt3 input{font-size:1.15rem;font-family:var(--font-serif)}
+#nt3 .make{margin-top:14px}
+.set-sec{background:var(--surface);border-radius:var(--r);padding:14px;display:grid;gap:10px}
+.set-sec+.set-sec{margin-top:10px}
+.set-sec h3{margin:0;font-family:var(--font-serif);font-weight:400;font-size:1rem;color:var(--muted)}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg3 button{border:0;border-radius:14px;background:var(--sunken);color:var(--muted);min-height:64px;display:grid;place-items:center;gap:4px;font-family:var(--font-serif);font-size:.95rem}
+.seg3 button svg{width:22px;height:22px}
+.seg3 button[aria-checked="true"]{background:var(--ink);color:#000}
+.code-box{display:flex;gap:4px;border:0;background:transparent;padding:0;justify-self:start}
+.code-box .flap{width:38px;height:50px;font-size:1.5rem}
+.set-note{margin:0;font-size:.86rem;color:var(--muted);line-height:1.5}
+.set-link{border:0;background:transparent;color:var(--muted);text-decoration:underline;font-size:.84rem;justify-self:start;padding:6px 0;min-height:36px}
+.set-del{display:block;margin:18px auto 0;border:0;background:transparent;color:var(--danger);font-size:.9rem;min-height:44px;padding:0 16px}
 </style>
 
 <div class="app">
   <header class="board" id="board">
-    <div class="board-top"><h1>트립보드</h1><div class="status" id="status" role="status"><span class="dot"></span><span id="statusText">불러오는 중…</span></div></div>
-    <div class="route-row" id="bRoute" role="img" aria-label="여정"><div class="flaps" id="bFrom"></div><svg class="jet" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path transform="rotate(90 12 12)" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg><div class="flaps" id="bTo"></div></div>
+    <div class="board-top"><button class="home-btn" id="homeBtn" type="button" aria-label="내 여행 목록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h1 id="tripTitle">트립보드</h1><span class="share-badge" id="shareBadge" hidden>같이</span><div class="status" id="status" role="status"><span class="dot"></span><span id="statusText">불러오는 중…</span></div><button class="set-btn" id="setBtn" type="button" aria-label="여행 설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+    <div class="route-row" id="bRoute" role="img" aria-label="여정"><div class="flaps" id="bFrom"></div><svg class="jet" id="bJet" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path transform="rotate(90 12 12)" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg><div class="flaps" id="bTo"></div></div>
     <div class="board-meta" id="bMeta"></div>
   </header>
   <div class="runway" id="runway" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -824,6 +877,35 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
     </div>
   </div>
 
+  <div class="home" id="home" hidden>
+    <div class="home-in">
+      <div class="home-top"><span class="flap">트</span><span class="flap">립</span><span class="flap">보</span><span class="flap">드</span></div>
+      <h2 class="home-h">내 여행</h2>
+      <div class="trip-list" id="tripList"></div>
+      <button class="make" id="newTrip" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>새로 만들기</button>
+      <div class="join"><input id="joinCode" placeholder="같이 하기 코드 6자리" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="같이 하기 코드"><button class="btn" id="joinGo" type="button">참여</button></div>
+      <p class="msg" id="joinMsg" role="status"></p>
+    </div>
+  </div>
+
+  <div class="sheet" id="newSheet" role="dialog" aria-modal="true" aria-labelledby="ntTitle" aria-hidden="true">
+    <div class="sheet-bar"><button class="back" id="ntBack" type="button">← 취소</button><h2 id="ntTitle">새 여행</h2></div>
+    <div class="sheet-body">
+      <div id="nt1"><header class="ch-h"><h2>어디로 가세요?</h2></header>
+        <div class="pick2"><button type="button" class="pick-card" data-kind="domestic"><b>국내</b><small>국내 여행</small></button><button type="button" class="pick-card" data-kind="abroad"><b>국외</b><small>해외 여행</small></button></div></div>
+      <div id="nt2" hidden><header class="ch-h"><h2>무엇을 타고 가세요?</h2></header>
+        <div class="pick3"><button type="button" class="pick-card" data-mode="car"><span class="pc-ic" data-icon="car"></span><b>자동차</b></button><button type="button" class="pick-card" data-mode="transit"><span class="pc-ic" data-icon="transit"></span><b>대중교통</b></button><button type="button" class="pick-card" data-mode="plane"><span class="pc-ic" data-icon="plane"></span><b>비행기</b></button></div></div>
+      <div id="nt3" hidden><header class="ch-h"><h2>여행 이름</h2></header>
+        <input id="ntName" placeholder="예: 나고야 3박 4일" maxlength="40" autocomplete="off" aria-label="여행 이름">
+        <button class="make" id="ntMake" type="button">만들기</button></div>
+    </div>
+  </div>
+
+  <div class="sheet" id="setSheet" role="dialog" aria-modal="true" aria-labelledby="setTitle" aria-hidden="true">
+    <div class="sheet-bar"><button class="back" id="setClose" type="button">← 돌아가기</button><h2 id="setTitle">여행 설정</h2></div>
+    <div class="sheet-body" id="setBody"></div>
+  </div>
+
   <div class="sheet" id="mapSheet" role="dialog" aria-modal="true" aria-labelledby="mapTitle" aria-hidden="true">
     <div class="sheet-bar">
       <button class="back" id="mapClose" type="button">← 취소</button>
@@ -868,7 +950,7 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
   const blankFlight = () => ({ flightNo:"", fromAirport:"", toAirport:"", date:"", depart:"", arrive:"" });
   const blankStay = () => ({ id: uid(), name:"", checkIn:"", checkOut:"", loc:null });
   const blankPlan = () => ({ id: uid(), text:"", date:"", time:"", place:null });
-  const fresh = () => ({ from:"", to:"", backFrom:"", backTo:"", startDate:"", endDate:"", flights:{ out: blankFlight(), ret: blankFlight() }, stays:[blankStay()], plans:[blankPlan()], checks:{}, bags:{ cabin:[], hold:[] }, geo:{}, legs:{} });
+  const fresh = () => ({ from:"", to:"", backFrom:"", backTo:"", startDate:"", endDate:"", flights:{ out: blankFlight(), ret: blankFlight() }, stays:[blankStay()], plans:[blankPlan()], checks:{}, bags:{ cabin:[], hold:[] }, meta:{ name:"", kind:"abroad", mode:"plane", code:"" }, geo:{}, legs:{} });
 
   let S = fresh();
   let store = null;          // {save(state)} — db 또는 브라우저
@@ -908,6 +990,7 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
     setStatus("saving", "저장 중…");
     clearTimeout(saveTimer);
     saveTimer = setTimeout(async () => {
+      saveTimer = null;
       try { await store.save(JSON.parse(JSON.stringify(S))); setStatus("saved", store.label); }
       catch (e) { setStatus("", "저장 실패 · 이 화면에만 있어요"); }
     }, 700);
@@ -1078,6 +1161,8 @@ Rules: 24-hour times. For airports write a short Korean city/airport name plus t
     });
   }
   function renderBoard() {
+    $("tripTitle").textContent = S.meta?.name || "트립보드";
+    $("shareBadge").hidden = !S.meta?.code;
     const a = code(S.flights.out.fromAirport), b = code(S.flights.out.toAirport);
     const from = a || S.from.trim(), to = b || S.to.trim();
     setFlaps($("bFrom"), from, !!a); setFlaps($("bTo"), to, !!b);
@@ -1725,7 +1810,8 @@ Reply ONLY JSON: {"known":true,"opening_hours":"<OpenStreetMap opening_hours syn
   const isEmpty = () => !S.from && !S.to && !S.startDate && !S.flights.out.flightNo && !S.stays.some(s => s.name) && !S.plans.some(p => p.text);
   const renderStarter = () => { $("starter").hidden = !(loaded && isEmpty()); };
   $("loadSample").onclick = () => {
-    S = normalize({
+    const keepMeta = S.meta;
+    S = normalize({ meta: keepMeta,
       from:"서울", to:"오사카", startDate:"2027-03-12", endDate:"2027-03-15",
       flights:{
         out:{ flightNo:"TB101", fromAirport:"김포 GMP", toAirport:"간사이 KIX", date:"2027-03-12", depart:"09:00", arrive:"10:50" },
@@ -1895,7 +1981,8 @@ Reply ONLY JSON: {"known":true,"opening_hours":"<OpenStreetMap opening_hours syn
     const base = fresh();
     if (!d || typeof d !== "object") return base;
     const str = (v) => typeof v === "string" ? v : "";
-    const out = { from:str(d.from), to:str(d.to), backFrom:str(d.backFrom), backTo:str(d.backTo), startDate:str(d.startDate), endDate:str(d.endDate), flights:{}, stays:[], plans:[], checks:{}, bags:{ cabin:[], hold:[] }, geo:{}, legs:{} };
+    const out = { from:str(d.from), to:str(d.to), backFrom:str(d.backFrom), backTo:str(d.backTo), startDate:str(d.startDate), endDate:str(d.endDate), flights:{}, stays:[], plans:[], checks:{}, bags:{ cabin:[], hold:[] }, meta:{ name:"", kind:"abroad", mode:"plane", code:"" }, geo:{}, legs:{} };
+    { const m = d.meta || {}; out.meta = { name: str(m.name).slice(0, 40), kind: m.kind === "domestic" ? "domestic" : "abroad", mode: ["plane","car","transit"].includes(m.mode) ? m.mode : "plane", code: /^[A-Z0-9]{6}$/.test(str(m.code)) ? m.code : "" }; if (out.meta.kind === "abroad") out.meta.mode = "plane"; }
     if (d.legs && typeof d.legs === "object") for (const [k, v] of Object.entries(d.legs).slice(0, 400)) {
       if (v && typeof v === "object" && LEG_MODES[v.mode] && Number.isFinite(+v.minutes)) out.legs[k] = { mode:v.mode, label: typeof v.label === "string" ? v.label.slice(0, 40) : "", minutes: Math.round(+v.minutes), note: typeof v.note === "string" ? v.note.slice(0, 80) : "" };
     }
@@ -1947,8 +2034,19 @@ Reply ONLY JSON: {"known":true,"opening_hours":"<OpenStreetMap opening_hours syn
     });
     [...$("runway").children].forEach((n, k) => { n.className = k === cur ? "on" : CH[k]?.done() ? "done" : ""; });
   }
+  const chOn = (i) => !(i === 2 && S.meta?.mode !== "plane");
+  function applyMode() {
+    const mode = S.meta?.mode || "plane";
+    const tb = tabBtns[0]?.b; if (tb) { tb.querySelector("svg")?.replaceWith(modeSvg(mode)); }
+    if (tabBtns[2]) tabBtns[2].b.hidden = !chOn(2);
+    const rw = $("runway").children; if (rw[2]) rw[2].hidden = !chOn(2);
+    const jet = $("bJet"); if (jet) { const n = modeSvg(mode, "jet"); n.id = "bJet"; jet.replaceWith(n); }
+    let k = 0; document.querySelectorAll(".screen").forEach(sc => { const i = +sc.dataset.ch; const no = sc.querySelector(".ch-h .no"); if (chOn(i)) { k++; if (no) no.textContent = String(k).padStart(2, "0"); } });
+    if (!chOn(cur)) go(cur + 1, 1);
+  }
   function go(i, dir) {
     if (i < 0 || i >= CH.length) return;
+    if (!chOn(i)) { const st = dir != null ? (dir < 0 ? -1 : 1) : (i < cur ? -1 : 1); return go(i + st, st); }
     const back = dir != null ? dir < 0 : i < cur;
     cur = i;
     document.querySelectorAll(".screen").forEach(sc => {
@@ -2141,6 +2239,7 @@ Reply ONLY JSON: {"known":true,"opening_hours":"<OpenStreetMap opening_hours syn
   const legKey = (a, b) => `${a.name}→${b.name}`.toLowerCase();
   function guessLeg(km) {
     if (km == null) return null;
+    if (S.meta?.mode === "car" && km >= 1.2) return { mode:"car", label:"자동차", minutes: Math.round(6 + km * 1.3 / 40 * 60) };
     if (km < 0.08) return { mode:"walk", label:"바로 옆", minutes:1 };
     if (km < 1.2) return { mode:"walk", label:"걸어서", minutes: Math.max(2, Math.round(km * 1.3 / 4.5 * 60)) };
     if (km < 25) return { mode:"transit", label:"대중교통", minutes: Math.round(10 + km * 1.3 / 22 * 60), note:`택시 약 ${fmtMin(Math.round(4 + km * 1.3 / 28 * 60))}` };
@@ -2665,19 +2764,219 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
   $("chkClose").onclick = closeChecks;
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("chkSheet").classList.contains("open")) closeChecks(); });
 
+  // ---------- 여러 여행 · 저장 · 같이 하기 ----------
+  const LS = "tripboard.v1", LS_IDX = "tripboard.trips", LS_TRIP = (id) => "tripboard.trip." + id;
+  const lsGet = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const summary = (st) => ({ name: st.meta?.name || "", kind: st.meta?.kind || "abroad", mode: st.meta?.mode || "plane", code: st.meta?.code || "", from: st.from || "", to: st.to || "", startDate: st.startDate || "", endDate: st.endDate || "", updatedAt: Date.now() });
+  const local = {
+    async list() {
+      let idx = lsGet(LS_IDX);
+      if (!Array.isArray(idx)) {
+        idx = []; const old = lsGet(LS);
+        if (old) { const id = uid(), st = normalize(old); lsSet(LS_TRIP(id), st); idx.push({ id, ...summary(st) }); }
+        lsSet(LS_IDX, idx);
+      }
+      return idx.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    },
+    async load(id) { return lsGet(LS_TRIP(id)); },
+    async save(id, st) { lsSet(LS_TRIP(id), st); const idx = await local.list(); const row = { id, ...summary(st) }; const i = idx.findIndex(x => x.id === id); if (i >= 0) idx[i] = row; else idx.unshift(row); lsSet(LS_IDX, idx); },
+    async remove(id) { try { localStorage.removeItem(LS_TRIP(id)); } catch {} lsSet(LS_IDX, (await local.list()).filter(x => x.id !== id)); },
+  };
+  const cloud = (db, me) => {
+    const col = db.collection(`data/users/${me}/trips`);
+    const rows = async () => (await col.get()).docs.map(d => ({ id: d.id, ...(d.data()?.sum || {}) }));
+    const api = {
+      async list() {
+        let r = await rows();
+        if (!r.length) {   // 예전 저장분 옮기기
+          const old = await db.doc(`data/users/${me}/trip`).get().catch(() => null);
+          if (old?.exists && old.data()?.trip) { const st = normalize(old.data().trip); await api.save(uid(), st); }
+          else for (const x of await local.list()) { const st = await local.load(x.id); if (st) await api.save(x.id, normalize(st)); }
+          r = await rows();
+        }
+        return r.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      },
+      async load(id) { const s = await col.doc(id).get(); return s.exists ? s.data()?.state || null : null; },
+      async save(id, st) { await col.doc(id).set({ state: st.meta?.code ? null : st, sum: summary(st) }); },
+      async remove(id) { await col.doc(id).delete(); },
+    };
+    return api;
+  };
+  let backend = local, shareDb = null, myId = "", curId = null, sharedUnsub = null, lastAt = 0, lastWriteAt = 0, dirty = false;
+  const CODE_CH = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const newCode = () => { const a = new Uint32Array(6); crypto.getRandomValues(a); return [...a].map(n => CODE_CH[n % CODE_CH.length]).join(""); };
+  async function saveNow(st) {
+    if (!curId) return;
+    if (st.meta?.code && shareDb) { const at = Date.now(); lastWriteAt = lastAt = at; await shareDb.doc(`shared/${st.meta.code}`).set({ state: st, at, by: myId }); }
+    await backend.save(curId, st);
+  }
+  store = { label:"저장됨", save: async (st) => { dirty = true; try { await saveNow(st); } finally { dirty = false; } } };
+  const stopShared = () => { if (sharedUnsub) { sharedUnsub(); sharedUnsub = null; } };
+  function watchShared(code) {
+    stopShared(); if (!shareDb) return;
+    sharedUnsub = shareDb.doc(`shared/${code}`).onSnapshot((snap) => {
+      if (!snap.exists) return;
+      const d = snap.data() || {};
+      if (!d.state || (+d.at || 0) <= lastAt || dirty || saveTimer) return;
+      lastAt = +d.at || Date.now();
+      S = normalize(d.state); S.meta.code = code;
+      renderAll(); applyMode(); renderTabs();
+      setStatus("saved", "같이 · 방금 바뀜");
+    }, () => setStatus("", "같이 연결이 끊겼어요"));
+  }
+  async function openTrip(id) {
+    stopShared(); clearTimeout(saveTimer);
+    const row = (await backend.list()).find(r => r.id === id) || {};
+    let st = await backend.load(id);
+    if (row.code && shareDb) { const s = await shareDb.doc(`shared/${row.code}`).get().catch(() => null); if (s?.exists && s.data()?.state) { st = s.data().state; lastAt = +s.data().at || 0; } }
+    curId = id;
+    S = normalize(st || { meta: { name: row.name, kind: row.kind, mode: row.mode } });
+    if (row.code) S.meta.code = row.code;
+    if (S.meta.code) watchShared(S.meta.code);
+    editDay = null; touched = false;
+    renderAll(); applyMode(); go(0); hideHome();
+  }
+  async function createTrip(kind, mode, name) {
+    stopShared();
+    curId = uid(); S = normalize({ meta: { name, kind, mode } });
+    editDay = null; renderAll(); applyMode(); go(0); hideHome();
+    await backend.save(curId, S).catch(() => {});
+  }
+
+  // 첫 화면: 내 여행 목록
+  const MODE_ICON = {
+    plane:["M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"],
+    car:["M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2","M9 17h6","M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z","M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"],
+    transit:["M8 3.1V7a4 4 0 0 0 8 0V3.1","M9 15l-1-1","M15 15l1-1","M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z","M8 19l-2 3","M16 19l2 3"],
+  };
+  const modeSvg = (mode, cls) => {
+    const ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg");
+    s.setAttribute("viewBox","0 0 24 24"); s.setAttribute("fill","none"); s.setAttribute("stroke","currentColor"); s.setAttribute("stroke-width","1.9");
+    s.setAttribute("stroke-linecap","round"); s.setAttribute("stroke-linejoin","round"); s.setAttribute("aria-hidden","true"); if (cls) s.setAttribute("class", cls);
+    for (const d of MODE_ICON[mode] || MODE_ICON.plane) { const p = document.createElementNS(ns, "path"); p.setAttribute("d", d); s.append(p); }
+    return s;
+  };
+  const MODE_NAME = { plane:"비행기", car:"자동차", transit:"대중교통" };
+  document.querySelectorAll(".pc-ic[data-icon]").forEach(n => n.append(modeSvg(n.dataset.icon)));
+  async function renderHome() {
+    const box = $("tripList"); box.textContent = "";
+    const rows = await backend.list().catch(() => []);
+    if (!rows.length) box.append(el("p", { class:"home-empty", text:"아직 만든 여행이 없어요" }));
+    for (const r of rows) {
+      const n = nightsBetween(r.startDate, r.endDate);
+      const card = el("button", { class:"trip-card", type:"button" },
+        el("span", { class:"tc-ic" }, modeSvg(r.mode || "plane")),
+        el("span", { class:"tc-tx" },
+          el("b", { text: r.name || [r.to, "여행"].filter(Boolean).join(" ") || "이름 없는 여행" }),
+          el("small", { text: [r.from && r.to ? `${r.from} → ${r.to}` : r.to || "", r.startDate ? `${r.startDate.slice(5).replace("-", ".")}${r.endDate ? " – " + r.endDate.slice(5).replace("-", ".") : ""}` : "", n ? `${n}박 ${n + 1}일` : ""].filter(Boolean).join(" · ") || (r.kind === "domestic" ? "국내 여행" : "국외 여행") })),
+        r.code ? el("span", { class:"tc-share", text:"같이" }) : null);
+      card.onclick = () => openTrip(r.id);
+      box.append(card);
+    }
+  }
+  function showHome() { renderHome(); $("home").hidden = false; $("home").scrollTop = 0; }
+  function hideHome() { $("home").hidden = true; }
+  $("homeBtn").onclick = () => { stopShared(); if (touched && saveTimer) { clearTimeout(saveTimer); saveTimer = null; store.save(JSON.parse(JSON.stringify(S))).catch(() => {}); } showHome(); };
+
+  // 새로 만들기: 국내/국외 → (국내) 이동 수단 → 이름
+  const NT = { kind:"", mode:"" };
+  function ntStep(n) {
+    for (const k of [1,2,3]) $("nt" + k).hidden = k !== n;
+    $("ntBack").textContent = n === 1 ? "← 취소" : "← 이전";
+    $("ntBack").onclick = () => n === 1 ? closeSheet("newSheet") : ntStep(n === 3 && NT.kind === "domestic" ? 2 : 1);
+    if (n === 3) setTimeout(() => $("ntName").focus(), 60);
+  }
+  function openSheet(id) { const sh = $(id); sh.classList.add("open"); sh.setAttribute("aria-hidden", "false"); }
+  function closeSheet(id) { const sh = $(id); sh.classList.remove("open"); sh.setAttribute("aria-hidden", "true"); }
+  $("newTrip").onclick = () => { NT.kind = NT.mode = ""; $("ntName").value = ""; ntStep(1); openSheet("newSheet"); };
+  document.querySelectorAll("[data-kind]").forEach(b => b.onclick = () => { NT.kind = b.dataset.kind; if (NT.kind === "abroad") { NT.mode = "plane"; ntStep(3); } else ntStep(2); });
+  document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { NT.mode = b.dataset.mode; ntStep(3); });
+  const ntMake = () => { closeSheet("newSheet"); createTrip(NT.kind || "abroad", NT.mode || "plane", $("ntName").value.trim().slice(0, 40)); };
+  $("ntMake").onclick = ntMake;
+  $("ntName").onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); ntMake(); } };
+
+  // 코드로 참여
+  async function joinCode() {
+    const c = $("joinCode").value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6), msg = $("joinMsg");
+    msg.className = "msg"; msg.textContent = "";
+    if (c.length !== 6) { msg.className = "msg err"; msg.textContent = "영어와 숫자 6자리 코드를 넣어 주세요."; return; }
+    if (!shareDb) { msg.className = "msg err"; msg.textContent = "같이 하기는 Claude 링크에서 쓸 수 있어요."; return; }
+    const rows = await backend.list(); const have = rows.find(r => r.code === c);
+    if (have) { openTrip(have.id); return; }
+    msg.textContent = "찾는 중…";
+    let snap = null; try { snap = await shareDb.doc(`shared/${c}`).get(); } catch { snap = null; }
+    if (!snap?.exists || !snap.data()?.state) { msg.className = "msg err"; msg.textContent = "그 코드의 여행을 찾지 못했어요. 코드를 다시 확인해 주세요."; return; }
+    const st = normalize(snap.data().state); st.meta.code = c;
+    const id = "s_" + c; await backend.save(id, st);
+    $("joinCode").value = ""; msg.textContent = "";
+    openTrip(id);
+  }
+  $("joinGo").onclick = joinCode;
+  $("joinCode").onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); joinCode(); } };
+
+  // 설정: 이름 · 이동 수단 · 같이 하기 · 지우기
+  let delArm = false;
+  function renderSettings() {
+    const body = $("setBody"); body.textContent = ""; delArm = false;
+    const name = el("input", { value: S.meta.name || "", placeholder:"예: 나고야 3박 4일", maxlength:"40", "aria-label":"여행 이름" });
+    name.oninput = () => { S.meta.name = name.value.slice(0, 40); renderBoard(); changed(); };
+    body.append(el("section", { class:"set-sec" }, el("h3", { text:"여행 이름" }), name));
+    if (S.meta.kind === "domestic") {
+      const seg = el("div", { class:"seg3", role:"radiogroup", "aria-label":"이동 수단" });
+      for (const m of ["car","transit","plane"]) {
+        const b = el("button", { type:"button", role:"radio", "aria-checked": S.meta.mode === m ? "true" : "false" }, modeSvg(m), el("span", { text: MODE_NAME[m] }));
+        b.onclick = () => { S.meta.mode = m; applyMode(); changed(); renderSettings(); };
+        seg.append(b);
+      }
+      body.append(el("section", { class:"set-sec" }, el("h3", { text:"이동 수단" }), seg));
+    }
+    const sh = el("section", { class:"set-sec" }, el("h3", { text:"같이 하기" }));
+    if (!shareDb) sh.append(el("p", { class:"set-note", text:"같이 하기는 Claude 링크에서 쓸 수 있어요." }));
+    else if (S.meta.code) {
+      const cb = el("button", { class:"code-box", type:"button", "aria-label":"코드 복사" }, ...S.meta.code.split("").map(ch => el("span", { class:"flap code", text: ch })));
+      const m = el("p", { class:"set-note", text:"같이 가는 사람이 첫 화면에서 이 코드를 넣으면 이 여행을 같이 고칠 수 있어요." });
+      cb.onclick = async () => { try { await navigator.clipboard.writeText(S.meta.code); m.textContent = "코드를 복사했어요."; } catch { m.textContent = `코드: ${S.meta.code}`; } };
+      const stop = el("button", { class:"set-link", type:"button", text:"같이 그만하기 (내 계획으로 따로 두기)" });
+      stop.onclick = () => { stopShared(); S.meta.code = ""; changed(); renderSettings(); };
+      sh.append(cb, m, stop);
+    } else {
+      const mk = el("button", { class:"btn", type:"button", text:"같이 하기 코드 만들기" });
+      mk.onclick = async () => {
+        mk.disabled = true;
+        let c = newCode();
+        for (let k = 0; k < 4; k++) { const e = await shareDb.doc(`shared/${c}`).get().catch(() => null); if (!e?.exists) break; c = newCode(); }
+        S.meta.code = c; clearTimeout(saveTimer); saveTimer = null;
+        try { await store.save(JSON.parse(JSON.stringify(S))); watchShared(c); setStatus("saved", "같이 · 코드 " + c); }
+        catch { S.meta.code = ""; setStatus("", "코드를 만들지 못했어요"); }
+        renderSettings(); renderBoard();
+      };
+      sh.append(mk);
+    }
+    body.append(sh);
+    const del = el("button", { class:"set-del", type:"button", text:"이 여행 지우기" });
+    del.onclick = async () => {
+      if (!delArm) { delArm = true; del.textContent = "한 번 더 누르면 지워져요"; return; }
+      stopShared(); clearTimeout(saveTimer); saveTimer = null;
+      const id = curId; curId = null; await backend.remove(id).catch(() => {});
+      closeSheet("setSheet"); showHome();
+    };
+    body.append(del);
+  }
+  $("setBtn").onclick = () => { renderSettings(); openSheet("setSheet"); };
+  $("setClose").onclick = () => closeSheet("setSheet");
+  document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; for (const id of ["setSheet","newSheet"]) if ($(id).classList.contains("open")) closeSheet(id); });
+
   // ---------- boot ----------
   const bootAt = Date.now();
   function hideSplash() { setTimeout(() => $("splash").classList.add("off"), Math.max(0, 700 - (Date.now() - bootAt))); }
-  renderAll();
+  renderAll(); applyMode();
   go(cur);
-  const LS = "tripboard.v1";
-  const localStore = { label:"저장됨", save: async (st) => { try { localStorage.setItem(LS, JSON.stringify(st)); } catch (e) { throw e; } } };
-  const fromLocal = () => { try { const t = localStorage.getItem(LS); return t ? JSON.parse(t) : null; } catch { return null; } };
-
   (async () => {
     const use = window.claude?.use ? (n) => window.claude.use(n).catch(() => null) : async () => null;
-    const timer = setTimeout(() => { hideSplash(); if (!loaded) { store = localStore; loaded = true; const d = fromLocal(); if (d && !touched) { S = normalize(d); renderAll(); } setStatus("saved", store.label); renderStarter(); } }, 10000);
-
+    let done = false;
+    const finish = async () => { if (done) return; done = true; loaded = true; setStatus("saved", "저장됨"); renderStarter(); await renderHome().catch(() => {}); $("home").hidden = false; hideSplash(); };
+    const timer = setTimeout(finish, 10000);
     use("downloads").then((d) => { downloads = d; $("savePlan").hidden = !d && !standalone; });
     use("sample").then(async (s) => {
       sample = s;
@@ -2685,25 +2984,11 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
       $("photoHint").textContent = sample && canImages ? "직접 적거나, 항공권 사진을 올리면 시간을 읽어 채워 드려요." : "직접 적어 주세요. 항공권 사진도 같이 올려둘 수 있어요.";
       renderPasses(); refreshStayBounds();
     });
-
     const [db, user] = await Promise.all([use("db"), use("user")]);
     const id = user ? await user.id().catch(() => null) : null;
-    if (loaded) return;
-    clearTimeout(timer);
-    if (db && id) {
-      const ref = db.doc(`data/users/${id}/trip`);
-      store = { label:"저장됨", save: (st) => ref.set({ trip: st, updatedAt: Date.now() }) };
-      try {
-        const snap = await ref.get();
-        if (snap.exists && !touched) { S = normalize(snap.data()?.trip); renderAll(); }
-        else if (!snap.exists && !touched) { const d = fromLocal(); if (d) { S = normalize(d); renderAll(); } }
-      } catch (e) { /* 읽기 실패: 빈 상태로 시작 */ }
-    } else {
-      store = localStore;
-      const d = fromLocal(); if (d && !touched) { S = normalize(d); renderAll(); }
-    }
-    loaded = true; setStatus("saved", store.label); renderStarter(); hideSplash();
-    if (touched) changed();
+    if (db && id) { backend = cloud(db, id); shareDb = db; myId = id; try { await backend.list(); } catch { backend = local; } }
+    clearTimeout(timer); finish();
   })();
 })();
+
 </script>
