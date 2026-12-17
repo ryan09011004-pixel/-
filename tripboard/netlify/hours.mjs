@@ -43,7 +43,7 @@ export const handler = async (event) => {
       headers: { "Content-Type": "application/json", "X-Goog-Api-Key": key, "X-Goog-FieldMask": "places.displayName,places.businessStatus,places.regularOpeningHours" },
       body: JSON.stringify(body),
     });
-    if (!r.ok) return out(502, { error: "google", status: r.status });
+    if (!r.ok) { const e = await r.json().catch(() => null); return out(502, { error: "google", status: r.status, reason: String(e?.error?.status || ""), msg: String(e?.error?.message || "").replace(/AIza[0-9A-Za-z_-]+/g, "***").slice(0, 200) }); }
     const p = (await r.json())?.places?.[0];
     if (!p) return out(404, { error: "not_found" });
     return out(200, { name: p.displayName?.text || "", status: p.businessStatus || "", oh: toOSM(p.regularOpeningHours?.periods) });
