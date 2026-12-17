@@ -332,6 +332,7 @@ body.pl-export .pl{max-width:560px;margin:0 auto}
 .rec-err .rc-act{margin-top:10px}
 </style>
 <style id="theme">
+[hidden]{display:none!important}
 /* Night Gate — 밤 공항의 출발 안내판.
    검정 활주로 위에 차가운 유도등 파랑(#6FA8FF) 하나만 신호색으로 쓴다. 굵기는 한 곳(위쪽 안내판)에만 쓰고 나머지는 조용하게. */
 :root{
@@ -684,6 +685,18 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
 .dtabs button[aria-selected="true"] i{background:#000;color:var(--ink)}
 .dtabs button.undated{min-width:56px}
 .dtabs button.undated b{color:var(--muted);font-size:.9rem}
+
+/* 영업시간 표시 */
+.phours{grid-column:2/3;display:grid;grid-template-columns:16px minmax(0,1fr);gap:8px;align-items:start;font-size:.84rem;line-height:1.45;padding:8px 10px;border-radius:12px;background:var(--sunken);color:var(--muted)}
+.phours[hidden]{display:none}
+.phours>svg{width:15px;height:15px;margin-top:2px}
+.phours b{font-family:var(--font-serif);font-weight:400;font-size:.95rem}
+.phours small{display:block;font-size:.74rem;color:var(--muted);margin-top:2px}
+.phours a{color:var(--sig)}
+.phours.ok{background:rgba(91,214,154,.08)} .phours.ok b,.phours.ok>svg{color:var(--ok)}
+.phours.warn{background:rgba(240,179,122,.09)} .phours.warn b,.phours.warn>svg{color:var(--warn)}
+.phours.no{background:rgba(255,139,130,.1)} .phours.no b,.phours.no>svg{color:var(--danger)}
+.phours.unk b{color:var(--ink)}
 </style>
 
 <div class="app">
@@ -749,7 +762,7 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
     <section class="screen" data-ch="5" aria-labelledby="t5">
       <header class="ch-h"><span class="no">06</span><h2 id="t5">여행 일정표</h2></header>
       <div class="preview" aria-label="여정 일정표" id="preview"></div>
-      <button class="make" id="make" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>여행 계획표 만들기</button>
+      <button class="make" id="make" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>여행 계획표 만들기</button>
     </section>
   </main>
 
@@ -1079,9 +1092,10 @@ Rules: 24-hour times. For airports write a short Korean city/airport name plus t
   let destBias = null;            // 여행지 중심 좌표 (검색 우선순위용)
   let destBiasFor = "";
   const gq = (q) => `https://www.google.com/maps/search/?api=1&hl=ko&query=${encodeURIComponent(q)}`;
-  async function photon(q, limit = 6) {
+  async function photon(q, limit = 6, near = null) {
     if (photonOK === false) return null;
-    const bias = destBias ? `&lat=${destBias.lat}&lon=${destBias.lng}&location_bias_scale=0.4` : "";
+    const bc = near || destBias;
+    const bias = bc ? `&lat=${bc.lat}&lon=${bc.lng}&location_bias_scale=${near ? 0.2 : 0.4}` : "";
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000);
     try {
       const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=${limit}${bias}`, { signal: ctl.signal });
@@ -1091,7 +1105,7 @@ Rules: 24-hour times. For airports write a short Korean city/airport name plus t
         const pr = f.properties || {}, c = f.geometry?.coordinates || [];
         const area = [pr.street && [pr.street, pr.housenumber].filter(Boolean).join(" "), pr.district || pr.locality, pr.city || pr.county, pr.state, pr.country].filter(Boolean);
         const uniq = [...new Set(area)].filter(x => x !== pr.name);
-        return { name: String(pr.name || uniq[0] || q).slice(0, 100), address: uniq.join(", ").slice(0, 160), lat: +c[1], lng: +c[0], kind: String(pr.osm_value || "").replace(/_/g, " ") };
+        return { name: String(pr.name || uniq[0] || q).slice(0, 100), address: uniq.join(", ").slice(0, 160), lat: +c[1], lng: +c[0], kind: String(pr.osm_value || "").replace(/_/g, " "), osm: pr.osm_type && pr.osm_id ? String(pr.osm_type).toLowerCase()[0] + pr.osm_id : "", cc: String(pr.countrycode || "").toLowerCase().slice(0, 2) };
       }).filter(x => Number.isFinite(x.lat) && Number.isFinite(x.lng));
     } catch (e) {
       if (e?.name !== "AbortError") photonOK = false;
@@ -1105,7 +1119,7 @@ Rules: 24-hour times. For airports write a short Korean city/airport name plus t
     const r = await photon(d, 1);
     destBias = r && r[0] ? { lat: r[0].lat, lng: r[0].lng } : null;
   }
-  function placeSearch(input, onPick) {
+  function placeSearch(input, onPick, opts = {}) {
     const wrap = el("div", { class:"ac" });
     input.parentNode.insertBefore(wrap, input); wrap.append(input);
     const list = el("div", { class:"ac-list", role:"listbox", hidden:"" });
@@ -1118,7 +1132,9 @@ Rules: 24-hour times. For airports write a short Korean city/airport name plus t
     const show = (q, res) => {
       list.textContent = ""; items = res || [];
       items.forEach((it, i) => {
-        const row = el("div", { class:"ac-item", role:"option" }, svgIcon("pin"), el("div", {}, el("b", { text: it.name }), el("small", { text: [it.kind, it.address].filter(Boolean).join(" · ") })));
+        const nb = opts.near?.();
+        const dist = nb && Number.isFinite(it.lat) ? kmBetween(nb, it) : null;
+        const row = el("div", { class:"ac-item", role:"option" }, svgIcon("pin"), el("div", {}, el("b", { text: it.name }), el("small", { text: [dist != null ? `${nb.label || "숙소"}에서 ${fmtKm(dist)}` : "", it.kind, it.address].filter(Boolean).join(" · ") })));
         row.addEventListener("pointerdown", (e) => e.preventDefault());
         row.addEventListener("click", () => pick(it));
         list.append(row);
@@ -1137,7 +1153,7 @@ Rules: 24-hour times. For airports write a short Korean city/airport name plus t
       timer = setTimeout(async () => {
         const my = ++seq;
         await ensureBias();
-        const res = await photon(q);
+        const res = await photon(q, 6, opts.near?.() || null);
         if (my !== seq || document.activeElement !== input) return;
         if (res === null && photonOK === false) { close(); return; }
         show(q, res);
@@ -1381,6 +1397,93 @@ If you are not confident which property this is, reply {"found":false,"reason":"
 
   // ---------- section 5: plans ----------
   const planRows = new Map();
+  // ---------- 숙소 기준 · 영업시간 ----------
+  const stayFor = (d) => { if (!d) return null; const st = S.stays.filter(x => x.name.trim()); return st.find(x => x.checkIn && x.checkOut && x.checkIn <= d && d < x.checkOut) || st.find(x => x.checkOut === d) || null; };
+  const stayGeo = (x) => x?.loc?.status === "found" && x.loc.lat != null && Number.isFinite(x.loc.lat) ? { lat: x.loc.lat, lng: x.loc.lng } : null;
+  const fmtKm = (k) => k < 1 ? `${Math.max(50, Math.round(k * 1000 / 50) * 50)}m` : `${k < 10 ? k.toFixed(1) : Math.round(k)}km`;
+  const OH_D = ["Su","Mo","Tu","We","Th","Fr","Sa"], OH_K = ["일","월","화","수","목","금","토"];
+  // OpenStreetMap opening_hours 문법 중 흔한 형태(요일, 시간대, off, 24/7)를 읽는다. 어려운 형태는 원문을 보여 준다.
+  function parseOH(str) {
+    const t = String(str || "").replace(/[–—~〜]/g, "-").replace(/\s+/g, " ").trim();
+    if (!t) return null;
+    if (/^24\/7$/.test(t)) return { all:true, rules:[], ph:false, raw:t };
+    const rules = []; let ph = /\bPH\b/.test(t), complex = false;
+    const dayTok = "(?:Mo|Tu|We|Th|Fr|Sa|Su|PH|SH)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?";
+    const head = new RegExp(`^(${dayTok}(?:\\s*,\\s*${dayTok})*)\\b\\s*(.*)$`);
+    for (let part of t.split(/\s*(?:;|\|\|)\s*/)) {
+      part = part.replace(/"[^"]*"/g, "").trim(); if (!part) continue;
+      let days = null, rest = part;
+      const m = head.exec(part);
+      if (m) {
+        days = new Set(); rest = m[2].trim();
+        for (const tok of m[1].split(/\s*,\s*/)) {
+          if (tok === "PH" || tok === "SH") continue;
+          const [a, b] = tok.split("-"), ia = OH_D.indexOf(a), ib = b ? OH_D.indexOf(b) : ia;
+          for (let k = ia, n = 0; n < 7; k = (k + 1) % 7, n++) { days.add(k); if (k === ib) break; }
+        }
+        if (!days.size) continue;
+      }
+      if (/^(off|closed)$/i.test(rest)) { rules.push({ days, off:true }); continue; }
+      const ranges = []; let ok = !!rest;
+      for (const seg of rest.split(/\s*,\s*/)) {
+        const r = /^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\+?$/.exec(seg);
+        if (!r) { ok = false; break; }
+        const a = +r[1] * 60 + +r[2]; let b = +r[3] * 60 + +r[4]; if (b <= a) b += 1440;
+        ranges.push([a, b]);
+      }
+      if (!ok) { complex = true; continue; }
+      rules.push({ days, ranges });
+    }
+    return rules.length ? { rules, ph, complex, raw:t } : { complex:true, raw:t, ph };
+  }
+  const hm = (m) => { m = ((m % 1440) + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
+  const rangesTxt = (rs) => rs.map(([a, b]) => `${hm(a)}–${b >= 1440 ? "다음날 " : ""}${hm(b)}`).join(", ");
+  function judgeHours(text, date, time) {
+    const oh = parseOH(text), d = parseD(date);
+    if (!oh || (!oh.rules?.length && !oh.all)) return { lv:"unk", head:"영업시간", sub: text, ph: oh?.ph };
+    const dayRule = (dow) => { if (oh.all) return { ranges:[[0, 1440]] }; let cur = null; for (const r of oh.rules) if (!r.days || r.days.has(dow)) cur = r; return cur; };
+    if (!d) {
+      const offDays = [0,1,2,3,4,5,6].filter(k => { const r = dayRule(k); return r ? r.off : !oh.complex; });
+      return { lv:"unk", head: oh.all ? "24시간 영업" : "영업시간", sub: `${text}${offDays.length && offDays.length < 7 ? ` (${offDays.map(k => OH_K[k]).join("·")} 휴무)` : ""} · 날짜를 고르면 그날 영업 여부를 알려 줘요`, ph: oh.ph };
+    }
+    const dow = d.getDay(), lab = shortD(date), r = dayRule(dow);
+    if (!r) return oh.complex ? { lv:"unk", head:`${lab} 영업시간`, sub:text, ph:oh.ph } : { lv:"no", head:`${lab} 휴무`, sub:"이날은 영업하지 않아요", ph:oh.ph };
+    if (r.off) return { lv:"no", head:`${lab} 휴무`, sub:"이날은 문을 닫아요. 다른 날로 옮겨 보세요", ph:oh.ph };
+    const rs = r.ranges, hours = rangesTxt(rs);
+    const tm = /^(\d{2}):(\d{2})$/.exec(time || "");
+    if (!tm) return { lv:"ok", head:`${lab} 영업 ${hours}`, sub:"", ph:oh.ph };
+    const v = +tm[1] * 60 + +tm[2];
+    if (rs.some(([a, b]) => (v >= a && v < b) || (v + 1440 >= a && v + 1440 < b))) {
+      const end = rs.find(([a, b]) => v >= a && v < b)?.[1];
+      const left = end != null ? end - v : null;
+      return { lv: left != null && left < 60 ? "warn" : "ok", head:`${time} 방문 가능`, sub: left != null && left < 60 ? `${hm(end)}에 문 닫아요 (${left}분 남음)` : `영업 ${hours}`, ph:oh.ph };
+    }
+    const next = rs.map(x => x[0]).filter(a => a > v).sort((a, b) => a - b)[0];
+    if (next != null) return { lv:"warn", head: rs.some(([a, b]) => b <= v) ? `${time}은 브레이크타임` : `${time}은 영업 전`, sub:`${hm(next)}부터 영업 · ${hours}`, ph:oh.ph };
+    return { lv:"no", head:`${time}엔 영업 끝`, sub:`영업 ${hours}`, ph:oh.ph };
+  }
+  async function fetchHours(p) {
+    const pl = p.place || {};
+    if (pl.osm && /^[nwr]\d+$/.test(pl.osm)) {
+      try {
+        const typ = { n:"node", w:"way", r:"relation" }[pl.osm[0]], q = `[out:json][timeout:8];${typ}(${pl.osm.slice(1)});out tags;`;
+        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 9000);
+        const r = await fetch("https://overpass-api.de/api/interpreter?data=" + encodeURIComponent(q), { signal: ctl.signal }); clearTimeout(t);
+        const j = await r.json(), tags = j?.elements?.[0]?.tags || {};
+        const oh = tags.opening_hours || tags["opening_hours:kitchen"] || "";
+        if (oh) return { src:"osm", text: String(oh).slice(0, 200), at: Date.now() };
+      } catch {}
+    }
+    if (sample) {
+      try {
+        const j = await sample.json(`Opening hours of this specific place: "${(pl.name || p.text).replace(/"/g, "'")}"${pl.address ? `, address "${pl.address.replace(/"/g, "'")}"` : ""}${S.to ? `, in ${S.to}` : ""}.
+Reply ONLY JSON: {"known":true,"opening_hours":"<OpenStreetMap opening_hours syntax, e.g. Mo-Su 11:00-22:00; Tu off>"} or {"known":false}. Only answer if you really know this place's regular hours and closing days. Never guess.`, { cache: { gcTime: 86400000 } });
+        if (j?.known && typeof j.opening_hours === "string" && j.opening_hours.trim()) return { src:"ai", text: j.opening_hours.trim().slice(0, 200), at: Date.now() };
+      } catch {}
+    }
+    return { src:"none", text:"", at: Date.now() };
+  }
+
   // 여행 날짜가 있으면 1일차, 2일차 … 날짜 미정으로 나눠서 보여 준다
   let editDay = null;                       // 보고 있는 일차의 날짜, "" = 날짜 미정
   const planDayOf = (p) => days().includes(p.date) ? p.date : "";
@@ -1424,12 +1527,14 @@ If you are not confident which property this is, reply {"found":false,"reason":"
     const time = el("input", { type:"time", "aria-label":"그곳에 도착할 시간" });
     const del = el("button", { class:"icon-btn", type:"button", "aria-label":"일정 지우기" }, svgIcon("x"));
     const chip = el("div", { class:"pplace", hidden:"" });
-    const root = el("div", { class:"plan" }, num, text, del, el("div", { class:"plan-meta" }, el("label", { class:"f" }, el("span", { text:"날짜" }), date), el("label", { class:"f" }, el("span", { text:"도착 시간" }), time)), chip);
+    const hoursEl = el("div", { class:"phours", hidden:"" });
+    const root = el("div", { class:"plan" }, num, text, del, el("div", { class:"plan-meta" }, el("label", { class:"f" }, el("span", { text:"날짜" }), date), el("label", { class:"f" }, el("span", { text:"방문 시간" }), time)), chip, hoursEl);
     const renderChip = () => {
       chip.textContent = "";
       if (!p.place || isBlankPlan(p)) { chip.hidden = true; return; }
       chip.hidden = false;
-      chip.append(svgIcon("pin"), el("span", { text: [p.place.name, p.place.address].filter(Boolean).join(" · ") }),
+      const sg = stayGeo(stayFor(p.date)), dkm = sg ? kmBetween(sg, p.place) : null;
+      chip.append(svgIcon("pin"), el("span", { text: [dkm != null ? `숙소에서 ${fmtKm(dkm)}` : "", p.place.name, p.place.address].filter(Boolean).join(" · ") }),
         el("a", { href:`https://www.google.com/maps/search/?api=1&hl=ko&query=${p.place.lat},${p.place.lng}`, target:"_blank", rel:"noopener", text:"구글 지도" }));
       const x = el("button", { class:"icon-btn", type:"button", "aria-label":"위치 빼기", style:"width:32px;height:32px" }, svgIcon("x"));
       x.onclick = () => { p.place = null; renderChip(); changed(); };
@@ -1437,9 +1542,31 @@ If you are not confident which property this is, reply {"found":false,"reason":"
     };
     placeSearch(text, (it) => {
       if (!text.value.trim()) { text.value = it.name; p.text = it.name; }
-      p.place = { name: it.name, address: it.address, lat: it.lat, lng: it.lng };
+      p.place = { name: it.name, address: it.address, lat: it.lat, lng: it.lng, osm: it.osm || "", cc: it.cc || "" };
+      p.hours = null;
       ensureTrailing(S.plans, isBlankPlan, blankPlan); renderPlans(); changed();
-    });
+      loadHours(true);
+    }, { near: () => { const st = stayFor(p.date || editDay); const g = stayGeo(st); return g ? { ...g, label: "숙소" } : null; } });
+    let hoursBusy = false;
+    const loadHours = async (force) => {
+      if (hoursBusy || isBlankPlan(p) || !p.place) return;
+      if (!force && p.hours && Date.now() - (p.hours.at || 0) < 7 * 864e5) return;
+      hoursBusy = true; renderHours();
+      try { p.hours = await fetchHours(p); changed({ noRender: true }); } finally { hoursBusy = false; renderHours(); }
+    };
+    const renderHours = () => {
+      hoursEl.textContent = ""; hoursEl.className = "phours";
+      if (isBlankPlan(p) || !p.place) { hoursEl.hidden = true; return; }
+      hoursEl.hidden = false;
+      const glink = el("a", { href: gq([p.place.name || p.text, p.place.address].filter(Boolean).join(" ")), target:"_blank", rel:"noopener", text:"구글 지도에서 확인" });
+      if (hoursBusy) { hoursEl.append(svgIcon("clock"), el("span", { text:"영업시간 확인 중…" })); return; }
+      const h = p.hours;
+      if (!h || !h.text) { hoursEl.classList.add("unk"); hoursEl.append(svgIcon("clock"), el("span", {}, document.createTextNode("영업시간 정보가 없어요 · "), glink)); return; }
+      const v = judgeHours(h.text, p.date, p.time);
+      hoursEl.classList.add(v.lv);
+      const line = el("span", {}, el("b", { text: v.head }), v.sub ? document.createTextNode(" · " + v.sub) : null);
+      hoursEl.append(svgIcon("clock"), el("div", {}, line, el("small", {}, document.createTextNode(`${h.src === "ai" ? "Claude 추정 — 확인 필요" : "OpenStreetMap 정보"}${v.ph ? " · 공휴일엔 다를 수 있어요" : ""} · `), glink)));
+    };
     const fillDates = () => {
       date.textContent = ""; date.append(el("option", { value:"", text:"날짜 미정" }));
       const ds = days(); if (p.date && !ds.includes(p.date)) ds.unshift(p.date);
@@ -1454,6 +1581,8 @@ If you are not confident which property this is, reply {"found":false,"reason":"
       root.classList.toggle("empty", blank); del.style.visibility = blank ? "hidden" : "visible";
       date.disabled = time.disabled = blank;
       renderChip();
+      renderHours();
+      if (p.place && !p.hours && !hoursBusy) loadHours(false);
     };
     text.oninput = () => {
       p.text = text.value;
@@ -1464,10 +1593,10 @@ If you are not confident which property this is, reply {"found":false,"reason":"
       if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); const vis = days().length ? S.plans.filter(x => isBlankPlan(x) || planDayOf(x) === editDay) : S.plans; const nx = vis[vis.indexOf(p) + 1]; if (nx) planRows.get(nx.id)?.focus(); }
     };
     date.onchange = () => {
-      const from = editDay; p.date = date.value; renderPlans(); changed();
+      const from = editDay; p.date = date.value; renderHours(); renderPlans(); changed();
       if (days().length && planDayOf(p) !== from) { const i = days().indexOf(p.date); undoable(`${p.text.trim()} → ${i >= 0 ? `${i + 1}일차` : "날짜 미정"}`, () => { p.date = from; renderPlans(); changed(); }); }
     };
-    time.oninput = () => { p.time = time.value; changed(); };
+    time.oninput = () => { p.time = time.value; renderHours(); changed(); };
     del.onclick = () => {
       const at = S.plans.indexOf(p);
       S.plans = S.plans.filter(x => x !== p); renderPlans(); changed();
@@ -1651,6 +1780,7 @@ If you are not confident which property this is, reply {"found":false,"reason":"
       spot:["M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"],
       out:["M14 4h6v6","M20 4l-8 8","M18 14v6H4V6h6"],
       warn:["M12 3l10 18H2z","M12 10v4","M12 17.5h.01"],
+      clock:["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z","M12 7v5l3 2"],
       walk:["M13 5.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z","M10 21l2-6 3 3v3","M7 12l3-4 3 1 2 3 3 1","M12 15l1-6"],
       bus:["M6 3h12a1 1 0 0 1 1 1v13H5V4a1 1 0 0 1 1-1z","M5 11h14","M8 17v3","M16 17v3","M8 14h.01","M16 14h.01"],
       train:["M7 3h10a2 2 0 0 1 2 2v10a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2z","M5 10h14","M9 14h.01","M15 14h.01","M9 21l1.5-3","M15 21l-1.5-3"],
@@ -1686,7 +1816,7 @@ If you are not confident which property this is, reply {"found":false,"reason":"
     if (!v || typeof v !== "object") return null;
     const lat = +v.lat, lng = +v.lng;
     if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
-    return { name: typeof v.name === "string" ? v.name.slice(0, 100) : "", address: typeof v.address === "string" ? v.address.slice(0, 160) : "", lat, lng };
+    return { name: typeof v.name === "string" ? v.name.slice(0, 100) : "", address: typeof v.address === "string" ? v.address.slice(0, 160) : "", lat, lng, osm: typeof v.osm === "string" && /^[nwr]\d{1,14}$/.test(v.osm) ? v.osm : "", cc: typeof v.cc === "string" ? v.cc.slice(0, 2) : "" };
   }
   const normalize = (d) => {
     const base = fresh();
@@ -1704,7 +1834,7 @@ If you are not confident which property this is, reply {"found":false,"reason":"
     for (const s of Array.isArray(d.stays) ? d.stays : []) out.stays.push({ id: str(s.id) || uid(), name:str(s.name), checkIn:str(s.checkIn), checkOut:str(s.checkOut), loc: s.loc && s.loc.status !== "pending" ? s.loc : null });
     if (d.checks && typeof d.checks === "object") for (const [k, v] of Object.entries(d.checks).slice(0, 100)) if (v === true && /^[a-z0-9_]{1,24}$/.test(k)) out.checks[k] = true;
     for (const b of ["cabin","hold"]) for (const it of Array.isArray(d.bags?.[b]) ? d.bags[b].slice(0, 80) : []) if (it && str(it.text).trim()) out.bags[b].push({ id: str(it.id) || uid(), text: str(it.text).slice(0, 40), packed: it.packed === true });
-    for (const p of Array.isArray(d.plans) ? d.plans : []) out.plans.push({ id: str(p.id) || uid(), text:str(p.text), date:str(p.date), time:str(p.time), place: cleanPlace(p.place) });
+    for (const p of Array.isArray(d.plans) ? d.plans : []) out.plans.push({ id: str(p.id) || uid(), text:str(p.text), date:str(p.date), time:str(p.time), place: cleanPlace(p.place), hours: p.hours && typeof p.hours === "object" && ["osm","ai","none"].includes(p.hours.src) ? { src: p.hours.src, text: str(p.hours.text).slice(0, 200), at: +p.hours.at || 0 } : null });
     return out;
   };
 
@@ -1881,6 +2011,11 @@ If you are not confident which property this is, reply {"found":false,"reason":"
     if (!fr.depart && !fr.flightNo) checks.push("오는 편 항공 정보가 없어요.");
     for (const s of stays) if (s.loc?.status === "notfound" || s.loc?.status === "error") checks.push(`'${s.name.trim()}' 위치를 확실히 찾지 못했어요. 지도에서 확인해 보세요.`);
     tight.forEach(t => checks.push(`이동 시간이 빠듯해요 — ${t}`));
+    for (const p of S.plans) {
+      if (isBlankPlan(p) || !p.hours?.text || !p.date) continue;
+      const v = judgeHours(p.hours.text, p.date, p.time);
+      if (v.lv === "no" || v.lv === "warn") checks.push(`${p.text.trim()} — ${v.head}${v.sub ? ` (${v.sub})` : ""}`);
+    }
     const loose = plans.filter(p => !p.date || !ds.includes(p.date));
     if (loose.length) checks.push(`날짜를 안 정한 일정 ${loose.length}개: ${loose.map(p => p.text.trim()).join(", ")}`);
     const ul = el("ul", { class:"pl-check" });
