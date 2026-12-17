@@ -824,6 +824,17 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
 .dest-note:empty{display:none}
 #flightDates{margin:0 4px 12px}
 #acctSheet{z-index:38}
+.social{display:grid;gap:10px}
+.g-wrap{display:flex;justify-content:center;min-height:44px}
+.naver-btn{display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:999px;min-height:44px;background:#03c75a;color:#fff;font-family:var(--font-body);font-weight:700;font-size:.95rem}
+.naver-btn svg{width:14px;height:14px}
+.or{display:flex;align-items:center;gap:10px;color:var(--faint);font-size:.8rem;margin:4px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+/* 위쪽 여백: 휴대폰 상태 표시줄과 붙지 않게 전체를 살짝 내린다 */
+.board{margin-top:calc(env(safe-area-inset-top,0px) + 14px)}
+.home-in{padding-top:calc(env(safe-area-inset-top,0px) + 30px)}
+.sheet-bar{padding-top:calc(env(safe-area-inset-top,0px) + 16px)}
+.stage{padding-top:22px}
 .acct-form{display:grid;gap:14px}
 .acct-bar{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:var(--r);padding:12px 12px 12px 16px;font-size:.88rem;color:var(--muted)}
 .acct-bar b{color:var(--ink);font-family:var(--font-serif);font-weight:400;font-size:.98rem}
@@ -971,6 +982,11 @@ html{overflow:hidden;overscroll-behavior:none}
     <div class="sheet-body">
       <form class="acct-form" id="acctForm" novalidate>
         <p class="set-note" id="acctLead">로그인하면 다른 휴대폰이나 컴퓨터에서도 내 여행을 이어서 볼 수 있어요.</p>
+        <div class="social" id="socialBox" hidden>
+          <div class="g-wrap" id="gWrap" hidden><div id="gBtn"></div></div>
+          <button class="naver-btn" id="nBtn" type="button" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="#fff" d="M13.6 10.7 6.2 0H0v20h6.4V9.3L13.8 20H20V0h-6.4z"/></svg>네이버로 계속하기</button>
+          <div class="or"><span>또는 아이디로</span></div>
+        </div>
         <label class="f"><span>아이디</span><input id="acctId" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="영어 소문자·숫자·_ 3~20자"></label>
         <label class="f"><span>비밀번호</span><input id="acctPw" type="password" autocomplete="current-password" maxlength="100" placeholder="6자 이상"></label>
         <button class="make" id="acctGo" type="submit">로그인</button>
@@ -3237,8 +3253,8 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
     bar.hidden = false;
     if (acct?.id) {
       const out = el("button", { class:"quiet", type:"button", text:"로그아웃" });
-      out.onclick = async () => { out.disabled = true; try { await acctCall("logout"); } catch {} acct = null; lsSet("tripboard.acct", null); backend = local; stopShared(); renderHome(); };
-      bar.append(el("span", {}, el("b", { text: acct.id }), document.createTextNode(" 계정 · 어느 기기에서든 이어서 볼 수 있어요")), out);
+      out.onclick = async () => { out.disabled = true; try { await acctCall("logout"); } catch {} acct = null; lsSet("tripboard.acct", null); backend = local; stopShared(); try { window.google?.accounts?.id?.disableAutoSelect(); } catch {} renderHome(); };
+      bar.append(el("span", {}, el("b", { text: acct.name || acct.id }), document.createTextNode(` ${/^g_/.test(acct.id) ? "구글" : /^n_/.test(acct.id) ? "네이버" : ""} 계정 · 어느 기기에서든 이어서 볼 수 있어요`.replace("  ", " "))), out);
     } else {
       const go = el("button", { type:"button", text:"로그인" });
       go.onclick = () => openAcct(false);
@@ -3251,7 +3267,61 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
     $("acctGo").textContent = signup ? "가입하고 시작하기" : "로그인";
     $("acctMode").textContent = signup ? "이미 계정이 있어요 · 로그인" : "처음이에요 · 새로 가입하기";
     $("acctPw").autocomplete = signup ? "new-password" : "current-password";
-    openSheet("acctSheet"); setTimeout(() => $("acctId").focus({ preventScroll: true }), 300);
+    openSheet("acctSheet");
+    if (!signup) setupSocial().catch(() => {}); else $("socialBox").hidden = true;
+  }
+  // 구글 · 네이버 로그인
+  let social = null, gsiReady = null;
+  const loadSocial = () => social || (social = acctCall("config", null, "GET").catch(() => ({})));
+  const loginDone = async (r) => {
+    acct = { id: r.id, name: r.name || r.id, token: r.token }; lsSet("tripboard.acct", acct);
+    const have = new Set((await acctBackend.list().catch(() => [])).map(x => x.id));
+    for (const x of await local.list()) { if (have.has(x.id)) continue; const st = await local.load(x.id); if (st) await acctBackend.save(x.id, normalize(st)).catch(() => {}); }
+    backend = acctBackend; $("acctPw").value = "";
+    closeSheet("acctSheet"); stopShared(); showHome();
+  };
+  const loadGsi = () => gsiReady || (gsiReady = new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true; sc.onload = ok; sc.onerror = no; document.head.append(sc); }));
+  async function setupSocial() {
+    const cfg = await loadSocial();
+    $("socialBox").hidden = !(cfg.google || cfg.naver);
+    $("nBtn").hidden = !cfg.naver;
+    if (!cfg.google) { $("gWrap").hidden = true; return; }
+    try { await loadGsi(); } catch { $("gWrap").hidden = true; return; }
+    const redirect = standaloneNow();                 // 홈 화면 앱에서는 팝업 대신 구글 화면으로 넘어갔다 돌아온다
+    if (redirect) try { localStorage.setItem("tripboard.gpending", String(Date.now())); } catch {}
+    google.accounts.id.initialize({
+      client_id: cfg.google, ux_mode: redirect ? "redirect" : "popup", login_uri: ACCT_API,
+      auto_select: false, cancel_on_tap_outside: true, use_fedcm_for_prompt: true,
+      callback: async (res) => {
+        const m = $("acctMsg"); m.className = "msg"; m.textContent = "구글로 로그인하는 중…";
+        try { acct = null; await loginDone(await acctCall("google", { credential: res.credential })); }
+        catch { m.className = "msg err"; m.textContent = "구글 로그인이 안 됐어요. 다시 해 주세요."; }
+      },
+    });
+    $("gWrap").hidden = false; $("gBtn").textContent = "";
+    google.accounts.id.renderButton($("gBtn"), { theme:"filled_black", size:"large", shape:"pill", text:"continue_with", locale:"ko", width: Math.min(360, $("acctForm").clientWidth || 320) });
+    google.accounts.id.prompt();                      // 휴대폰에 로그인된 구글 계정이 있으면 바로 골라서 로그인
+  }
+  $("nBtn").onclick = () => {
+    const st = Array.from(crypto.getRandomValues(new Uint8Array(18)), b => b.toString(16).padStart(2, "0")).join("");
+    try { localStorage.setItem("tripboard.nstate", st); } catch {}
+    location.href = ACCT_API + "?op=naver_start&state=" + st;
+  };
+  // 구글·네이버 화면에서 돌아왔을 때
+  async function takeLoginHash() {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (!h.has("login") && !h.has("login_err")) return;
+    history.replaceState(null, "", location.pathname + location.search);
+    if (h.has("login_err")) { openAcct(false); $("acctMsg").className = "msg err"; $("acctMsg").textContent = (h.get("login_err") === "naver" ? "네이버" : "구글") + " 로그인이 안 됐어요. 다시 해 주세요."; return; }
+    let ok = false;
+    try {
+      const st = h.get("state") || "";
+      if (st === "google") ok = Date.now() - (+localStorage.getItem("tripboard.gpending") || 0) < 15 * 60e3;
+      else ok = !!st && st === localStorage.getItem("tripboard.nstate");
+      localStorage.removeItem("tripboard.nstate"); localStorage.removeItem("tripboard.gpending");
+    } catch {}
+    if (!ok) return;
+    await loginDone({ id: h.get("id"), name: h.get("name"), token: h.get("login") });
   }
   $("acctMode").onclick = () => openAcct(!acctSignup);
   $("acctClose").onclick = () => closeSheet("acctSheet");
@@ -3264,13 +3334,7 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
     $("acctGo").disabled = true; msg.className = "msg"; msg.textContent = acctSignup ? "가입하는 중…" : "로그인하는 중…";
     try {
       acct = null;
-      const r = await acctCall(acctSignup ? "signup" : "login", { id, pw });
-      acct = { id: r.id, token: r.token }; lsSet("tripboard.acct", acct);
-      // 이 기기에만 있던 여행을 계정으로 옮긴다
-      const have = new Set((await acctBackend.list().catch(() => [])).map(x => x.id));
-      for (const x of await local.list()) { if (have.has(x.id)) continue; const st = await local.load(x.id); if (st) await acctBackend.save(x.id, normalize(st)).catch(() => {}); }
-      backend = acctBackend; $("acctPw").value = "";
-      closeSheet("acctSheet"); renderHome();
+      await loginDone(await acctCall(acctSignup ? "signup" : "login", { id, pw }));
     } catch (err) {
       msg.className = "msg err"; msg.textContent = ACCT_ERR[err.code] || "연결이 안 돼요. 인터넷을 확인하고 다시 해 주세요.";
     } finally { $("acctGo").disabled = false; }
@@ -3384,7 +3448,7 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
     if (db && id) { backend = cloud(db, id); shareDb = db; myId = id; try { await backend.list(); } catch { backend = local; } }
     else if (!window.claude?.use) {
       if (acct?.token) { try { await acctCall("me", null, "GET"); backend = acctBackend; } catch (e) { if (e.status === 401) { acct = null; lsSet("tripboard.acct", null); } else backend = acctBackend; } }
-      shareDb = httpShare; myId = lsGet("tripboard.me") || (() => { const v = "w_" + uid() + uid(); lsSet("tripboard.me", v); return v; })(); }
+      shareDb = httpShare; setTimeout(() => takeLoginHash().catch(() => {}), 0); myId = lsGet("tripboard.me") || (() => { const v = "w_" + uid() + uid(); lsSet("tripboard.me", v); return v; })(); }
     clearTimeout(timer); finish();
   })();
 })();
