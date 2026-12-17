@@ -739,7 +739,13 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
 .trip-card{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border:0;background:var(--surface);color:var(--ink);border-radius:var(--r);padding:14px;transition:transform 160ms var(--ease-out),background-color 160ms ease}
 .trip-card:active{transform:scale(.98)}
 .tc-ic{width:44px;height:44px;border-radius:14px;background:rgba(111,168,255,.12);color:var(--sig);display:grid;place-items:center}
+.trip-card[style*="--tc"]{background:color-mix(in srgb,var(--tc) 9%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc) 30%,transparent)}
+.trip-card[style*="--tc"] .tc-ic{background:color-mix(in srgb,var(--tc) 20%,transparent);color:var(--tc)}
 .tc-ic svg{width:22px;height:22px}
+.tc-ic.flag{font-size:1.6rem;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.tc-end{display:flex;align-items:center;gap:8px}
+.tc-mode{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--tc,var(--sig));background:color-mix(in srgb,var(--tc,var(--sig)) 14%,transparent)}
+.tc-mode svg{width:18px;height:18px}
 .tc-tx b{display:block;font-family:var(--font-serif);font-weight:400;font-size:1.12rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tc-tx small{display:block;color:var(--muted);font-size:.8rem;font-family:var(--font-mono);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tc-share{font-family:var(--font-serif);font-size:.74rem;color:#000;background:var(--sig);border-radius:99px;padding:2px 9px}
@@ -780,6 +786,9 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
 .route-row .flap.code{font-size:calc(var(--fw,30px) * .66)}
 .route-row .bflag{width:min(36px,calc(var(--fw,30px) * 1.1));height:auto;aspect-ratio:3/2}
 .route-row{min-width:0}
+
+.trip-card .tc-ic.flagimg,.trip-card[style*="--tc"] .tc-ic.flagimg{background:transparent}
+.tc-ic.flagimg svg{width:40px;height:27px;border-radius:5px;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 2px 6px rgba(0,0,0,.45)}
 </style>
 
 <div class="app">
@@ -2848,7 +2857,7 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
   const LS = "tripboard.v1", LS_IDX = "tripboard.trips", LS_TRIP = (id) => "tripboard.trip." + id;
   const lsGet = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-  const summary = (st) => ({ name: st.meta?.name || "", kind: st.meta?.kind || "abroad", mode: st.meta?.mode || "plane", code: st.meta?.code || "", from: st.from || "", to: st.to || "", startDate: st.startDate || "", endDate: st.endDate || "", updatedAt: Date.now() });
+  const summary = (st) => ({ name: st.meta?.name || "", kind: st.meta?.kind || "abroad", mode: st.meta?.mode || "plane", code: st.meta?.code || "", from: st.from || "", to: st.to || "", toAp: code(st.flights?.out?.toAirport || ""), startDate: st.startDate || "", endDate: st.endDate || "", updatedAt: Date.now() });
   const local = {
     async list() {
       let idx = lsGet(LS_IDX);
@@ -2967,6 +2976,33 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
     return s;
   };
   const MODE_NAME = { plane:"비행기", car:"자동차", transit:"대중교통" };
+  // 도착지·공항·여행 이름으로 가는 나라를 짐작해 국기로 보여 준다
+  const CC = {
+    KR:"한국|대한민국|서울|부산|제주|강릉|경주|여수|속초|전주|ICN|GMP|PUS|CJU",
+    JP:"일본|japan|도쿄|동경|tokyo|오사카|osaka|교토|kyoto|나고야|nagoya|후쿠오카|fukuoka|삿포로|sapporo|오키나와|okinawa|고베|요코하마|홋카이도|규슈|시즈오카|마쓰야마|다카마쓰|가고시마|센다이|히로시마|NRT|HND|KIX|ITM|NGO|FUK|CTS|OKA",
+    CN:"중국|china|베이징|북경|상하이|상해|칭다오|청도|광저우|시안|PEK|PKX|PVG|SHA|TAO|CAN",
+    HK:"홍콩|hong kong|HKG", MO:"마카오|macau|MFM",
+    TW:"대만|타이완|taiwan|타이베이|타이페이|taipei|가오슝|타이중|TPE|TSA|KHH",
+    VN:"베트남|vietnam|다낭|하노이|호치민|나트랑|냐짱|푸꾸옥|달랏|DAD|HAN|SGN|CXR|PQC",
+    TH:"태국|thailand|방콕|bangkok|치앙마이|푸켓|파타야|BKK|DMK|CNX|HKT",
+    PH:"필리핀|philippines|세부|마닐라|보라카이|보홀|MNL|CEB",
+    SG:"싱가포르|singapore|SIN", MY:"말레이시아|쿠알라룸푸르|코타키나발루|KUL|BKI", ID:"인도네시아|발리|자카르타|DPS|CGK",
+    US:"미국|뉴욕|new york|로스앤젤레스|하와이|호놀룰루|라스베이거스|샌프란시스코|시애틀|JFK|LAX|HNL|SFO", GU:"괌|guam|GUM", MP:"사이판|saipan|SPN",
+    FR:"프랑스|파리|paris|CDG", GB:"영국|런던|london|LHR", IT:"이탈리아|로마|밀라노|베네치아|피렌체|FCO", ES:"스페인|바르셀로나|마드리드|BCN|MAD",
+    DE:"독일|베를린|뮌헨|프랑크푸르트|FRA", CH:"스위스|취리히|ZRH", AU:"호주|시드니|멜버른|SYD", CA:"캐나다|밴쿠버|토론토|YVR", MN:"몽골|울란바토르|UBN",
+  };
+  const ccOf = (r) => {
+    if (r.kind === "domestic") return "KR";
+    for (const t of [r.to, r.toAp, r.name]) {
+      const s = String(t || ""); if (!s.trim()) continue;
+      for (const [cc, keys] of Object.entries(CC)) for (const k of keys.split("|")) {
+        if (/^[A-Z]{3}$/.test(k) ? new RegExp(`\\b${k}\\b`).test(s.toUpperCase()) && (s === r.toAp || /\b[A-Z]{3}\b/.test(s)) : s.toLowerCase().includes(k)) return cc;
+      }
+    }
+    return "";
+  };
+  const flagOf = (cc) => String.fromCodePoint(...[...cc].map(c => 127397 + c.charCodeAt(0)));
+  const globeSvg = () => { const s = modeSvg("plane"); s.textContent = ""; for (const d of ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z","M3 12h18","M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"]) { const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", d); s.append(p); } return s; };
   document.querySelectorAll(".pc-ic[data-icon]").forEach(n => n.append(modeSvg(n.dataset.icon)));
   async function renderHome() {
     const box = $("tripList"); box.textContent = "";
@@ -2974,12 +3010,14 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
     if (!rows.length) box.append(el("p", { class:"home-empty", text:"아직 만든 여행이 없어요" }));
     for (const r of rows) {
       const n = nightsBetween(r.startDate, r.endDate);
-      const card = el("button", { class:"trip-card", type:"button" },
-        el("span", { class:"tc-ic" }, modeSvg(r.mode || "plane")),
+      const TC = ["#6fa8ff","#86e0b8","#f2b27a","#d79bff","#ff8fb1","#7fd8e6","#e6d36f","#ff9f86"];
+      let h = 0; for (const ch of String(r.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      const card = el("button", { class:"trip-card", type:"button", style:`--tc:${TC[h % TC.length]}` },
+        (() => { const cc = ccOf(r), lc = { GU:"us", MP:"us" }[cc] || cc.toLowerCase(); if (FLAG[lc]) { const f = el("span", { class:"tc-ic flagimg", role:"img", "aria-label": FLAG_NAME[lc] || cc }); f.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 36 24" aria-hidden="true">${FLAG[lc]}</svg>`); return f; } return el("span", { class:"tc-ic" }, globeSvg()); })(),
         el("span", { class:"tc-tx" },
           el("b", { text: r.name || [r.to, "여행"].filter(Boolean).join(" ") || "이름 없는 여행" }),
           el("small", { text: [r.from && r.to ? `${r.from} → ${r.to}` : r.to || "", r.startDate ? `${r.startDate.slice(5).replace("-", ".")}${r.endDate ? " – " + r.endDate.slice(5).replace("-", ".") : ""}` : "", n ? `${n}박 ${n + 1}일` : ""].filter(Boolean).join(" · ") || (r.kind === "domestic" ? "국내 여행" : "국외 여행") })),
-        r.code ? el("span", { class:"tc-share", text:"같이" }) : null);
+        el("span", { class:"tc-end" }, r.code ? el("span", { class:"tc-share", text:"같이" }) : null, el("span", { class:"tc-mode", title: MODE_NAME[r.mode || "plane"] }, modeSvg(r.mode || "plane"))));
       card.onclick = () => openTrip(r.id);
       box.append(card);
     }
