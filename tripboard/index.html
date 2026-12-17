@@ -823,6 +823,17 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
 .dest-note{margin:12px 4px 0;font-size:.86rem;color:var(--muted)}
 .dest-note:empty{display:none}
 #flightDates{margin:0 4px 12px}
+#acctSheet{z-index:38}
+.acct-form{display:grid;gap:14px}
+.acct-bar{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:var(--r);padding:12px 12px 12px 16px;font-size:.88rem;color:var(--muted)}
+.acct-bar b{color:var(--ink);font-family:var(--font-serif);font-weight:400;font-size:.98rem}
+.acct-bar span{flex:1;min-width:0;line-height:1.45}
+.acct-bar button{flex:none;border:0;border-radius:99px;min-height:38px;padding:0 16px;font-family:var(--font-serif);font-size:.9rem;background:var(--ink);color:#000}
+.acct-bar button.quiet{background:var(--sunken);color:var(--ink)}
+.install{margin:0 18px 12px;display:flex;align-items:center;gap:10px;background:rgba(111,168,255,.1);border-radius:var(--r);padding:12px 12px 12px 16px;font-size:.86rem;color:var(--ink);line-height:1.45}
+.install span{flex:1;min-width:0}
+.install button{flex:none;border:0;border-radius:99px;min-height:38px;padding:0 14px;font-family:var(--font-serif);font-size:.9rem;background:var(--sig);color:#000}
+.install button.x{background:transparent;color:var(--muted);padding:0 8px}
 /* 닫힌 시트가 화면 아래에 걸쳐 있어 입력칸에 포커스가 가면 페이지 전체가 밀려 올라가던 문제 */
 html{overflow:hidden;overscroll-behavior:none}
 .app{overflow:hidden;overflow:clip}
@@ -926,10 +937,12 @@ html{overflow:hidden;overscroll-behavior:none}
   <div class="home" id="home" hidden>
     <div class="home-in">
       <div class="home-top"><span class="flap">트</span><span class="flap">립</span><span class="flap">보</span><span class="flap">드</span></div>
+      <div class="acct-bar" id="acctBar" hidden></div>
       <h2 class="home-h">내 여행</h2>
       <div class="trip-list" id="tripList"></div>
       <button class="make" id="newTrip" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>새로 만들기</button>
     </div>
+    <div class="install" id="installBox" hidden></div>
     <div class="home-foot"><button class="home-edit" id="homeEdit" type="button" hidden>편집</button></div>
   </div>
   <div class="cfm" id="delAsk" role="alertdialog" aria-modal="true" aria-labelledby="delAskT" aria-describedby="delAskP" hidden>
@@ -950,6 +963,20 @@ html{overflow:hidden;overscroll-behavior:none}
       <div id="nt3" hidden><header class="ch-h"><h2>여행 이름</h2></header>
         <input id="ntName" placeholder="예: 나고야 3박 4일" maxlength="40" autocomplete="off" aria-label="여행 이름">
         <button class="make" id="ntMake" type="button">만들기</button></div>
+    </div>
+  </div>
+
+  <div class="sheet" id="acctSheet" role="dialog" aria-modal="true" aria-labelledby="acctTitle" aria-hidden="true">
+    <div class="sheet-bar"><button class="back" id="acctClose" type="button">← 돌아가기</button><h2 id="acctTitle">로그인</h2></div>
+    <div class="sheet-body">
+      <form class="acct-form" id="acctForm" novalidate>
+        <p class="set-note" id="acctLead">로그인하면 다른 휴대폰이나 컴퓨터에서도 내 여행을 이어서 볼 수 있어요.</p>
+        <label class="f"><span>아이디</span><input id="acctId" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="영어 소문자·숫자·_ 3~20자"></label>
+        <label class="f"><span>비밀번호</span><input id="acctPw" type="password" autocomplete="current-password" maxlength="100" placeholder="6자 이상"></label>
+        <button class="make" id="acctGo" type="submit">로그인</button>
+        <p class="msg" id="acctMsg" role="status"></p>
+        <button class="set-link" id="acctMode" type="button">처음이에요 · 새로 가입하기</button>
+      </form>
     </div>
   </div>
 
@@ -3010,6 +3037,31 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
       },
     };
   } };
+  // 공개 사이트 계정: 아이디로 로그인하면 여행을 서버에 저장해서 다른 기기에서도 이어 본다
+  const ACCT_API = "https://admirable-mermaid-77c72c.netlify.app/.netlify/functions/account";
+  let acct = lsGet("tripboard.acct");   // { id, token }
+  const acctCall = async (op, body, method = "POST") => {
+    const h = { "Content-Type": "application/json" }; if (acct?.token) h.Authorization = "Bearer " + acct.token;
+    const r = await fetch(method === "GET" ? `${ACCT_API}?${new URLSearchParams({ op, ...(body || {}) })}` : ACCT_API, method === "GET" ? { headers: h, cache: "no-store" } : { method, headers: h, body: JSON.stringify({ op, ...(body || {}) }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.error || "http " + r.status); e.status = r.status; e.code = j.error; throw e; }
+    return j;
+  };
+  // 서버 목록은 다른 기기의 변경이 조금 늦게 보일 수 있어, 이 기기에서 방금 바꾼 것은 따로 기억해 겹쳐 보여 준다
+  const RECENT = "tripboard.acctRecent", RECENT_MS = 3 * 60e3;
+  const recentGet = () => { const r = lsGet(RECENT); return r && r.who === acct?.id ? r : { who: acct?.id, rows: {}, gone: {} }; };
+  const recentPut = (f) => { const r = recentGet(); f(r); const now = Date.now(); for (const m of [r.rows, r.gone]) for (const k of Object.keys(m)) if (now - (m[k].t || m[k]) > RECENT_MS) delete m[k]; lsSet(RECENT, r); };
+  const acctBackend = {
+    async list() {
+      const rows = (await acctCall("list", null, "GET")).rows || [], r = recentGet(), byId = new Map(rows.map(x => [x.id, x]));
+      for (const [id, x] of Object.entries(r.rows)) if (!byId.has(id) || (byId.get(id).updatedAt || 0) < (x.row.updatedAt || 0)) byId.set(id, x.row);
+      for (const id of Object.keys(r.gone)) byId.delete(id);
+      return [...byId.values()].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    },
+    async load(id) { try { return (await acctCall("get", { trip: id }, "GET")).state || null; } catch (e) { if (e.status === 404) return null; throw e; } },
+    async save(id, st) { const sm = summary(st); await acctCall("save", { trip: id, state: st, sum: sm }); recentPut(r => { r.rows[id] = { t: Date.now(), row: { id, ...sm } }; delete r.gone[id]; }); },
+    async remove(id) { await acctCall("del", { trip: id }); recentPut(r => { r.gone[id] = Date.now(); delete r.rows[id]; }); },
+  };
   const CODE_CH = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const newCode = () => { const a = new Uint32Array(6); crypto.getRandomValues(a); return [...a].map(n => CODE_CH[n % CODE_CH.length]).join(""); };
   async function saveNow(st) {
@@ -3114,6 +3166,7 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
     $("delYes").disabled = false; closeDel(); renderHome();
   };
   async function renderHome() {
+    renderAcctBar(); renderInstall();
     const box = $("tripList"); box.textContent = "";
     const rows = await backend.list().catch(() => []);
     $("homeEdit").hidden = !rows.length; if (!rows.length) setHomeEdit(false);
@@ -3174,6 +3227,75 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
   }
   $("joinGo").onclick = joinCode;
   $("joinCode").onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); joinCode(); } };
+
+  // 계정 (공개 사이트에서만)
+  const onWeb = () => !window.claude?.use;
+  let acctSignup = false;
+  function renderAcctBar() {
+    const bar = $("acctBar"); bar.textContent = "";
+    if (!onWeb()) { bar.hidden = true; return; }
+    bar.hidden = false;
+    if (acct?.id) {
+      const out = el("button", { class:"quiet", type:"button", text:"로그아웃" });
+      out.onclick = async () => { out.disabled = true; try { await acctCall("logout"); } catch {} acct = null; lsSet("tripboard.acct", null); backend = local; stopShared(); renderHome(); };
+      bar.append(el("span", {}, el("b", { text: acct.id }), document.createTextNode(" 계정 · 어느 기기에서든 이어서 볼 수 있어요")), out);
+    } else {
+      const go = el("button", { type:"button", text:"로그인" });
+      go.onclick = () => openAcct(false);
+      bar.append(el("span", { text:"로그인하면 다른 휴대폰·컴퓨터에서도 이어서 볼 수 있어요." }), go);
+    }
+  }
+  function openAcct(signup) {
+    acctSignup = signup; $("acctMsg").textContent = ""; $("acctMsg").className = "msg";
+    $("acctTitle").textContent = signup ? "새로 가입하기" : "로그인";
+    $("acctGo").textContent = signup ? "가입하고 시작하기" : "로그인";
+    $("acctMode").textContent = signup ? "이미 계정이 있어요 · 로그인" : "처음이에요 · 새로 가입하기";
+    $("acctPw").autocomplete = signup ? "new-password" : "current-password";
+    openSheet("acctSheet"); setTimeout(() => $("acctId").focus({ preventScroll: true }), 300);
+  }
+  $("acctMode").onclick = () => openAcct(!acctSignup);
+  $("acctClose").onclick = () => closeSheet("acctSheet");
+  const ACCT_ERR = { bad_id:"아이디는 영어 소문자, 숫자, _ 로 3~20자예요.", bad_pw:"비밀번호는 6자 이상이에요.", taken:"이미 있는 아이디예요. 다른 아이디를 써 주세요.", wrong:"아이디나 비밀번호가 맞지 않아요.", locked:"여러 번 틀려서 15분 동안 잠겼어요. 잠시 뒤에 다시 해 주세요." };
+  $("acctForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const id = $("acctId").value.trim().toLowerCase(), pw = $("acctPw").value, msg = $("acctMsg");
+    if (!/^[a-z0-9_]{3,20}$/.test(id)) { msg.className = "msg err"; msg.textContent = ACCT_ERR.bad_id; return; }
+    if (pw.length < 6) { msg.className = "msg err"; msg.textContent = ACCT_ERR.bad_pw; return; }
+    $("acctGo").disabled = true; msg.className = "msg"; msg.textContent = acctSignup ? "가입하는 중…" : "로그인하는 중…";
+    try {
+      acct = null;
+      const r = await acctCall(acctSignup ? "signup" : "login", { id, pw });
+      acct = { id: r.id, token: r.token }; lsSet("tripboard.acct", acct);
+      // 이 기기에만 있던 여행을 계정으로 옮긴다
+      const have = new Set((await acctBackend.list().catch(() => [])).map(x => x.id));
+      for (const x of await local.list()) { if (have.has(x.id)) continue; const st = await local.load(x.id); if (st) await acctBackend.save(x.id, normalize(st)).catch(() => {}); }
+      backend = acctBackend; $("acctPw").value = "";
+      closeSheet("acctSheet"); renderHome();
+    } catch (err) {
+      msg.className = "msg err"; msg.textContent = ACCT_ERR[err.code] || "연결이 안 돼요. 인터넷을 확인하고 다시 해 주세요.";
+    } finally { $("acctGo").disabled = false; }
+  };
+
+  // 휴대폰 홈 화면에 앱처럼 설치
+  let installEvt = null;
+  const standaloneNow = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  function renderInstall() {
+    const box = $("installBox"); box.textContent = "";
+    let skip = false; try { skip = localStorage.getItem("tripboard.noInstall") === "1"; } catch {}
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios/i.test(navigator.userAgent);
+    if (!onWeb() || standaloneNow() || skip || (!installEvt && !ios)) { box.hidden = true; return; }
+    box.hidden = false;
+    const x = el("button", { class:"x", type:"button", "aria-label":"닫기", text:"✕" });
+    x.onclick = () => { try { localStorage.setItem("tripboard.noInstall", "1"); } catch {} box.hidden = true; };
+    if (installEvt) {
+      const b = el("button", { type:"button", text:"앱으로 설치" });
+      b.onclick = async () => { const ev = installEvt; installEvt = null; ev.prompt(); await ev.userChoice.catch(() => {}); renderInstall(); };
+      box.append(el("span", { text:"홈 화면에 트립보드를 앱처럼 깔아 둘 수 있어요." }), b, x);
+    } else box.append(el("span", { text:"아이폰: 아래 공유 버튼 → '홈 화면에 추가'를 누르면 앱처럼 쓸 수 있어요." }), x);
+  }
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; renderInstall(); });
+  window.addEventListener("appinstalled", () => { installEvt = null; renderInstall(); });
+  if ("serviceWorker" in navigator && /\.netlify\.app$/.test(location.hostname)) navigator.serviceWorker.register("/sw.js").catch(() => {});
 
   // 설정: 이름 · 이동 수단 · 같이 하기 · 지우기
   let delArm = false;
@@ -3260,7 +3382,9 @@ minutes = typical door-to-door minutes including walking to stations. If a leg i
     const [db, user] = await Promise.all([use("db"), use("user")]);
     const id = user ? await user.id().catch(() => null) : null;
     if (db && id) { backend = cloud(db, id); shareDb = db; myId = id; try { await backend.list(); } catch { backend = local; } }
-    else if (!window.claude?.use) { shareDb = httpShare; myId = lsGet("tripboard.me") || (() => { const v = "w_" + uid() + uid(); lsSet("tripboard.me", v); return v; })(); }
+    else if (!window.claude?.use) {
+      if (acct?.token) { try { await acctCall("me", null, "GET"); backend = acctBackend; } catch (e) { if (e.status === 401) { acct = null; lsSet("tripboard.acct", null); } else backend = acctBackend; } }
+      shareDb = httpShare; myId = lsGet("tripboard.me") || (() => { const v = "w_" + uid() + uid(); lsSet("tripboard.me", v); return v; })(); }
     clearTimeout(timer); finish();
   })();
 })();

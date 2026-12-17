@@ -39,6 +39,7 @@ export const handler = async (event) => {
       const salt = randomBytes(16).toString("hex");
       u = { salt, hash: hashPw(pw, salt), created: Date.now(), fails: [] };
       await users.setJSON(id, u);
+      await sums.setJSON("idx/" + id, {});   // 빈 목록을 미리 만들어 둔다 (없는 키를 읽으면 '없음'이 1분쯤 캐시됨)
     } else {
       if (!u) return out(401, { error: "wrong" });
       const now = Date.now(), recent = (u.fails || []).filter(t => now - t < 15 * 60e3);
@@ -61,10 +62,12 @@ export const handler = async (event) => {
 
   if (op === "logout") { await sessions.delete(sha(tok)); return out(200, { ok: true }); }
   if (op === "me") return out(200, { id: me });
+  // 목록은 계정마다 한 장(index)에 모아 둔다: 저장소의 list()는 새 글이 늦게(최대 1분) 보이기 때문
+  const readIdx = async () => (await sums.get("idx/" + me, { type: "json" }).catch(() => null)) || {};
+  const writeIdx = (x) => sums.setJSON("idx/" + me, x);
   if (op === "list") {
-    const { blobs } = await sums.list({ prefix: me + "/" });
-    const rows = await Promise.all(blobs.map(async (x) => ({ id: x.key.slice(me.length + 1), ...((await sums.get(x.key, { type: "json" }).catch(() => null)) || {}) })));
-    return out(200, { rows });
+    const idx = await readIdx();
+    return out(200, { rows: Object.entries(idx).map(([id, sm]) => ({ id, ...sm })) });
   }
   const trip = String(b.trip || q.trip || "");
   if (!TRIP.test(trip)) return out(400, { error: "bad_trip" });
@@ -74,9 +77,9 @@ export const handler = async (event) => {
     const sm = b.sum && typeof b.sum === "object" ? { ...b.sum } : {};
     for (const k of Object.keys(sm)) if (typeof sm[k] === "string") sm[k] = sm[k].slice(0, k === "hint" ? 600 : 100);
     await trips.setJSON(key(trip), { state: b.state, at: Date.now() });
-    await sums.setJSON(key(trip), sm);
+    const idx = await readIdx(); idx[trip] = sm; await writeIdx(idx);
     return out(200, { ok: true });
   }
-  if (op === "del") { await trips.delete(key(trip)); await sums.delete(key(trip)); return out(200, { ok: true }); }
+  if (op === "del") { await trips.delete(key(trip)); const idx = await readIdx(); delete idx[trip]; await writeIdx(idx); return out(200, { ok: true }); }
   return out(400, { error: "op" });
 };
