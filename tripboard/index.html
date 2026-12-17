@@ -1743,6 +1743,20 @@ If you are not confident which property this is, reply {"found":false,"reason":"
   }
   async function fetchHours(p) {
     const pl = p.place || {};
+    // 공개 사이트(Netlify)에서는 구글 지도 영업시간을 먼저 쓴다
+    if (/\.netlify\.app$/.test(location.hostname)) {
+      try {
+        const q = [pl.name || p.text, pl.address].filter(Boolean).join(" ");
+        const u = `/.netlify/functions/hours?q=${encodeURIComponent(q)}${Number.isFinite(pl.lat) ? `&lat=${pl.lat}&lng=${pl.lng}` : ""}`;
+        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 9000);
+        const r = await fetch(u, { signal: ctl.signal }); clearTimeout(t);
+        if (r.ok) {
+          const j = await r.json();
+          if (j.status === "CLOSED_PERMANENTLY") return { src:"google", text:"", gone:true, at: Date.now() };
+          if (j.oh) return { src:"google", text: String(j.oh).slice(0, 200), at: Date.now() };
+        }
+      } catch {}
+    }
     if (pl.osm && /^[nwr]\d+$/.test(pl.osm)) {
       try {
         const typ = { n:"node", w:"way", r:"relation" }[pl.osm[0]], q = `[out:json][timeout:8];${typ}(${pl.osm.slice(1)});out tags;`;
@@ -1865,6 +1879,7 @@ Reply ONLY JSON: {"known":true,"opening_hours":"<OpenStreetMap opening_hours syn
       edit.onclick = () => { pasteOpen = !pasteOpen; renderPaste(); };
       let txt, lv = "unk";
       if (hoursBusy) txt = "영업시간 확인 중…";
+      else if (p.hours?.gone) { txt = "폐업한 곳이에요 (구글 지도)"; lv = "no"; }
       else if (!p.hours || !p.hours.text) txt = "영업시간 정보 없음";
       else {
         const v = judgeHours(p.hours.text, p.date); lv = v.lv;
@@ -2148,7 +2163,7 @@ Reply ONLY JSON: {"known":true,"opening_hours":"<OpenStreetMap opening_hours syn
     for (const s of Array.isArray(d.stays) ? d.stays : []) out.stays.push({ id: str(s.id) || uid(), name:str(s.name), checkIn:str(s.checkIn), checkOut:str(s.checkOut), loc: s.loc && s.loc.status !== "pending" ? s.loc : null });
     if (d.checks && typeof d.checks === "object") for (const [k, v] of Object.entries(d.checks).slice(0, 100)) if (v === true && /^[a-z0-9_]{1,24}$/.test(k)) out.checks[k] = true;
     for (const b of ["cabin","hold"]) for (const it of Array.isArray(d.bags?.[b]) ? d.bags[b].slice(0, 80) : []) if (it && str(it.text).trim()) out.bags[b].push({ id: str(it.id) || uid(), text: str(it.text).slice(0, 40), packed: it.packed === true });
-    for (const p of Array.isArray(d.plans) ? d.plans : []) out.plans.push({ id: str(p.id) || uid(), text:str(p.text), date:str(p.date), time:str(p.time), place: cleanPlace(p.place), hours: p.hours && typeof p.hours === "object" && ["osm","ai","none"].includes(p.hours.src) ? { src: p.hours.src, text: str(p.hours.text).slice(0, 200), at: +p.hours.at || 0 } : null });
+    for (const p of Array.isArray(d.plans) ? d.plans : []) out.plans.push({ id: str(p.id) || uid(), text:str(p.text), date:str(p.date), time:str(p.time), place: cleanPlace(p.place), hours: p.hours && typeof p.hours === "object" && ["google","osm","ai","none"].includes(p.hours.src) ? { src: p.hours.src, text: str(p.hours.text).slice(0, 200), at: +p.hours.at || 0, ...(p.hours.gone ? { gone:true } : {}) } : null });
     return out;
   };
 
