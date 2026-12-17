@@ -669,6 +669,21 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
 .pk-acts.three{grid-template-columns:1fr 1fr}
 .pk-acts .wide{grid-column:1/-1}
 .pk-paste-link{border:0;background:transparent;color:var(--muted);font-size:.8rem;text-decoration:underline;padding:4px 2px;justify-self:start;min-height:32px}
+
+/* 5번 챕터 일차 탭 */
+.dtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px 12px;padding:2px}
+.dtabs::-webkit-scrollbar{display:none}
+.dtabs[hidden]{display:none}
+.dtabs button{position:relative;flex:none;border:0;background:var(--surface);color:var(--muted);border-radius:16px;min-width:76px;min-height:56px;padding:8px 14px;display:grid;justify-items:center;align-content:center;gap:1px;transition:background-color 160ms ease,color 160ms ease,transform 160ms var(--ease-out)}
+.dtabs button:active{transform:scale(.96)}
+.dtabs button b{font-family:var(--font-serif);font-weight:400;font-size:1.02rem;color:var(--ink)}
+.dtabs button small{font-family:var(--font-mono);font-size:.7rem;font-variant-numeric:tabular-nums}
+.dtabs button i{position:absolute;top:6px;right:7px;font-style:normal;font-family:var(--font-mono);font-size:.62rem;min-width:16px;height:16px;border-radius:99px;background:var(--sig);color:#000;display:grid;place-items:center;padding:0 4px}
+.dtabs button[aria-selected="true"]{background:var(--ink);color:#3a3f46}
+.dtabs button[aria-selected="true"] b{color:#000}
+.dtabs button[aria-selected="true"] i{background:#000;color:var(--ink)}
+.dtabs button.undated{min-width:56px}
+.dtabs button.undated b{color:var(--muted);font-size:.9rem}
 </style>
 
 <div class="app">
@@ -727,6 +742,7 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
 
     <section class="screen" data-ch="4" aria-labelledby="t4">
       <header class="ch-h"><span class="no">05</span><h2 id="t4">가고 싶은 곳</h2></header>
+      <div class="dtabs" id="planDays" role="tablist" aria-label="일차" hidden></div>
       <div class="list" id="plans"></div>
     </section>
 
@@ -1365,17 +1381,41 @@ If you are not confident which property this is, reply {"found":false,"reason":"
 
   // ---------- section 5: plans ----------
   const planRows = new Map();
+  // 여행 날짜가 있으면 1일차, 2일차 … 날짜 미정으로 나눠서 보여 준다
+  let editDay = null;                       // 보고 있는 일차의 날짜, "" = 날짜 미정
+  const planDayOf = (p) => days().includes(p.date) ? p.date : "";
+  const renderPlanDays = () => {
+    const box = $("planDays"), ds = days(); box.textContent = "";
+    if (!ds.length) { box.hidden = true; return; }
+    box.hidden = false;
+    const real = S.plans.filter(p => !isBlankPlan(p));
+    for (const [d, t, sub] of [...ds.map((d, i) => [d, `${i + 1}일차`, shortD(d)]), ["", "날짜 미정", ""]]) {
+      const n = real.filter(p => planDayOf(p) === d).length;
+      if (d === "" && !n && editDay !== "") { const b = el("button", { type:"button", class:"undated", role:"tab", "aria-selected":"false" }, el("b", { text:"미정" })); b.onclick = () => { editDay = ""; renderPlans(); }; box.append(b); continue; }
+      const b = el("button", { type:"button", role:"tab", "aria-selected": editDay === d ? "true" : "false" }, el("b", { text: t }), sub ? el("small", { text: sub }) : null, n ? el("i", { text: String(n) }) : null);
+      b.onclick = () => { editDay = d; renderPlans(); $("stage").scrollTop = 0; };
+      box.append(b);
+    }
+    box.querySelector('[aria-selected="true"]')?.scrollIntoView?.({ block:"nearest", inline:"nearest" });
+  };
   const renderPlans = () => {
-    const wrap = $("plans");
-    ensureTrailing(S.plans, isBlankPlan, blankPlan);
-    const ids = new Set(S.plans.map(p => p.id));
-    for (const [id, n] of planRows) if (!ids.has(id)) { n.root.remove(); planRows.delete(id); }
-    S.plans.forEach((p, i) => {
+    const wrap = $("plans"), ds = days(), tabs = ds.length > 0;
+    if (tabs) {
+      if (editDay === null || (editDay && !ds.includes(editDay))) editDay = ds[0];
+      const blanks = S.plans.filter(isBlankPlan), bp = blanks[0] || blankPlan();
+      bp.date = editDay;
+      S.plans = [...S.plans.filter(p => !isBlankPlan(p)), bp];
+    } else ensureTrailing(S.plans, isBlankPlan, blankPlan);
+    const vis = tabs ? S.plans.filter(p => isBlankPlan(p) || planDayOf(p) === editDay) : S.plans;
+    const ids = new Set(S.plans.map(p => p.id)), visIds = new Set(vis.map(p => p.id));
+    for (const [id, n] of planRows) { if (!visIds.has(id)) n.root.remove(); if (!ids.has(id)) planRows.delete(id); }
+    vis.forEach((p, i) => {
       let r = planRows.get(p.id);
       if (!r) { r = makePlan(p); planRows.set(p.id, r); }
       if (wrap.children[i] !== r.root) wrap.insertBefore(r.root, wrap.children[i] || null);
       r.sync(i);
     });
+    renderPlanDays();
   };
   const makePlan = (p) => {
     const num = el("span", { class:"pnum" });
@@ -1421,9 +1461,12 @@ If you are not confident which property this is, reply {"found":false,"reason":"
       ensureTrailing(S.plans, isBlankPlan, blankPlan); renderPlans(); changed();
     };
     text.onkeydown = (e) => {
-      if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); const i = S.plans.indexOf(p); const nx = S.plans[i+1]; if (nx) planRows.get(nx.id)?.focus(); }
+      if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); const vis = days().length ? S.plans.filter(x => isBlankPlan(x) || planDayOf(x) === editDay) : S.plans; const nx = vis[vis.indexOf(p) + 1]; if (nx) planRows.get(nx.id)?.focus(); }
     };
-    date.onchange = () => { p.date = date.value; changed(); };
+    date.onchange = () => {
+      const from = editDay; p.date = date.value; renderPlans(); changed();
+      if (days().length && planDayOf(p) !== from) { const i = days().indexOf(p.date); undoable(`${p.text.trim()} → ${i >= 0 ? `${i + 1}일차` : "날짜 미정"}`, () => { p.date = from; renderPlans(); changed(); }); }
+    };
     time.oninput = () => { p.time = time.value; changed(); };
     del.onclick = () => {
       const at = S.plans.indexOf(p);
@@ -1432,7 +1475,7 @@ If you are not confident which property this is, reply {"found":false,"reason":"
     };
     return { root, sync, fillDates, focus: () => text.focus() };
   };
-  const refreshPlanDates = () => { for (const r of planRows.values()) r.fillDates(); };
+  const refreshPlanDates = () => { for (const r of planRows.values()) r.fillDates(); renderPlans(); };
 
   // ---------- preview ----------
   const renderPreview = () => {
@@ -1667,7 +1710,7 @@ If you are not confident which property this is, reply {"found":false,"reason":"
 
   // ---------- chapters ----------
   const CH = [
-    { name:"경로", icon:["M10.5 13.5L3 11l1.5-1.5 7 1 4-4.5c1-1 2.5-1.5 3.5-.5s.5 2.5-.5 3.5l-4.5 4 1 7L13.5 21 11 13.5"], done: () => S.from.trim() && S.to.trim() },
+    { name:"경로", icon:["M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"], done: () => S.from.trim() && S.to.trim() },
     { name:"날짜", icon:["M4 6h16v14H4z","M4 10h16","M8 3v4","M16 3v4"], done: () => S.startDate && S.endDate },
     { name:"항공편", icon:["M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z","M15 7v2","M15 11v2","M15 15v2"], done: () => S.flights.out.depart || S.flights.ret.depart || S.flights.out.flightNo },
     { name:"숙소", icon:["M3 20V8l9-4 9 4v12","M3 20h18","M9 20v-6h6v6"], done: () => S.stays.some(s => s.name.trim()) },
