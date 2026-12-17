@@ -711,6 +711,12 @@ button,a,input,select,.drop,.pick{touch-action:manipulation}
 .phours.ok>span{color:var(--ok)} .phours.no>span{color:var(--danger)} .phours.warn>span{color:var(--warn)}
 .phours>svg{margin-top:0}
 .ph-edit{border:0;background:transparent;color:var(--muted);font-size:.76rem;min-height:30px;padding:0 6px;text-decoration:underline}
+
+/* 일정 칸: 날짜·방문 시간 숨김 (미정 일정만 날짜 고르기) */
+.plan-meta.only-date{grid-template-columns:minmax(0,1fr)}
+.plan-meta.only-date label.f:last-child{display:none}
+.plan-meta.only-date label.f>span{font-size:0}
+.plan-meta.only-date label.f>span::after{content:"날짜 정하기";font-size:.72rem}
 </style>
 
 <div class="app">
@@ -1595,7 +1601,7 @@ Reply ONLY JSON: {"known":true,"opening_hours":"<OpenStreetMap opening_hours syn
       const show = !isBlankPlan(p) && (!p.place || pasteOpen);
       pasteEl.hidden = !show; if (!show) return;
       const nm = p.text.trim(), city = S.to.trim();
-      const find = el("a", { class:"pp-g", href: gq(city && !nm.includes(city) ? `${nm} ${city}` : nm), target:"_blank", rel:"noopener", "aria-label":"구글 지도에서 찾기" }, svgIcon("pin"), el("span", { text:"구글 지도" }));
+      const find = el("a", { class:"pp-g", href: gq(city && !nm.includes(city) ? `${nm} ${city}` : nm), target:"_blank", rel:"noopener", "aria-label":"구글 지도에서 찾기" }, svgIcon("pin"), el("span", { text:"지도" }));
       const inp = el("input", { placeholder:"주소 붙여넣기", "aria-label": nm + " 주소 붙여넣기", autocomplete:"off", spellcheck:"false" });
       const ok = el("button", { class:"btn", type:"button", text: pasteBusy ? "…" : "등록" }); ok.disabled = pasteBusy;
       const go = async (t) => {
@@ -1642,6 +1648,9 @@ Reply ONLY JSON: {"known":true,"opening_hours":"<OpenStreetMap opening_hours syn
       time.value = p.time; fillDates();
       root.classList.toggle("empty", blank); del.style.visibility = blank ? "hidden" : "visible";
       date.disabled = time.disabled = blank;
+      const meta = root.querySelector(".plan-meta");
+      const needDate = !blank && days().length > 0 && planDayOf(p) === "";
+      meta.hidden = !needDate; meta.classList.toggle("only-date", needDate);
       renderChip();
       renderPaste();
       renderHours();
